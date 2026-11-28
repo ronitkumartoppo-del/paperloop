@@ -1,0 +1,117 @@
+export type FormatId = "news" | "breakdown" | "myth" | "list" | "story";
+
+export type SlideRole = "cover" | "point" | "close";
+
+export type Slide = {
+  role: SlideRole;
+  kicker: string;
+  title: string;
+  body: string;
+};
+
+export type Deck = {
+  slides: Slide[];
+  caption: string;
+  hashtags: string[];
+  firstComment: string;
+  dmKeyword: string;
+  dmMessage: string;
+  postingNote: string;
+};
+
+export type Brief = {
+  topic: string;
+  niche: string;
+  format: FormatId;
+  handle: string;
+  voice: string;
+  slideCount: number;
+  competitor: string;
+  paletteId: string;
+};
+
+export type Source = "device" | "gemini";
+
+export type Metrics = {
+  reach: number;
+  likes: number;
+  saves: number;
+  shares: number;
+  comments: number;
+  note: string;
+  loggedAt: number;
+};
+
+export type Project = {
+  id: string;
+  createdAt: number;
+  brief: Brief;
+  deck: Deck;
+  source: Source;
+  status: "draft" | "posted";
+  metrics?: Metrics;
+};
+
+export type MemoryRow = {
+  topic: string;
+  format: FormatId;
+  reach: number;
+  likes: number;
+  saves: number;
+  shares: number;
+  comments: number;
+};
+
+export const FORMATS: { id: FormatId; label: string; hint: string }[] = [
+  { id: "news", label: "News", hint: "Headline, then what is actually known" },
+  { id: "breakdown", label: "Breakdown", hint: "One idea, taken apart" },
+  { id: "myth", label: "Myth / fact", hint: "The wrong version, then the fix" },
+  { id: "list", label: "Save list", hint: "Steps people bookmark" },
+  { id: "story", label: "Story", hint: "A tension, then the turn" },
+];
+
+export const NICHES = ["Skincare", "Money", "News", "Habits", "Tech"] as const;
+
+export const MODELS = [
+  { id: "gemini-3.5-flash-lite", label: "Flash Lite 3.5 — cheapest" },
+  { id: "gemini-3.8-flash", label: "Flash 3.8" },
+  { id: "gemini-3.6-flash", label: "Flash 3.6" },
+  { id: "gemini-2.5-flash", label: "Flash 2.5" },
+  { id: "gemini-flash-latest", label: "Flash latest alias" },
+] as const;
+
+export const SAMPLES: { label: string; topic: string; niche: string; format: FormatId }[] = [
+  {
+    label: "News headline",
+    topic: "The FBI crime intelligence center was reportedly hacked again",
+    niche: "News",
+    format: "news",
+  },
+  {
+    label: "Skincare",
+    topic: "Why moisturizer pills under sunscreen",
+    niche: "Skincare",
+    format: "breakdown",
+  },
+  {
+    label: "Money law",
+    topic: "Why a speeding fine in Finland can cost a month of salary",
+    niche: "Money",
+    format: "story",
+  },
+];
+
+export const DEFAULT_BRIEF: Brief = {
+  topic: "",
+  niche: "News",
+  format: "news",
+  handle: "",
+  voice: "Calm, specific, short sentences. No emoji.",
+  slideCount: 7,
+  competitor: "",
+  paletteId: "ivory",
+};
+
+export function formatLabel(id: FormatId): string {
+  return FORMATS.find((f) => f.id === id)?.label ?? id;
+}

@@ -1,0 +1,211 @@
+import { create } from "zustand";
+import { DEFAULT_BRIEF, type Brief, type Deck, type Metrics, type Project, type Source } from "@/lib/carousel/types";
+
+const STORAGE_KEY = "paperloop-desk-v1";
+const MAX_PROJECTS = 30;
+
+export type TabId = "brief" | "slides" | "queue" | "loop";
+
+export type Current = {
+  id: string | null;
+  brief: Brief;
+  deck: Deck;
+  source: Source;
+};
+
+type Persisted = {
+  apiKey: string;
+  model: string;
+  customModel: string;
+  research: boolean;
+  brief: Brief;
+  current: Current | null;
+  projects: Project[];
+  warmup: Record<string, boolean>;
+};
+
+type DeskState = Persisted & {
+  hydrated: boolean;
+  tab: TabId;
+  setTab: (tab: TabId) => void;
+  patch: (partial: Partial<Persisted>) => void;
+  setBrief: (brief: Brief) => void;
+  setCurrent: (current: Current | null) => void;
+  saveCurrent: () => void;
+  openProject: (id: string) => void;
+  deleteProject: (id: string) => void;
+  setStatus: (id: string, status: Project["status"]) => void;
+  setMetrics: (id: string, metrics: Metrics) => void;
+  toggleWarmup: (id: string) => void;
+};
+
+function uid(): string {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+function asBrief(value: unknown): Brief {
+  const v = (value ?? {}) as Partial<Brief>;
+  const format = v.format;
+  const ok =
+    format === "news" || format === "breakdown" || format === "myth" || format === "list" || format === "story";
+  return {
+    ...DEFAULT_BRIEF,
+    ...v,
+    format: ok ? format : DEFAULT_BRIEF.format,
+    slideCount:
+      typeof v.slideCount === "number" ? Math.min(8, Math.max(5, Math.round(v.slideCount))) : DEFAULT_BRIEF.slideCount,
+    topic: typeof v.topic === "string" ? v.topic.slice(0, 500) : "",
+    niche: typeof v.niche === "string" ? v.niche.slice(0, 40) : DEFAULT_BRIEF.niche,
+    handle: typeof v.handle === "string" ? v.handle.slice(0, 30) : "",
+    voice: typeof v.voice === "string" ? v.voice.slice(0, 300) : DEFAULT_BRIEF.voice,
+    competitor: typeof v.competitor === "string" ? v.competitor.slice(0, 800) : "",
+    paletteId: typeof v.paletteId === "string" ? v.paletteId : DEFAULT_BRIEF.paletteId,
+  };
+}
+
+function asDeck(value: unknown): Deck | null {
+  if (!value || typeof value !== "object") return null;
+  const d = value as Deck;
+  if (!Array.isArray(d.slides) || d.slides.length < 1) return null;
+  if (typeof d.caption !== "string") return null;
+  return d;
+}
+
+function snapshot(s: DeskState): Persisted {
+  return {
+    apiKey: s.apiKey,
+    model: s.model,
+    customModel: s.customModel,
+    research: s.research,
+    brief: s.brief,
+    current: s.current,
+    projects: s.projects.slice(0, MAX_PROJECTS),
+    warmup: s.warmup,
+  };
+}
+
+export const useDesk = create<DeskState>((set, get) => ({
+  hydrated: false,
+  tab: "brief",
+  apiKey: "",
+  model: "gemini-3.5-flash-lite",
+  customModel: "",
+  research: true,
+  brief: DEFAULT_BRIEF,
+  current: null,
+  projects: [],
+  warmup: {},
+  setTab: (tab) => set({ tab }),
+  patch: (partial) => set(partial),
+  setBrief: (brief) => set({ brief }),
+  setCurrent: (current) => set({ current }),
+  saveCurrent: () => {
+    const { current, projects } = get();
+    if (!current) return;
+    if (current.id) {
+      set({
+        projects: projects.map((p) =>
+          p.id === current.id ? { ...p, brief: current.brief, deck: current.deck, source: current.source } : p,
+        ),
+      });
+      return;
+    }
+    const id = uid();
+    const project: Project = {
+      id,
+      createdAt: Date.now(),
+      brief: current.brief,
+      deck: current.deck,
+      source: current.source,
+      status: "draft",
+    };
+    set({
+      current: { ...current, id },
+      projects: [project, ...projects].slice(0, MAX_PROJECTS),
+    });
+  },
+  openProject: (id) => {
+    const project = get().projects.find((p) => p.id === id);
+    if (!project) return;
+    set({
+      tab: "slides",
+      brief: project.brief,
+      current: { id: project.id, brief: project.brief, deck: project.deck, source: project.source },
+    });
+  },
+  deleteProject: (id) => {
+    const { current } = get();
+    set({
+      projects: get().projects.filter((p) => p.id !== id),
+      current: current?.id === id ? null : current,
+    });
+  },
+  setStatus: (id, status) => {
+    set({
+      projects: get().projects.map((p) => (p.id === id ? { ...p, status } : p)),
+    });
+  },
+  setMetrics: (id, metrics) => {
+    set({
+      projects: get().projects.map((p) =>
+        p.id === id ? { ...p, status: "posted", metrics } : p,
+      ),
+    });
+  },
+  toggleWarmup: (id) => {
+    const warmup = { ...get().warmup, [id]: !get().warmup[id] };
+    set({ warmup });
+  },
+}));
+
+export function hydrateDesk() {
+  if (useDesk.getState().hydrated) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw) as Partial<Persisted>;
+      const currentDeck = data.current ? asDeck(data.current.deck) : null;
+      useDesk.setState({
+        apiKey: typeof data.apiKey === "string" ? data.apiKey.slice(0, 200) : "",
+        model: typeof data.model === "string" ? data.model : "gemini-3.5-flash-lite",
+        customModel: typeof data.customModel === "string" ? data.customModel.slice(0, 80) : "",
+        research: data.research !== false,
+        brief: asBrief(data.brief),
+        current:
+          data.current && currentDeck
+            ? {
+                id: typeof data.current.id === "string" ? data.current.id : null,
+                brief: asBrief(data.current.brief),
+                deck: currentDeck,
+                source: data.current.source === "gemini" ? "gemini" : "device",
+              }
+            : null,
+        projects: Array.isArray(data.projects)
+          ? data.projects
+              .filter((p) => p && asDeck((p as Project).deck))
+              .slice(0, MAX_PROJECTS)
+              .map((p) => {
+                const item = p as Project;
+                return {
+                  ...item,
+                  brief: asBrief(item.brief),
+                  deck: asDeck(item.deck) as Deck,
+                  status: item.status === "posted" ? "posted" : "draft",
+                };
+              })
+          : [],
+        warmup: data.warmup && typeof data.warmup === "object" ? data.warmup : {},
+        hydrated: true,
+      });
+      return;
+    }
+  } catch {
+    /* ignore broken storage */
+  }
+  useDesk.setState({ hydrated: true });
+}
+
+useDesk.subscribe((state) => {
+  if (!state.hydrated || typeof localStorage === "undefined") return;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot(state)));
+});
