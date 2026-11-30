@@ -145,7 +145,9 @@ export function composeLocal(brief: Brief): Deck {
     slides,
     caption,
     hashtags: tagsFor(brief.niche, brief.format),
-    firstComment: `Keyword ${keyword}. Put the source link here if this is news.`,
+    firstComment: brief.article
+      ? `Source: ${brief.article.site} — ${brief.article.url}`
+      : `Keyword ${keyword}. Put the source link here if this is news.`,
     dmKeyword: keyword,
     dmMessage: `Hey — here are the notes on “${clip(topic, 80)}”.\n\nI don't auto-send these. If you're setting this up in ManyChat's free plan, this is the message body.\n\n1. The point of the post\n2. The one thing to try\n3. What I would not bother with\n\nThat's the whole thing.`,
     postingNote,

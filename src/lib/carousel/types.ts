@@ -19,6 +19,17 @@ export type Deck = {
   postingNote: string;
 };
 
+export type Article = {
+  url: string;
+  title: string;
+  site: string;
+  byline: string;
+  published: string;
+  text: string;
+  truncated: boolean;
+  words: number;
+};
+
 export type Brief = {
   topic: string;
   niche: string;
@@ -28,6 +39,7 @@ export type Brief = {
   slideCount: number;
   competitor: string;
   paletteId: string;
+  article: Article | null;
 };
 
 export type Source = "device" | "gemini";
@@ -110,6 +122,7 @@ export const DEFAULT_BRIEF: Brief = {
   slideCount: 7,
   competitor: "",
   paletteId: "ivory",
+  article: null,
 };
 
 export function formatLabel(id: FormatId): string {

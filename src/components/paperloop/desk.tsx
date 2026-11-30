@@ -25,6 +25,7 @@ import { SlideCanvas } from "@/components/paperloop/slide-canvas";
 import { downloadPack, downloadSlide } from "@/components/paperloop/export-deck";
 import { cleanHandle, composeLocal, deckToPlain } from "@/lib/carousel/compose";
 import { runGemini } from "@/lib/carousel/gemini.functions";
+import { fetchArticle } from "@/lib/carousel/article.functions";
 import { deskNotes, loggedProjects, nextFormat } from "@/lib/carousel/insights";
 import { PALETTES } from "@/lib/carousel/palettes";
 import { hydrateDesk, useDesk, type TabId } from "@/lib/carousel/store";
@@ -434,6 +435,8 @@ function BriefTab({
           </button>
         ))}
       </div>
+
+      <ArticleSource brief={brief} patchBrief={patchBrief} />
 
       <label className="flex flex-col gap-2">
         <span className="text-sm font-medium">Headline or question</span>
@@ -1111,6 +1114,96 @@ function MetricForm({
       >
         Save numbers
       </button>
+    </section>
+  );
+}
+
+function daysOld(published: string): number | null {
+  const t = Date.parse(published);
+  if (!Number.isFinite(t)) return null;
+  return Math.floor((Date.now() - t) / 86_400_000);
+}
+
+function ArticleSource({
+  brief,
+  patchBrief,
+}: {
+  brief: Brief;
+  patchBrief: (partial: Partial<Brief>) => void;
+}) {
+  const read = useServerFn(fetchArticle);
+  const [url, setUrl] = useState(brief.article?.url ?? "");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const article = brief.article;
+  const age = article ? daysOld(article.published) : null;
+
+  async function onRead() {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await read({ data: { url } });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      patchBrief({ article: result.article, topic: result.article.title || brief.topic });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't read that page.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Article link (optional)</span>
+        <span className="text-sm text-muted">
+          Paperloop reads the page, throws away menus, ads and pop-ups, and keeps the article. Gemini then writes from
+          the article instead of guessing from a headline.
+        </span>
+        <div className="flex gap-2">
+          <input
+            type="url"
+            inputMode="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value.slice(0, 2000))}
+            placeholder="https://…"
+            className={`${field} min-w-0 flex-1`}
+          />
+          <button type="button" className={quietBtn} disabled={loading || url.trim().length < 8} onClick={onRead}>
+            {loading ? "Reading…" : "Read"}
+          </button>
+        </div>
+      </label>
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {article ? (
+        <div className="flex flex-col gap-1 rounded-xl border border-line bg-bg p-3 text-sm">
+          <p className="font-medium">{article.title || "Untitled article"}</p>
+          <p className="text-muted">
+            {article.site}
+            {article.byline ? ` · ${article.byline}` : ""}
+            {article.published ? ` · ${new Date(article.published).toLocaleDateString()}` : " · no date found"}
+            {` · ${article.words.toLocaleString()} words`}
+            {article.truncated ? " (cut to fit)" : ""}
+          </p>
+          {age !== null && age > 7 ? (
+            <p className="text-red-700">This article is {age} days old. Check it is still news before you post.</p>
+          ) : null}
+          <p className="mt-1 line-clamp-4 text-muted">{article.text}</p>
+          <button
+            type="button"
+            className={`${quietBtn} mt-2 self-start`}
+            onClick={() => {
+              patchBrief({ article: null });
+              setUrl("");
+            }}
+          >
+            Remove article
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

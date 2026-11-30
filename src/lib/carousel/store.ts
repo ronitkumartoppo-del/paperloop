@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DEFAULT_BRIEF, type Brief, type Deck, type Metrics, type Project, type Source } from "@/lib/carousel/types";
+import { DEFAULT_BRIEF, type Article, type Brief, type Deck, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
@@ -43,6 +43,23 @@ function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 }
 
+function asArticle(value: unknown): Article | null {
+  if (!value || typeof value !== "object") return null;
+  const a = value as Partial<Article>;
+  if (typeof a.url !== "string" || typeof a.text !== "string" || !a.text) return null;
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+  return {
+    url: a.url.slice(0, 2000),
+    title: str(a.title, 300),
+    site: str(a.site, 80),
+    byline: str(a.byline, 120),
+    published: str(a.published, 40),
+    text: a.text.slice(0, 8000),
+    truncated: Boolean(a.truncated),
+    words: typeof a.words === "number" ? a.words : 0,
+  };
+}
+
 function asBrief(value: unknown): Brief {
   const v = (value ?? {}) as Partial<Brief>;
   const format = v.format;
@@ -60,6 +77,7 @@ function asBrief(value: unknown): Brief {
     voice: typeof v.voice === "string" ? v.voice.slice(0, 300) : DEFAULT_BRIEF.voice,
     competitor: typeof v.competitor === "string" ? v.competitor.slice(0, 800) : "",
     paletteId: typeof v.paletteId === "string" ? v.paletteId : DEFAULT_BRIEF.paletteId,
+    article: asArticle(v.article),
   };
 }
 
