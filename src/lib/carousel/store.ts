@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { cleanOptions } from "@/lib/carousel/brain";
-import { pickGroqModel, type EngineId, type Prefer } from "@/lib/carousel/engines";
+import { cleanRoles, DEFAULT_ROLES, pickGroqModel, pickNimModel, type EngineId, type Prefer, type Role } from "@/lib/carousel/engines";
 import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, type Deck, type Options, type Recipe, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
 const STORAGE_KEY = "paperloop-desk-v1";
@@ -15,15 +15,18 @@ export type Current = {
   source: Source;
 };
 
-export type Usage = { day: string; gemini: number; groq: number; switches: number };
+export type Usage = { day: string; gemini: number; groq: number; nim: number; images: number; switches: number };
 
 const today = () => new Date().toISOString().slice(0, 10);
-const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, switches: 0 });
+const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, images: 0, switches: 0 });
 
 type Persisted = {
   apiKey: string;
   groqKey: string;
   groqModel: string;
+  nimKey: string;
+  nimModel: string;
+  roles: Record<Role, EngineId>;
   prefer: Prefer;
   usage: Usage;
   model: string;
@@ -52,6 +55,7 @@ type DeskState = Persisted & {
   toggleWarmup: (id: string) => void;
   saveRecipe: (name: string) => void;
   track: (engine: EngineId | undefined, switched: boolean) => void;
+  trackImage: () => void;
   deleteRecipe: (id: string) => void;
 };
 
@@ -120,6 +124,9 @@ function snapshot(s: DeskState): Persisted {
     apiKey: s.apiKey,
     groqKey: s.groqKey,
     groqModel: s.groqModel,
+    nimKey: s.nimKey,
+    nimModel: s.nimModel,
+    roles: s.roles,
     prefer: s.prefer,
     usage: s.usage,
     model: s.model,
@@ -140,6 +147,9 @@ export const useDesk = create<DeskState>((set, get) => ({
   apiKey: "",
   groqKey: "",
   groqModel: pickGroqModel(""),
+  nimKey: "",
+  nimModel: pickNimModel(""),
+  roles: DEFAULT_ROLES,
   prefer: "gemini",
   usage: freshUsage(),
   model: "gemini-3.5-flash-lite",
@@ -213,6 +223,10 @@ export const useDesk = create<DeskState>((set, get) => ({
     const u = get().usage.day === today() ? get().usage : freshUsage();
     set({ usage: { ...u, [engine]: u[engine] + 1, switches: u.switches + (switched ? 1 : 0) } });
   },
+  trackImage: () => {
+    const u = get().usage.day === today() ? get().usage : freshUsage();
+    set({ usage: { ...u, nim: u.nim + 1, images: u.images + 1 } });
+  },
   saveRecipe: (name) => {
     const { options, recipes } = get();
     const recipe: Recipe = { id: uid(), name: name.trim().slice(0, 40) || "My recipe", note: "Saved by you", options };
@@ -236,13 +250,18 @@ export function hydrateDesk() {
         apiKey: typeof data.apiKey === "string" ? data.apiKey.slice(0, 200) : "",
         groqKey: typeof data.groqKey === "string" ? data.groqKey.slice(0, 200) : "",
         groqModel: pickGroqModel(data.groqModel),
-        prefer: data.prefer === "groq" ? "groq" : "gemini",
+        nimKey: typeof data.nimKey === "string" ? data.nimKey.slice(0, 200) : "",
+        nimModel: pickNimModel(data.nimModel),
+        roles: cleanRoles(data.roles),
+        prefer: data.prefer === "groq" || data.prefer === "nim" ? data.prefer : "gemini",
         usage:
           data.usage && typeof data.usage === "object" && data.usage.day === today()
             ? {
                 day: data.usage.day,
                 gemini: Number(data.usage.gemini) || 0,
                 groq: Number(data.usage.groq) || 0,
+                nim: Number(data.usage.nim) || 0,
+                images: Number(data.usage.images) || 0,
                 switches: Number(data.usage.switches) || 0,
               }
             : freshUsage(),
@@ -298,7 +317,7 @@ useDesk.subscribe((state) => {
 
 /** What every AI request carries: whichever keys are set, and which engine goes first. */
 export function authPayload(
-  s: Pick<Persisted, "apiKey" | "groqKey" | "groqModel" | "prefer">,
+  s: Pick<Persisted, "apiKey" | "groqKey" | "groqModel" | "nimKey" | "nimModel" | "roles" | "prefer">,
   geminiModel: string,
 ) {
   return {
@@ -306,10 +325,13 @@ export function authPayload(
     model: geminiModel,
     groqKey: s.groqKey.trim(),
     groqModel: s.groqModel,
+    nimKey: s.nimKey.trim(),
+    nimModel: s.nimModel,
+    roles: s.roles,
     prefer: s.prefer,
   };
 }
 
-export function hasAnyKey(s: Pick<Persisted, "apiKey" | "groqKey">): boolean {
-  return s.apiKey.trim().length >= 10 || s.groqKey.trim().length >= 10;
+export function hasAnyKey(s: Pick<Persisted, "apiKey" | "groqKey" | "nimKey">): boolean {
+  return [s.apiKey, s.groqKey, s.nimKey].some((k) => k.trim().length >= 10);
 }

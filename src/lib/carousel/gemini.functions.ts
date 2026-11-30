@@ -50,12 +50,16 @@ export const runGemini = createServerFn({ method: "POST" })
         // Check every key that was given, so the owner knows both work.
         const engines: EngineId[] = [];
         if (auth.gemini) {
-          await generate({ ...auth, groq: null }, { system: "Reply with the single word ready.", user: "ping", json: false });
+          await generate({ ...auth, groq: null, nim: null, prefer: "gemini" }, { system: "Reply with the single word ready.", user: "ping", json: false });
           engines.push("gemini");
         }
         if (auth.groq) {
-          await generate({ ...auth, gemini: null }, { system: "Reply with the single word ready.", user: "ping", json: false });
+          await generate({ ...auth, gemini: null, nim: null, prefer: "groq", roles: { ...auth.roles } }, { system: "Reply with the single word ready.", user: "ping", json: false });
           engines.push("groq");
+        }
+        if (auth.nim) {
+          await generate({ ...auth, gemini: null, groq: null, prefer: "nim" }, { system: "Reply with the single word ready.", user: "ping", json: false });
+          engines.push("nim");
         }
         return { ok: true, kind: "pong", engines };
       }
@@ -69,10 +73,10 @@ export const runGemini = createServerFn({ method: "POST" })
         try {
           out = await generate(auth, { system, user, json: false, research: true });
         } catch {
-          out = await generate(auth, { system, user, json: true });
+          out = await generate(auth, { system, user, json: true, role: "write" });
         }
       } else {
-        out = await generate(auth, { system, user, json: true });
+        out = await generate(auth, { system, user, json: true, role: "write" });
       }
       const deck = normalizeDeck(extractJson(out.text), data.brief.slideCount);
       return { ok: true, kind: "deck", deck, engine: out.engine, note: out.note };

@@ -193,3 +193,35 @@ function pickImage(o: Record<string, unknown>, f: ImagePrompt): Partial<ImagePro
 }
 
 export { HANDRAW_CREDIT };
+
+/** Approximate screen colours for the theme names, for Paperloop's own drawn designs. */
+export const COLOR_HEX: Record<string, string> = {
+  "Klein Blue": "#002fa7",
+  "Sage Green": "#9caf88",
+  "Persimmon Orange": "#ec6a2c",
+  "Mustard Yellow": "#e1ad01",
+  "Payne's Grey": "#536878",
+  "Cinnabar Red": "#e34234",
+  Lavender: "#a98fd6",
+  "Mint Green": "#98d8b6",
+};
+
+/** True when dark text is readable on this background. */
+export function lightBackground(hex: string): boolean {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
+}
+
+/** The prompt sent to an image model: same picture, but NO text (models misspell); Paperloop draws the headline. */
+export function aiImagePrompt(img: ImagePrompt): string {
+  return [
+    `${img.purpose}, ${img.size.ratio} format.`,
+    `Subject: ${img.subject}.`,
+    `Composition: ${img.composition.replace(/(theme copy|headline|text|copy|title)[^.]*\./gi, "")}`,
+    `Theme colour: ${img.color_theme}.`,
+    `Style: ${img.style}.`,
+    "Absolutely no text, letters, numbers, logos or watermarks anywhere in the image.",
+    "Leave a calm, uncluttered area in the top third for a headline to be added later.",
+  ].join(" ");
+}

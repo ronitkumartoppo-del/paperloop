@@ -66,6 +66,7 @@ export const planRequest = createServerFn({ method: "POST" })
     const local = planFromOptions(data.text, data.options);
     try {
       const out = await generate(data.auth, {
+        role: "understand",
         system: [
           "You turn a content creator's plain request into settings. Return only JSON.",
           'outputs: any of "carousel","pinterest","thread","reddit","blog","youtube","ytScript","shortScript","adScript","breakdown".',
@@ -228,6 +229,7 @@ export const writePosts = createServerFn({ method: "POST" })
       });
       shape.checkBefore = "what to double-check before posting, naming sources";
       const out = await generate(data.auth, {
+        role: data.plan.outputs.some((o) => o === "blog" || o === "ytScript") ? "longWrite" : "write",
         system: `You write social posts and video scripts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. Scripts are written to be spoken aloud. ${RULES} Return only JSON.`,
         user: [
           `Topic: ${data.plan.topic}`,
@@ -262,6 +264,7 @@ export const sharpenKeywords = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<({ ok: true; keep: string[]; add: string[] } & Used) | Fail> => {
     try {
       const out = await generate(data.auth, {
+        role: "keywords",
         system:
           "You are an SEO keyword researcher. Judge which phrases real people actually type into Google, YouTube or Pinterest. Never invent search volumes. Return only JSON.",
         user: [

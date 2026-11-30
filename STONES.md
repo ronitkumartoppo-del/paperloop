@@ -12,6 +12,14 @@ New tools are only *suggested* by the app; a person reviews them before they are
 | [GDELT](https://www.gdeltproject.org/) (free service, no key) | Finds news coverage from the last 7 days for a headline | `src/lib/carousel/news.functions.ts` |
 | Gemini (Google AI Studio) | Main brain: compares sources, builds the fact check, writes the posts | `src/lib/carousel/gemini.functions.ts` |
 
+## AI engines (keys pasted on the Brief tab)
+
+| Engine | Job | Notes |
+| --- | --- | --- |
+| Gemini (Google AI Studio) | Reading & planning, the only one for YouTube/video | Free tier: no web search grounding, no images |
+| Groq | Posts, captions, keyword sharpening, live web search (gpt-oss browser search) | Fast; small per-minute token cap |
+| NVIDIA NIM (build.nvidia.com) | Long writing, images (FLUX.1-schnell) | Free tier labelled prototyping/personal; check commercial use of images |
+
 ## Connections (built)
 
 | Platform | How |

@@ -42,9 +42,14 @@ YouTube description).
 - `src/components/paperloop/keyword-card.tsx`: card 00 (find / sharpen / per-platform picks / KGR + forum checks).
 - `src/lib/carousel/brain.functions.ts`: optional "set cards from my sentence", YouTube summary, video breakdown,
   writing posts + video scripts (YouTube, Shorts/Reels, ad) following tone/style/length/language/affiliate.
-- `src/lib/carousel/engines.ts`: the AI engines. Gemini (everything) + Groq (text only). `generate()` tries the
-  preferred engine and switches on failure/limit; video + web search stay on Gemini. Tested with fake services.
-- `src/components/paperloop/engines-panel.tsx`: Groq key, Groq model, "goes first", usage meter (Brief tab).
+- `src/lib/carousel/engines.ts`: three engines, each job (role) has its own: write → Groq, longWrite → NVIDIA NIM,
+  keywords → Groq, understand → Gemini (editable). `generate()` tries the job's engine, then the others; video +
+  Gemini search stay on Gemini. Also `nimImage` (FLUX.1-schnell, sizes in multiples of 64) and `groqWebSearch`
+  (gpt-oss browser_search). Tested with fake services; real NVIDIA/Groq formats unverified until the owner's keys.
+- `src/lib/carousel/media.functions.ts`: makeImage (NVIDIA) + webNews (Groq live search, used when GDELT fails).
+- `src/components/paperloop/engines-panel.tsx`: Groq + NVIDIA keys/models, "Who does what" table, 5-number meter.
+- `src/components/paperloop/images-panel.tsx` + `compose-image.ts`: per-brief image cards. AI picture has NO text;
+  Paperloop draws the headline at the exact platform size. "Draw design (free)" works without a key.
 - `src/lib/carousel/gemini.functions.ts`: carousel writing + key test (uses engines.ts). Keys are pasted in the UI,
   kept in localStorage, sent to the server per request.
 - `src/lib/carousel/article.functions.ts`: Readability article reader (blocks private addresses).
@@ -77,6 +82,7 @@ YouTube description).
 1. ✅ Groq backup + automatic switch + usage meter.
 1b. ✅ Default templates per output; "All posts"/"All video"; keyword plate, per-platform keywords, versions,
    JSON briefs with image prompts, SEO check (cloud fallback for research: offline angles + optional AI sharpen).
+1c. ✅ Three keys with jobs: NVIDIA NIM engine (text + FLUX images), Groq live-news fallback, images per brief.
 2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
    overwrite; write only inside the base folder.
 3. Home dashboard tab (today, batch progress, engine usage, library from folders, accounts, quick actions).

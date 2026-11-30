@@ -175,7 +175,7 @@ export function Desk() {
         desk.track(result.engine, Boolean(result.note));
         setNote({
           tone: "ok",
-          text: `${result.note ? `${result.note} ` : ""}Written by ${result.engine === "groq" ? "Groq" : "Gemini"}. Read every slide before you post — it can still be wrong.`,
+          text: `${result.note ? `${result.note} ` : ""}Written by ${result.engine === "groq" ? "Groq" : result.engine === "nim" ? "NVIDIA" : "Gemini"}. Read every slide before you post — it can still be wrong.`,
         });
       }
     } catch (error) {
@@ -188,7 +188,7 @@ export function Desk() {
 
   async function ping() {
     if (!hasAnyKey(desk)) {
-      setNote({ tone: "err", text: "Paste a Gemini or Groq key first." });
+      setNote({ tone: "err", text: "Paste a Gemini, Groq or NVIDIA key first." });
       return;
     }
     setBusy(true);
@@ -203,7 +203,7 @@ export function Desk() {
       });
       setNote(
         result.ok
-          ? { tone: "ok", text: result.kind === "pong" ? `Working: ${result.engines.map((e) => (e === "groq" ? `Groq (${desk.groqModel})` : `Gemini (${activeModel})`)).join(" and ")}.` : "Keys work." }
+          ? { tone: "ok", text: result.kind === "pong" ? `Working: ${result.engines.map((e) => (e === "groq" ? `Groq (${desk.groqModel})` : e === "nim" ? `NVIDIA (${desk.nimModel})` : `Gemini (${activeModel})`)).join(" and ")}.` : "Keys work." }
           : { tone: "err", text: result.error },
       );
     } catch (error) {
@@ -648,7 +648,7 @@ function BriefTab({
             onChange={(e) => setResearch(e.target.checked)}
             className="size-4 accent-cobalt"
           />
-          Let Gemini search the web for this headline
+          Let Gemini search the web for this headline (paid Gemini keys only; free keys skip it, news comes from the news search instead)
         </label>
         <button type="button" className={quietBtn} onClick={onPing} disabled={busy}>
           Test keys

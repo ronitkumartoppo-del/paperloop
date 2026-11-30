@@ -6,6 +6,8 @@ import { SendTo, useConnections } from "@/components/paperloop/connections";
 import { label, postsToText, reportToText } from "@/components/paperloop/outputs-text";
 import { briefsFor, runJob, type Calls, type VariationResult } from "@/components/paperloop/pipeline";
 import { KeywordCard } from "@/components/paperloop/keyword-card";
+import { ImagesPanel } from "@/components/paperloop/images-panel";
+import { webNews } from "@/lib/carousel/media.functions";
 import { pickForPlatform, type Candidate } from "@/lib/carousel/keywords";
 import { buildBriefs, cleanBrief, HANDRAW_CREDIT, type PostBrief } from "@/lib/carousel/brief";
 import type { SeoReport } from "@/lib/carousel/seo";
@@ -34,7 +36,7 @@ import {
 } from "@/lib/carousel/types";
 
 type Step = { label: string; state: "run" | "ok" | "skip" | "err"; detail?: string; at?: number };
-type Result = { plan: Plan; reports: VideoReport[]; variations: VariationResult[] };
+type Result = { plan: Plan; reports: VideoReport[]; variations: VariationResult[]; briefs: PostBrief[] };
 
 const select = `${field} py-2 font-mono text-sm`;
 
@@ -46,6 +48,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
   const read = useServerFn(fetchArticle);
   const find = useServerFn(fetchCoverage);
   const posts = useServerFn(writePosts);
+  const news = useServerFn(webNews);
   const carousel = useServerFn(runGemini);
 
   const [text, setText] = useState("");
@@ -108,7 +111,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
     const thePlan = planFromOptions(text, options);
     try {
       const out = await runJob(thePlan, {
-        calls: { study, video, read, find, posts, carousel } as unknown as Calls,
+        calls: { study, video, read, find, posts, carousel, webNews: news } as unknown as Calls,
         auth,
         baseBrief: desk.brief,
         track: desk.track,
@@ -119,7 +122,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
         desk.setBrief(out.brief);
         desk.setCurrent({ id: null, brief: out.brief, deck: out.deck, source: "gemini" });
       }
-      setResult({ plan: thePlan, reports: out.reports, variations: out.variations });
+      setResult({ plan: thePlan, reports: out.reports, variations: out.variations, briefs: out.briefs });
     } catch (e) {
       finish("err", e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -151,7 +154,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
 
       {!apiKey ? (
         <p className="rounded-lg border border-ink border-l-4 bg-mustard px-4 py-3 font-mono text-[0.8125rem] text-on-mustard">
-          No ink yet: paste a Gemini or Groq key on the Brief tab (both have free keys), then come back.
+          No ink yet: paste a Gemini, Groq or NVIDIA key on the Brief tab (all three have free keys), then come back.
         </p>
       ) : null}
 
@@ -461,6 +464,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
           ) : null}
           {v.seo.length ? <SeoCards reports={v.seo} /> : null}
           {v.posts ? <PostCards posts={v.posts} /> : null}
+          <ImagesPanel briefs={result.briefs.filter((b) => b.variation === v.n)} />
           {v.deck && v.brief ? (
             <button
               type="button"

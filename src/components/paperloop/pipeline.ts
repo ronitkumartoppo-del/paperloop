@@ -20,6 +20,7 @@ export type Calls = {
   video: Call<Record<string, unknown>, ({ ok: true; article: Article } & Used) | Fail>;
   read: Call<{ url: string }, { ok: true; article: Article } | Fail>;
   find: Call<{ topic: string; limit: number; days: number }, { ok: true; articles: Article[] } | Fail>;
+  webNews?: Call<{ groqKey: string; topic: string }, { ok: true; article: Article } | Fail>;
   posts: Call<Record<string, unknown>, ({ ok: true; posts: Posts } & Used) | Fail>;
   carousel: Call<Record<string, unknown>, { ok: true; kind: "deck"; deck: Deck; engine: EngineId; note?: string } | { ok: true; kind: "pong" } | Fail>;
 };
@@ -44,7 +45,7 @@ export function briefsFor(plan: Plan, given?: PostBrief[]): PostBrief[] {
   return buildBriefs(plan, (p, v) => pickForPlatform(cands, p, v), plan.variations ?? 1);
 }
 
-const who = (e?: EngineId) => (e === "groq" ? "Groq" : "Gemini");
+const who = (e?: EngineId) => (e === "groq" ? "Groq" : e === "nim" ? "NVIDIA" : "Gemini");
 
 export function carouselBrief(base: Brief, plan: Plan, sources: Article[]): Brief {
   const t = templateFor("carousel", plan.templates?.carousel);
@@ -125,10 +126,22 @@ export async function runJob(
     if (wantsNews(plan)) {
       log.push(`Searching news from the last ${plan.daysBack} day(s)`, "run");
       const r = await calls.find({ data: { topic: plan.topic, limit: plan.articles, days: plan.daysBack } });
-      if (r.ok) {
+      if (r.ok && r.articles.length) {
         sources.push(...r.articles);
         log.finish("ok", `${r.articles.length} articles: ${r.articles.map((a) => a.site).join(", ")}`);
-      } else log.finish("err", `${r.error} Carrying on without news.`);
+      } else {
+        const groqKey = typeof auth.groqKey === "string" ? auth.groqKey : "";
+        if (calls.webNews && groqKey) {
+          log.finish("skip", `${r.ok ? "No articles found." : r.error} Trying a live web search instead.`);
+          log.push("Searching the live web (Groq)", "run");
+          const w = await calls.webNews({ data: { groqKey, topic: plan.topic } });
+          if (w.ok) {
+            track("groq", false);
+            sources.push(w.article);
+            log.finish("ok", w.article.site);
+          } else log.finish("err", `${w.error} Carrying on without news.`);
+        } else log.finish("err", `${r.ok ? "No articles found." : r.error} Carrying on without news.`);
+      }
     }
   }
   const used = sources.slice(0, MAX_SOURCES);

@@ -146,3 +146,9 @@ Newest at the bottom. One line per decision, with the reason.
   fallback search; NVIDIA NIM = images from JSON briefs + long writing (blog, YouTube scripts) + all-night batches.
   Each backs up the others for writing; video jobs wait for Gemini; images fall back to Paperloop's own designs.
   Editable "Who does what" table + 3-key usage meter on the Brief tab. One key alone still works. Awaiting lock.
+- **Locked and built: three keys, each with its own job.** NVIDIA NIM added (text + FLUX images). "Who does what"
+  table (defaults: posts → Groq, long writing → NVIDIA, keywords → Groq, reading/planning → Gemini; images NVIDIA,
+  videos Gemini). Images: the AI picture is made WITHOUT text and Paperloop draws the headline (models misspell), at
+  the exact platform size, with an SEO filename + alt text; "Draw design (free)" when no NVIDIA key. Groq browser
+  search is the live-news fallback when GDELT finds nothing. Gemini web-search toggle labelled "paid keys only".
+  Real NVIDIA/Groq calls follow their documented formats but are untested until the owner's keys.
