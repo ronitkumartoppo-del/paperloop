@@ -12,6 +12,17 @@ New tools are only *suggested* by the app; a person reviews them before they are
 | [GDELT](https://www.gdeltproject.org/) (free service, no key) | Finds news coverage from the last 7 days for a headline | `src/lib/carousel/news.functions.ts` |
 | Gemini (Google AI Studio) | Main brain: compares sources, builds the fact check, writes the posts | `src/lib/carousel/gemini.functions.ts` |
 
+## Connections (built)
+
+| Platform | How |
+| --- | --- |
+| Telegram | Bot token from @BotFather, bot added to the channel as admin |
+| Bluesky | Handle + app password (never the real password) |
+| Discord | Channel webhook link |
+
+Slots waiting: YouTube + blog (Google login), Instagram / Facebook / Threads (Meta), Reddit. Needs approval:
+Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
+
 ## Locked, to install on the laptop
 
 | Stone | Why |

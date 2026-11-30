@@ -4,7 +4,7 @@ import { DEFAULT_BRIEF, MAX_SOURCES, type Article, type Brief, type Deck, type M
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "ask" | "brief" | "slides" | "queue" | "loop";
+export type TabId = "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;

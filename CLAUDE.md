@@ -21,7 +21,12 @@ YouTube description).
 
 ## Code map (only the parts that matter)
 
-- `src/components/paperloop/desk.tsx`: whole UI (tabs Ask, Brief, Slides, Queue, Loop).
+- `src/components/paperloop/desk.tsx`: main UI (tabs Ask, Brief, Slides, Queue, Loop, Connect).
+- `src/components/paperloop/connections.tsx`: Connect tab + "Send to…" buttons on posts.
+- `src/lib/connect/registry.ts`: every platform as a slot (status, setup steps, fields). New platform = new row.
+- `src/lib/connect/connectors.server.ts`: platforms that can post today: Telegram, Bluesky, Discord.
+- `src/lib/connect/vault.server.ts`: logins saved in `~/.paperloop/connections.json` (mode 600, or
+  `$PAPERLOOP_HOME`). Several accounts per platform, each with a nickname. Secrets never sent to the browser.
 - `src/components/paperloop/ask.tsx`: the chat box ("the brain"): plan → run stones → posts.
 - `src/lib/carousel/brain.functions.ts`: plan a request, summarize YouTube, write multi-platform posts (Gemini).
 - `src/lib/carousel/gemini.functions.ts`: Gemini calls + carousel writing. Key is pasted in the UI, kept in
@@ -35,7 +40,7 @@ YouTube description).
 ## Commands
 
 - `npm install`, `npm run dev` (port 8080), `npx tsc --noEmit`, `npm test`.
-- Carousel tests: `node --experimental-strip-types --test src/lib/carousel/*.test.ts`.
+- Tests: `node --experimental-strip-types --test src/lib/carousel/*.test.ts src/lib/connect/*.test.ts`.
   Files imported by tests use relative imports with `.ts` endings (Node cannot resolve `@/`).
 - Lint has two old issues (`gemini.functions.ts` useless escape, unused `slide` in desk.tsx); not ours to chase.
 
@@ -44,11 +49,14 @@ YouTube description).
 1. Slide editor (fix a slide by hand before download).
 2. handraw-style layouts/palettes for more slide designs (review the repo first).
 3. Save Ask results with the project (today they vanish on reload; the carousel is saved).
-4. Laptop: rtk, yt-dlp, exiftool, local image folders → SEO metadata.
+4. Google login (YouTube + blog analytics), several Gmails supported. Then Meta (Instagram, Facebook, Threads).
+5. Analytics dashboard fed by connections. X and Pinterest file import is parked by the owner.
+6. Laptop: rtk, yt-dlp, exiftool, local image folders → SEO metadata.
 
 ## Known limits
 
-- Cloud sessions block most of the internet: GDELT and news sites can't be tested there, but the Gemini API is
-  reachable, so a real key works in the cloud.
+- Cloud sessions block most of the internet: GDELT, news sites, Telegram, Bluesky and Discord can't be tested
+  there, but the Gemini API is reachable, so a real key works in the cloud.
+- Connections are saved on whichever computer runs Paperloop. In a cloud session they vanish with it; use the laptop.
 - Fact check labels come from Gemini comparing articles: safer, not a guarantee.
 - No slide editor yet. Data lives in browser localStorage only (30 projects max).

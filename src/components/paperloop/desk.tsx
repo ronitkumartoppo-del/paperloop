@@ -20,8 +20,10 @@ import {
   GalleryHorizontal,
   List,
   PenLine,
+  Plug,
   Sparkles,
 } from "lucide-react";
+import { ConnectionsTab } from "@/components/paperloop/connections";
 import { AskTab } from "@/components/paperloop/ask";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { SlideCanvas } from "@/components/paperloop/slide-canvas";
@@ -90,6 +92,7 @@ const TABS: { id: TabId; label: string; icon: typeof PenLine }[] = [
   { id: "slides", label: "Slides", icon: GalleryHorizontal },
   { id: "queue", label: "Queue", icon: List },
   { id: "loop", label: "Loop", icon: Activity },
+  { id: "connect", label: "Connect", icon: Plug },
 ];
 
 export function Desk() {
@@ -231,6 +234,7 @@ export function Desk() {
         <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-5 pb-28 md:py-8 md:pb-10">
           <Banner note={note} />
           {tab === "ask" && <AskTab activeModel={activeModel} />}
+          {tab === "connect" && <ConnectionsTab />}
           {tab === "brief" && (
             <BriefTab
               brief={brief}
@@ -302,7 +306,7 @@ export function Desk() {
         className="dock fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface md:hidden"
         aria-label="Sections"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="grid grid-cols-6">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy } from "lucide-react";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
+import { SendTo, useConnections } from "@/components/paperloop/connections";
+import type { PublicConnection } from "@/lib/connect/vault.server";
 import { fetchArticle } from "@/lib/carousel/article.functions";
 import { planRequest, summarizeVideo, writePosts } from "@/lib/carousel/brain.functions";
 import { runGemini } from "@/lib/carousel/gemini.functions";
@@ -180,7 +182,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
   );
 }
 
-function CopyBox({ title, text }: { title: string; text: string }) {
+function CopyBox({ title, text, connections }: { title: string; text: string; connections: PublicConnection[] }) {
   const [done, setDone] = useState(false);
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
@@ -196,6 +198,7 @@ function CopyBox({ title, text }: { title: string; text: string }) {
         </button>
       </div>
       <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap font-sans text-sm text-ink">{text}</pre>
+      <SendTo text={text} connections={connections} />
     </section>
   );
 }
@@ -226,6 +229,7 @@ export function postsToText(posts: Posts): { id: string; text: string }[] {
 
 function PostCards({ posts }: { posts: Posts }) {
   const items = postsToText(posts);
+  const { list } = useConnections();
   return (
     <div className="flex flex-col gap-3">
       {posts.checkBefore ? (
@@ -235,7 +239,7 @@ function PostCards({ posts }: { posts: Posts }) {
         </p>
       ) : null}
       {items.map((item) => (
-        <CopyBox key={item.id} title={label(item.id)} text={item.text} />
+        <CopyBox key={item.id} title={label(item.id)} text={item.text} connections={list} />
       ))}
     </div>
   );

@@ -40,3 +40,9 @@ Newest at the bottom. One line per decision, with the reason.
 - Direction: laptop-first. One **Connections** page; each platform is a slot with a status (connected / import CSV /
   write-only / needs setup). Tokens stay on the laptop. All analytics land in one dashboard. Proposed first build:
   Connections page + CSV import (Pinterest first). Awaiting owner go.
+- CSV import for X and Pinterest **parked** by the owner.
+- Accounts on different Gmails / logins: **every platform allows several accounts, each with a nickname**. Google
+  shows its "choose an account" screen per connection; Meta tip: one Business account covers several pages.
+- Built **Connections**: a Connect tab listing every platform as a slot with status and setup steps; working today:
+  **Telegram, Bluesky (long posts become a thread), Discord** (no approval needed). Logins are checked before saving
+  and stored in a private file on the laptop. Each Ask post gets "Send to <nickname>" buttons (asks to confirm).
