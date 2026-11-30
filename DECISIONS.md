@@ -22,3 +22,10 @@ Newest at the bottom. One line per decision, with the reason.
   Not installed yet; review first.
 - Built **the brain**: Ask tab, one chat box → plan → runs stones (links, news search, YouTube summary) → carousel
   plus posts for Pinterest, X, Reddit, blog, YouTube.
+- UI direction discussed (not locked): Apple-style liquid glass + Unreal/Blender-style node graph. Every stone and
+  every platform (Insta, Pinterest, Reddit, X, Blog, YouTube) is a node; the Ask box can draw the graph, the owner
+  can rewire it. Candidate node library: **React Flow / xyflow** (MIT). Keep text panels more solid for readability.
+- Analytics "all in one" discussed (not locked). Order: YouTube + blog (Google, free) → Instagram (needs
+  Business/Creator account + Facebook Page + Meta app) → Pinterest (app approval). Reddit: votes/comments only.
+  X: analytics need a paid plan (~$200/mo), skip or log by hand. Account tokens must live on the server or laptop,
+  never in browser storage.
