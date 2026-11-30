@@ -67,3 +67,9 @@ Newest at the bottom. One line per decision, with the reason.
   IBM Plex Mono/Sans; signature moment: the PRINT key that presses down and a print log that feeds out of a printer
   slot as perforated receipt tape and tears off when done. Logic untouched. Owner may swap the aesthetic by mood
   later (liquid glass still on the list).
+- Owner idea (discussing, not locked): **batch mode / "homework sheet"**. Upload Excel / Google Sheets / CSV, one
+  row per job (type, topic, links, recipe, tone, language, affiliate, how many). Downloadable template. New Batch tab
+  previews jobs + estimated calls and time, runs the list with pacing for Gemini free-tier limits, retries failures,
+  delivers one zip (folder per job + results sheet with done / failed). Proposed order: (1) batch for existing
+  outputs, (2) KDP low-content pages drawn at print size (journals, planners, trackers), (3) posting schedule,
+  (4) AI images for covers / art (needs an image model; may cost). Open question: what "KDP images" means to the owner.
