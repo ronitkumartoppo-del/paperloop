@@ -134,3 +134,10 @@ Newest at the bottom. One line per decision, with the reason.
   card per post. Owner's 7 advanced methods mapped: pain-point ✅, format ✅, freshness ✅, AEO ✅, forum mining (links
   now, robot browser on laptop), matrix (Batch step), GSC stripping (with Google login).
 - Prompt repos cloned for review (outside the project) and used as data with credit; see STONES.md.
+- Owner's provider comparison (to verify at sign-up; limits change): Gemini free has **no Search grounding on Gemini 3+**
+  and **no image generation**; **NVIDIA NIM** free = FLUX image generation + strong text/coding models, ~40 RPM, no
+  daily cap, labelled prototyping/personal use (check commercial use of generated images); Groq gpt-oss has a built-in
+  browser search; OpenRouter free 50/day (skip). Proposed (awaiting lock): add **NIM as a third engine** (images from
+  the JSON briefs' prompts + text backup for long batches) and **Groq browser search as live-news fallback**; label the
+  old "Gemini web search" toggle as unavailable on free keys (news already comes from GDELT + Readability).
+  Remotion / video-by-code noted as a separate later idea.
