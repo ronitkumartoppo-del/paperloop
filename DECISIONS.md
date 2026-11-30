@@ -29,3 +29,14 @@ Newest at the bottom. One line per decision, with the reason.
   Business/Creator account + Facebook Page + Meta app) → Pinterest (app approval). Reddit: votes/comments only.
   X: analytics need a paid plan (~$200/mo), skip or log by hand. Account tokens must live on the server or laptop,
   never in browser storage.
+- Liquid glass: reference only, later.
+- Platforms reviewed. Can post + some analytics: Telegram (easiest, free bot; later a phone remote control),
+  Facebook Page + Threads (same Meta setup as Instagram), Bluesky, LinkedIn (posting only), Discord, Tumblr.
+  Needs approval: TikTok, Pinterest. No API for creators: WhatsApp (business-only, paid per message), Snapchat,
+  Medium → Paperloop writes the text, owner pastes it.
+- Pinterest fallback: (1) trial access may already cover own account; (2) **CSV export from Pinterest Analytics →
+  import into Paperloop's template** (allowed, no approval; same for YouTube Studio, X, Meta Business Suite);
+  (3) robot reading the logged-in dashboard **rejected**: breaks rules, risks the account.
+- Direction: laptop-first. One **Connections** page; each platform is a slot with a status (connected / import CSV /
+  write-only / needs setup). Tokens stay on the laptop. All analytics land in one dashboard. Proposed first build:
+  Connections page + CSV import (Pinterest first). Awaiting owner go.
