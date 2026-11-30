@@ -83,3 +83,8 @@ Newest at the bottom. One line per decision, with the reason.
 - Dashboard: none yet. Proposed **Home** tab: today, batch progress, engine usage, library, accounts, quick actions.
 - Proposed order: (1) Groq backup + switch + meter, (2) save results to a library, (3) Home dashboard, (4) Batch tab,
   (5) Book tab (KDP). Awaiting owner lock.
+- **Finished products saved to folders on the laptop.** Base folder default `~/Documents/Paperloop` (changeable),
+  auto-created subfolders by type / platform / date + topic (Carousels, Posts/<platform>, Scripts/<kind>,
+  Video breakdowns, Books (KDP), Batches/<sheet>, Inbox). Library + dashboard read from these folders. Rules: write
+  only inside the base folder; KDP image folders the owner picks are read-only; never delete or overwrite (add
+  " (2)"); "Open folder" buttons. Cloud sessions keep the zip download. Replaces "save results to a library" as step 2.
