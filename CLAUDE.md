@@ -33,8 +33,11 @@ YouTube description).
 - `src/lib/carousel/brain.ts`: pure logic: options, built-in recipes, cost hint, cleaning AI output (tested).
 - `src/lib/carousel/brain.functions.ts`: optional "set cards from my sentence", YouTube summary, video breakdown,
   writing posts + video scripts (YouTube, Shorts/Reels, ad) following tone/style/length/language/affiliate.
-- `src/lib/carousel/gemini.functions.ts`: Gemini calls + carousel writing. Key is pasted in the UI, kept in
-  localStorage, sent to the server per request.
+- `src/lib/carousel/engines.ts`: the AI engines. Gemini (everything) + Groq (text only). `generate()` tries the
+  preferred engine and switches on failure/limit; video + web search stay on Gemini. Tested with fake services.
+- `src/components/paperloop/engines-panel.tsx`: Groq key, Groq model, "goes first", usage meter (Brief tab).
+- `src/lib/carousel/gemini.functions.ts`: carousel writing + key test (uses engines.ts). Keys are pasted in the UI,
+  kept in localStorage, sent to the server per request.
 - `src/lib/carousel/article.functions.ts`: Readability article reader (blocks private addresses).
 - `src/lib/carousel/news.functions.ts`: GDELT news search → up to 6 articles from different sites.
 - `src/lib/carousel/prompt.ts`: carousel prompt; sources → facts list (agreed / single / conflict).
@@ -60,15 +63,17 @@ YouTube description).
   Files imported by tests use relative imports with `.ts` endings (Node cannot resolve `@/`).
 - Lint has two old issues (`gemini.functions.ts` useless escape, unused `slide` in desk.tsx); not ours to chase.
 
-## Next up (owner decides)
+## Build plan (locked by owner, in order)
 
-1. Slide editor (fix a slide by hand before download).
-2. handraw-style layouts/palettes for more slide designs (review the repo first).
-3. Save Ask results with the project (today posts, scripts and reports vanish on reload; the carousel is saved).
-4. Google login (YouTube + blog analytics), several Gmails supported. Then Meta (Instagram, Facebook, Threads).
-5. Analytics dashboard fed by connections. X and Pinterest file import is parked by the owner.
-6. Laptop: rtk, yt-dlp (download own / permitted videos only), exiftool, local image folders → SEO metadata.
-7. Real node canvas (React Flow) + liquid glass look, reusing the same option cards.
+1. ✅ Groq backup + automatic switch + usage meter.
+2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
+   overwrite; write only inside the base folder.
+3. Home dashboard tab (today, batch progress, engine usage, library from folders, accounts, quick actions).
+4. Batch tab: homework sheet (Excel / CSV) → many jobs, paced for free limits, zip + results sheet.
+5. KDP book as a 5th option plate (owner supplies images): interior PDF + cover PDF + preflight. Stone: pdf-lib
+   (review first). Check sizes against KDP's official calculator.
+6. Claude Code as the brain: expose Paperloop's stones as tools Claude Code can call on the laptop (no API key).
+7. Later: slide editor, handraw-style designs, Google/Meta analytics, posting schedule, node canvas.
 
 ## Known limits
 

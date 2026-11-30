@@ -9,7 +9,7 @@ import { BUILT_IN_RECIPES, costHint, guessOptions, planFromOptions } from "@/lib
 import { analyzeVideo, planRequest, summarizeVideo, writePosts } from "@/lib/carousel/brain.functions";
 import { runGemini } from "@/lib/carousel/gemini.functions";
 import { fetchCoverage } from "@/lib/carousel/news.functions";
-import { useDesk } from "@/lib/carousel/store";
+import { authPayload, hasAnyKey, useDesk } from "@/lib/carousel/store";
 import {
   LANGUAGES,
   MAX_SOURCES,
@@ -48,11 +48,11 @@ export function AskTab({ activeModel }: { activeModel: string }) {
   const [result, setResult] = useState<Result | null>(null);
   const [recipeName, setRecipeName] = useState("");
   const [activeRecipe, setActiveRecipe] = useState("");
-  const apiKey = desk.apiKey.trim();
+  const apiKey = hasAnyKey(desk) ? "set" : "";
   const options = desk.options;
   const preview = planFromOptions(text, options);
   const cost = costHint(preview);
-  const auth = { apiKey, model: activeModel };
+  const auth = authPayload(desk, activeModel);
 
   function setOptions(patch: Partial<Options>) {
     desk.patch({ options: { ...options, ...patch } });
@@ -78,6 +78,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
     const r = await plan({ data: { ...auth, text, options } }).catch(() => null);
     setFilling(false);
     if (r?.ok) {
+      desk.track(r.engine, false);
       const { topic: _t, niche: _n, youtubeUrls: _y, articleUrls: _a, understood: _u, ...opts } = r.plan;
       desk.patch({ options: opts });
     } else desk.patch({ options: guessOptions(text, options) });
@@ -102,6 +103,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
           const r = await study({ data: { ...auth, url } });
           if (r.ok) {
             reports.push(r.report);
+            desk.track(r.engine, Boolean(r.note));
             finish("ok", r.report.title);
           } else finish("err", r.error);
         }
@@ -115,6 +117,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
           const r = await video({ data: { ...auth, url } });
           if (r.ok) {
             sources.push(r.article);
+            desk.track(r.engine, Boolean(r.note));
             finish("ok", r.article.title);
           } else finish("err", r.error);
         }
@@ -151,9 +154,10 @@ export function AskTab({ activeModel }: { activeModel: string }) {
         };
         const r = await carousel({ data: { ...auth, mode: "compose", research: false, brief, memory: [] } });
         if (r.ok && r.kind === "deck") {
+          desk.track(r.engine, Boolean(r.note));
           desk.setBrief(brief);
           desk.setCurrent({ id: null, brief, deck: r.deck, source: "gemini" });
-          finish("ok", `${r.deck.slides.length} slides${r.deck.facts?.length ? `, ${r.deck.facts.length} facts checked` : ""}. Open the Slides tab.`);
+          finish("ok", `${r.deck.slides.length} slides${r.deck.facts?.length ? `, ${r.deck.facts.length} facts checked` : ""} · ${r.note ?? `written by ${r.engine === "groq" ? "Groq" : "Gemini"}.`}`);
         } else finish("err", r.ok ? "No carousel came back." : r.error);
       }
 
@@ -164,7 +168,8 @@ export function AskTab({ activeModel }: { activeModel: string }) {
         const r = await posts({ data: { ...auth, plan: thePlan, sources: used } });
         if (r.ok) {
           written = r.posts;
-          finish("ok");
+          desk.track(r.engine, Boolean(r.note));
+          finish("ok", r.note ?? (r.engine ? `Written by ${r.engine === "groq" ? "Groq" : "Gemini"}.` : undefined));
         } else finish("err", r.error);
       }
       setResult({ plan: thePlan, posts: written, reports });
@@ -199,7 +204,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
 
       {!apiKey ? (
         <p className="rounded-lg border border-ink border-l-4 bg-mustard px-4 py-3 font-mono text-[0.8125rem] text-on-mustard">
-          No ink yet: paste a Gemini key on the Brief tab (free from Google AI Studio), then come back.
+          No ink yet: paste a Gemini or Groq key on the Brief tab (both have free keys), then come back.
         </p>
       ) : null}
 

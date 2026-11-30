@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, planFromOptions } from "./brain.ts";
-import { extractJson, generateContent, pickKey, pickModel, scrub } from "./gemini.functions.ts";
+import { extractJson } from "./gemini.functions.ts";
+import { generate, parseAuth, scrubKeys, type Auth, type EngineId } from "./engines.ts";
 import { articleLines } from "./prompt.ts";
 import {
   LANGUAGES,
@@ -15,15 +16,16 @@ import {
 } from "./types.ts";
 
 type Fail = { ok: false; error: string };
-const fail = (e: unknown, key: string): Fail => ({
+type Used = { engine: EngineId; note?: string };
+const fail = (e: unknown, auth: Auth): Fail => ({
   ok: false,
-  error: scrub(e instanceof Error ? e.message : "Gemini request failed.", key),
+  error: scrubKeys(e instanceof Error ? e.message : "The AI request failed.", auth),
 });
 
-function base(input: unknown): { apiKey: string; model: string; o: Record<string, unknown> } {
+function base(input: unknown): { auth: Auth; o: Record<string, unknown> } {
   if (!input || typeof input !== "object") throw new Error("Bad request");
   const o = input as Record<string, unknown>;
-  return { apiKey: pickKey(o.apiKey), model: pickModel(o.model), o };
+  return { auth: parseAuth(o), o };
 }
 
 const RULES = [
@@ -52,18 +54,16 @@ export function voiceLines(plan: Plan): string[] {
 
 export const planRequest = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
-    const { apiKey, model, o } = base(input);
+    const { auth, o } = base(input);
     const text = typeof o.text === "string" ? o.text.trim().slice(0, 2000) : "";
     if (text.length < 4) throw new Error("Type what you want first.");
-    return { apiKey, model, text, options: cleanOptions(o.options) };
+    return { auth, text, options: cleanOptions(o.options) };
   })
-  .handler(async ({ data }): Promise<{ ok: true; plan: Plan; usedAi: boolean } | Fail> => {
+  .handler(async ({ data }): Promise<{ ok: true; plan: Plan; usedAi: boolean; engine?: EngineId } | Fail> => {
     const local = planFromOptions(data.text, data.options);
     try {
-      const reply = await generateContent(
-        data.apiKey,
-        data.model,
-        [
+      const out = await generate(data.auth, {
+        system: [
           "You turn a content creator's plain request into settings. Return only JSON.",
           'outputs: any of "carousel","pinterest","thread","reddit","blog","youtube","ytScript","shortScript","adScript","breakdown".',
           '"youtube" = YouTube title/description/tags. "ytScript" = long YouTube video script. "shortScript" = Shorts/Reels/TikTok script. "adScript" = video ad script. "breakdown" = analyse a pasted video\'s structure.',
@@ -71,11 +71,10 @@ export const planRequest = createServerFn({ method: "POST" })
           "findNews: true only when the topic is current events and they gave no links.",
           "understood: one plain sentence saying what you will make.",
         ].join(" "),
-        `Request:\n${data.text}\n\nJSON shape: ${JSON.stringify({ topic: "", niche: "", tone: "", style: "", language: "", outputs: ["carousel"], findNews: false, affiliate: false, understood: "" })}`,
-        true,
-        false,
-      );
-      return { ok: true, plan: mergePlan(local, extractJson(reply)), usedAi: true };
+        user: `Request:\n${data.text}\n\nJSON shape: ${JSON.stringify({ topic: "", niche: "", tone: "", style: "", language: "", outputs: ["carousel"], findNews: false, affiliate: false, understood: "" })}`,
+        json: true,
+      });
+      return { ok: true, plan: mergePlan(local, extractJson(out.text)), usedAi: true, engine: out.engine };
     } catch {
       return { ok: true, plan: local, usedAi: false };
     }
@@ -84,37 +83,35 @@ export const planRequest = createServerFn({ method: "POST" })
 // 2. Watch a YouTube video (as a source) -------------------------------------
 
 function videoInput(input: unknown) {
-  const { apiKey, model, o } = base(input);
+  const { auth, o } = base(input);
   const url = typeof o.url === "string" ? o.url.trim() : "";
   if (!isYouTube(url)) throw new Error("That isn't a YouTube link.");
-  return { apiKey, model, url };
+  return { auth, url };
 }
 
 export const summarizeVideo = createServerFn({ method: "POST" })
   .validator(videoInput)
-  .handler(async ({ data }): Promise<{ ok: true; article: Article } | Fail> => {
+  .handler(async ({ data }): Promise<({ ok: true; article: Article } & Used) | Fail> => {
     try {
-      const reply = await generateContent(
-        data.apiKey,
-        data.model,
-        "You watch a YouTube video and report only what is actually said or shown. Never guess. Return only JSON.",
-        `Summarize this video for a content creator who will make posts from it.\nJSON shape: ${JSON.stringify({
+      const out = await generate(data.auth, {
+        system: "You watch a YouTube video and report only what is actually said or shown. Never guess. Return only JSON.",
+        user: `Summarize this video for a content creator who will make posts from it.\nJSON shape: ${JSON.stringify({
           title: "video title",
           channel: "channel name if shown",
           summary: "5-8 sentences",
           keyPoints: ["specific point, with numbers only if stated in the video"],
         })}`,
-        true,
-        false,
-        data.url,
-      );
-      const o = extractJson(reply) as Record<string, unknown>;
+        json: true, videoUrl: data.url,
+      });
+      const o = extractJson(out.text) as Record<string, unknown>;
+      const used: Used = { engine: out.engine, note: out.note };
       const points = Array.isArray(o.keyPoints) ? o.keyPoints.filter((p): p is string => typeof p === "string") : [];
       const summary = typeof o.summary === "string" ? o.summary : "";
       const text = [summary, ...points.map((p) => `- ${p}`)].join("\n").trim().slice(0, 8000);
       if (text.length < 40) throw new Error("Gemini couldn't watch that video. It may be private or too long.");
       return {
         ok: true,
+        ...used,
         article: {
           url: data.url,
           title: (typeof o.title === "string" ? o.title : "YouTube video").slice(0, 300),
@@ -127,7 +124,7 @@ export const summarizeVideo = createServerFn({ method: "POST" })
         },
       };
     } catch (e) {
-      return fail(e, data.apiKey);
+      return fail(e, data.auth);
     }
   });
 
@@ -135,13 +132,11 @@ export const summarizeVideo = createServerFn({ method: "POST" })
 
 export const analyzeVideo = createServerFn({ method: "POST" })
   .validator(videoInput)
-  .handler(async ({ data }): Promise<{ ok: true; report: VideoReport } | Fail> => {
+  .handler(async ({ data }): Promise<({ ok: true; report: VideoReport } & Used) | Fail> => {
     try {
-      const reply = await generateContent(
-        data.apiKey,
-        data.model,
-        "You are a video strategist. Watch the video and break down how it is built, so a creator can learn from its structure without copying it. Report only what is in the video. Timestamps as m:ss. Return only JSON.",
-        `Break this video down.\nJSON shape: ${JSON.stringify({
+      const out = await generate(data.auth, {
+        system: "You are a video strategist. Watch the video and break down how it is built, so a creator can learn from its structure without copying it. Report only what is in the video. Timestamps as m:ss. Return only JSON.",
+        user: `Break this video down.\nJSON shape: ${JSON.stringify({
           title: "",
           channel: "",
           format: "e.g. talking head, faceless voiceover, listicle, tutorial, vlog, ad",
@@ -156,13 +151,11 @@ export const analyzeVideo = createServerFn({ method: "POST" })
           copyThis: ["structure ideas worth reusing, in your own words"],
           avoid: ["weak spots"],
         })}`,
-        true,
-        false,
-        data.url,
-      );
-      return { ok: true, report: normalizeReport(extractJson(reply)) };
+        json: true, videoUrl: data.url,
+      });
+      return { ok: true, engine: out.engine, note: out.note, report: normalizeReport(extractJson(out.text)) };
     } catch (e) {
-      return fail(e, data.apiKey);
+      return fail(e, data.auth);
     }
   });
 
@@ -199,36 +192,33 @@ const SHAPES: Record<Writable, unknown> = {
 
 export const writePosts = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
-    const { apiKey, model, o } = base(input);
+    const { auth, o } = base(input);
     const raw = o.plan as Plan | undefined;
     if (!raw || typeof raw.topic !== "string") throw new Error("Missing plan.");
     const plan: Plan = { ...raw, ...cleanOptions(raw) };
     const sources = Array.isArray(o.sources) ? (o.sources as Article[]).slice(0, MAX_SOURCES) : [];
-    return { apiKey, model, plan, sources };
+    return { auth, plan, sources };
   })
-  .handler(async ({ data }): Promise<{ ok: true; posts: Posts } | Fail> => {
+  .handler(async ({ data }): Promise<({ ok: true; posts: Posts } & Partial<Used>) | Fail> => {
     const wanted = data.plan.outputs.filter((p): p is Writable => p in SHAPES);
     if (wanted.length === 0) return { ok: true, posts: { checkBefore: "" } };
     try {
       const shape: Record<string, unknown> = {};
       for (const p of wanted) shape[p] = SHAPES[p];
       shape.checkBefore = "what to double-check before posting, naming sources";
-      const reply = await generateContent(
-        data.apiKey,
-        data.model,
-        `You write social posts and video scripts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. Scripts are written to be spoken aloud. ${RULES} Return only JSON.`,
-        [
+      const out = await generate(data.auth, {
+        system: `You write social posts and video scripts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. Scripts are written to be spoken aloud. ${RULES} Return only JSON.`,
+        user: [
           `Topic: ${data.plan.topic}`,
           `Niche: ${data.plan.niche || "general"}`,
           ...voiceLines(data.plan),
           ...articleLines({ sources: data.sources }, data.plan.factCheck),
           `JSON shape: ${JSON.stringify(shape)}`,
         ].join("\n"),
-        true,
-        false,
-      );
-      return { ok: true, posts: normalizePosts(extractJson(reply), wanted) };
+        json: true,
+      });
+      return { ok: true, engine: out.engine, note: out.note, posts: normalizePosts(extractJson(out.text), wanted) };
     } catch (e) {
-      return fail(e, data.apiKey);
+      return fail(e, data.auth);
     }
   });

@@ -88,3 +88,7 @@ Newest at the bottom. One line per decision, with the reason.
   Video breakdowns, Books (KDP), Batches/<sheet>, Inbox). Library + dashboard read from these folders. Rules: write
   only inside the base folder; KDP image folders the owner picks are read-only; never delete or overwrite (add
   " (2)"); "Open folder" buttons. Cloud sessions keep the zip download. Replaces "save results to a library" as step 2.
+- **Locked: the 5-step build order**, plus: KDP book becomes an option plate (not a tab); Claude Code as the brain via
+  Paperloop tools on the laptop (supported; subscription can't be used as a hidden API inside the web app).
+- **Built step 1:** Groq key + model, "goes first" switch, automatic switch on limit/failure (video + web search stay on
+  Gemini), engine named in the print log, daily usage meter. Tested with simulated limits.

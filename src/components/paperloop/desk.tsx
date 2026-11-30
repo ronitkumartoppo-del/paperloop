@@ -24,6 +24,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ConnectionsTab } from "@/components/paperloop/connections";
+import { EnginesPanel } from "@/components/paperloop/engines-panel";
 import { AskTab } from "@/components/paperloop/ask";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { SlideCanvas } from "@/components/paperloop/slide-canvas";
@@ -34,7 +35,7 @@ import { fetchArticle } from "@/lib/carousel/article.functions";
 import { fetchCoverage } from "@/lib/carousel/news.functions";
 import { deskNotes, loggedProjects, nextFormat } from "@/lib/carousel/insights";
 import { PALETTES } from "@/lib/carousel/palettes";
-import { hydrateDesk, useDesk, type TabId } from "@/lib/carousel/store";
+import { authPayload, hasAnyKey, hydrateDesk, useDesk, type TabId } from "@/lib/carousel/store";
 import {
   FORMATS,
   MODELS,
@@ -134,15 +135,15 @@ export function Desk() {
     desk.setCurrent({ id: null, brief: { ...brief, topic }, deck: local, source: "device" });
     setIndex(0);
     desk.setTab("slides");
-    if (!desk.apiKey.trim()) {
+    if (!hasAnyKey(desk)) {
       setNote({
         tone: "info",
-        text: "On-device draft. Paste a Gemini key on Brief when you want researched copy.",
+        text: "On-device draft. Paste a Gemini or Groq key on Brief when you want written copy.",
       });
       return;
     }
     setBusy(true);
-    setNote({ tone: "info", text: "Gemini is writing over the draft…" });
+    setNote({ tone: "info", text: "Writing over the draft…" });
     const memory: MemoryRow[] = projects
       .filter((p) => p.metrics && p.metrics.reach > 0)
       .slice(0, 8)
@@ -158,8 +159,7 @@ export function Desk() {
     try {
       const result = await gemini({
         data: {
-          apiKey: desk.apiKey.trim(),
-          model: activeModel,
+          ...authPayload(desk, activeModel),
           mode: "compose",
           research: desk.research,
           brief: { ...brief, topic },
@@ -172,9 +172,10 @@ export function Desk() {
       }
       if (result.kind === "deck") {
         desk.setCurrent({ id: null, brief: { ...brief, topic }, deck: result.deck, source: "gemini" });
+        desk.track(result.engine, Boolean(result.note));
         setNote({
           tone: "ok",
-          text: "Gemini wrote this one. Read every slide before you post — it can still be wrong.",
+          text: `${result.note ? `${result.note} ` : ""}Written by ${result.engine === "groq" ? "Groq" : "Gemini"}. Read every slide before you post — it can still be wrong.`,
         });
       }
     } catch (error) {
@@ -186,24 +187,23 @@ export function Desk() {
   }
 
   async function ping() {
-    if (desk.apiKey.trim().length < 10) {
-      setNote({ tone: "err", text: "Paste the key from Google AI Studio first." });
+    if (!hasAnyKey(desk)) {
+      setNote({ tone: "err", text: "Paste a Gemini or Groq key first." });
       return;
     }
     setBusy(true);
-    setNote({ tone: "info", text: "Checking the key…" });
+    setNote({ tone: "info", text: "Checking the keys…" });
     try {
       const result = await gemini({
         data: {
-          apiKey: desk.apiKey.trim(),
-          model: activeModel,
+          ...authPayload(desk, activeModel),
           mode: "ping",
           research: false,
         },
       });
       setNote(
         result.ok
-          ? { tone: "ok", text: `Key works with ${activeModel}.` }
+          ? { tone: "ok", text: result.kind === "pong" ? `Working: ${result.engines.map((e) => (e === "groq" ? `Groq (${desk.groqModel})` : `Gemini (${activeModel})`)).join(" and ")}.` : "Keys work." }
           : { tone: "err", text: result.error },
       );
     } catch (error) {
@@ -651,9 +651,11 @@ function BriefTab({
           Let Gemini search the web for this headline
         </label>
         <button type="button" className={quietBtn} onClick={onPing} disabled={busy}>
-          Test key
+          Test keys
         </button>
       </section>
+
+      <EnginesPanel />
 
       <button type="button" className={primaryBtn} onClick={onCompose} disabled={busy}>
         {busy ? "Writing…" : "Compose carousel"}

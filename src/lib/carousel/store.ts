@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { cleanOptions } from "@/lib/carousel/brain";
+import { pickGroqModel, type EngineId, type Prefer } from "@/lib/carousel/engines";
 import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, type Deck, type Options, type Recipe, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
 const STORAGE_KEY = "paperloop-desk-v1";
@@ -14,8 +15,17 @@ export type Current = {
   source: Source;
 };
 
+export type Usage = { day: string; gemini: number; groq: number; switches: number };
+
+const today = () => new Date().toISOString().slice(0, 10);
+const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, switches: 0 });
+
 type Persisted = {
   apiKey: string;
+  groqKey: string;
+  groqModel: string;
+  prefer: Prefer;
+  usage: Usage;
   model: string;
   customModel: string;
   research: boolean;
@@ -41,6 +51,7 @@ type DeskState = Persisted & {
   setMetrics: (id: string, metrics: Metrics) => void;
   toggleWarmup: (id: string) => void;
   saveRecipe: (name: string) => void;
+  track: (engine: EngineId | undefined, switched: boolean) => void;
   deleteRecipe: (id: string) => void;
 };
 
@@ -107,6 +118,10 @@ function asDeck(value: unknown): Deck | null {
 function snapshot(s: DeskState): Persisted {
   return {
     apiKey: s.apiKey,
+    groqKey: s.groqKey,
+    groqModel: s.groqModel,
+    prefer: s.prefer,
+    usage: s.usage,
     model: s.model,
     customModel: s.customModel,
     research: s.research,
@@ -123,6 +138,10 @@ export const useDesk = create<DeskState>((set, get) => ({
   hydrated: false,
   tab: "ask",
   apiKey: "",
+  groqKey: "",
+  groqModel: pickGroqModel(""),
+  prefer: "gemini",
+  usage: freshUsage(),
   model: "gemini-3.5-flash-lite",
   customModel: "",
   research: true,
@@ -189,6 +208,11 @@ export const useDesk = create<DeskState>((set, get) => ({
       ),
     });
   },
+  track: (engine, switched) => {
+    if (!engine) return;
+    const u = get().usage.day === today() ? get().usage : freshUsage();
+    set({ usage: { ...u, [engine]: u[engine] + 1, switches: u.switches + (switched ? 1 : 0) } });
+  },
   saveRecipe: (name) => {
     const { options, recipes } = get();
     const recipe: Recipe = { id: uid(), name: name.trim().slice(0, 40) || "My recipe", note: "Saved by you", options };
@@ -210,6 +234,18 @@ export function hydrateDesk() {
       const currentDeck = data.current ? asDeck(data.current.deck) : null;
       useDesk.setState({
         apiKey: typeof data.apiKey === "string" ? data.apiKey.slice(0, 200) : "",
+        groqKey: typeof data.groqKey === "string" ? data.groqKey.slice(0, 200) : "",
+        groqModel: pickGroqModel(data.groqModel),
+        prefer: data.prefer === "groq" ? "groq" : "gemini",
+        usage:
+          data.usage && typeof data.usage === "object" && data.usage.day === today()
+            ? {
+                day: data.usage.day,
+                gemini: Number(data.usage.gemini) || 0,
+                groq: Number(data.usage.groq) || 0,
+                switches: Number(data.usage.switches) || 0,
+              }
+            : freshUsage(),
         model: typeof data.model === "string" ? data.model : "gemini-3.5-flash-lite",
         customModel: typeof data.customModel === "string" ? data.customModel.slice(0, 80) : "",
         research: data.research !== false,
@@ -259,3 +295,21 @@ useDesk.subscribe((state) => {
   if (!state.hydrated || typeof localStorage === "undefined") return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot(state)));
 });
+
+/** What every AI request carries: whichever keys are set, and which engine goes first. */
+export function authPayload(
+  s: Pick<Persisted, "apiKey" | "groqKey" | "groqModel" | "prefer">,
+  geminiModel: string,
+) {
+  return {
+    apiKey: s.apiKey.trim(),
+    model: geminiModel,
+    groqKey: s.groqKey.trim(),
+    groqModel: s.groqModel,
+    prefer: s.prefer,
+  };
+}
+
+export function hasAnyKey(s: Pick<Persisted, "apiKey" | "groqKey">): boolean {
+  return s.apiKey.trim().length >= 10 || s.groqKey.trim().length >= 10;
+}
