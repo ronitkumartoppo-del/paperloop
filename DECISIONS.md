@@ -46,3 +46,10 @@ Newest at the bottom. One line per decision, with the reason.
 - Built **Connections**: a Connect tab listing every platform as a slot with status and setup steps; working today:
   **Telegram, Bluesky (long posts become a thread), Discord** (no approval needed). Logins are checked before saving
   and stored in a private file on the laptop. Each Ask post gets "Send to <nickname>" buttons (asks to confirm).
+- Owner idea (discussing, not locked): every step becomes a **node with dropdown options** instead of the AI
+  guessing the plan: Sources (type, number of articles 0–6, days back, YouTube link), Fact check (strict / normal /
+  off), Write (tone, style, length, language, affiliate), Platforms (tick boxes, send to account). Saves tokens;
+  biggest saving is fewer articles / no sources. Plus **AIPRM-style recipes**: ready-made and owner-saved presets
+  ("News explainer", "Affiliate roundup", "Video → posts"), later ranked by Loop analytics. Free-text box stays and
+  fills the dropdowns. Proposed order: option cards + recipes first, real node canvas (React Flow) + liquid glass
+  later.
