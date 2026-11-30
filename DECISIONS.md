@@ -73,3 +73,13 @@ Newest at the bottom. One line per decision, with the reason.
   delivers one zip (folder per job + results sheet with done / failed). Proposed order: (1) batch for existing
   outputs, (2) KDP low-content pages drawn at print size (journals, planners, trackers), (3) posting schedule,
   (4) AI images for covers / art (needs an image model; may cost). Open question: what "KDP images" means to the owner.
+- KDP clarified: **owner makes the images**; Paperloop assembles them into a KDP-ready book: interior PDF (trim size,
+  bleed / no bleed, margins, order, page numbers, title page) + full-wrap cover PDF (back + spine + front, spine from
+  page count and paper type) + preflight checks (resolution, 24-page minimum, spine text). Proposed stone: **pdf-lib**
+  (MIT), review first. Verify all sizes against KDP's official calculator before building.
+- AI keys: **Gemini + Groq share the work**; auto-switch on limit, batch can alternate. Groq = text only (no YouTube
+  watching / breakdowns). Usage meter per key. Several Gemini keys across Google accounts to dodge limits **advised
+  against** (likely breaks Google terms).
+- Dashboard: none yet. Proposed **Home** tab: today, batch progress, engine usage, library, accounts, quick actions.
+- Proposed order: (1) Groq backup + switch + meter, (2) save results to a library, (3) Home dashboard, (4) Batch tab,
+  (5) Book tab (KDP). Awaiting owner lock.
