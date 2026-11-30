@@ -118,3 +118,12 @@ Newest at the bottom. One line per decision, with the reason.
   public research (autocomplete, SERP/competitor reading, Reddit, Pinterest search), slow pace, no Google heavy
   scraping; (b) **Claude in Chrome** (Anthropic's extension, install only) for logged-in research with the owner
   watching; (c) own "Send to Paperloop" extension = optional later. Never auto-login or auto-post via the browser.
+- **Owner's target pipeline (topic → posts):** (1) RESEARCH: robot browser checks every angle on every platform
+  (Google/YouTube/Pinterest/Amazon autocomplete, modifier matrix, Reddit questions, what ranks) → hundreds of
+  keywords [laptop; cloud fallback = offline modifiers + AI]; (2) FILTER: dedupe, intent/type/cluster, score
+  (long-tail, intent, weak SERP, niche fit) → best keywords per platform; (3) BRIEF: JSON creative brief per post
+  (platform, primary/secondary keywords, hook, angle, template, tone, image prompt, alt, hashtags, variation n of N),
+  viewable/editable before creating; (4) CREATE posts with real variety (each variation targets a different keyword
+  of the cluster, different hook/template) + images: Paperloop-drawn designs (carousel, pin, quote card, thumbnail
+  text) and paste-ready image prompts; built-in image AI later; (5) CHECK: SEO score, fact check, disclosure → save /
+  send. Note: the "JSON prompt builder" here is an internal step, not the rejected third-party JSON converter repos.
