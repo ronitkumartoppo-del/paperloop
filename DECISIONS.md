@@ -111,3 +111,10 @@ Newest at the bottom. One line per decision, with the reason.
   caption, description, tags (cloud), laptop writes them into files with exiftool into Paperloop/Images (originals
   untouched). Limits: no free search-volume source (owner can type numbers; GSC later); live autocomplete
   (Google/YouTube/Pinterest/Amazon) and Reddit mining are laptop features via unofficial/free endpoints, slow pace.
+- Keyword plate must produce **per-platform keyword sets** from one seed (e.g. "oven 2026"): Pinterest long search
+  phrases in title/description/alt; Instagram keyword-first caption + 3-5 relevant hashtags; X topic words + 1-2
+  hashtags; blog primary/secondary/H2/FAQ; YouTube spoken in first 15 s + title/tags/chapters.
+- Research automation: **no custom extension needed.** (a) Paperloop robot browser via Playwright on the laptop for
+  public research (autocomplete, SERP/competitor reading, Reddit, Pinterest search), slow pace, no Google heavy
+  scraping; (b) **Claude in Chrome** (Anthropic's extension, install only) for logged-in research with the owner
+  watching; (c) own "Send to Paperloop" extension = optional later. Never auto-login or auto-post via the browser.
