@@ -66,7 +66,7 @@ async function generateContent(
     contents: [{ role: "user", parts: [{ text: user }] }],
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 4096,
+      maxOutputTokens: 8192,
       ...(jsonMode ? { responseMimeType: "application/json" } : {}),
     },
   };

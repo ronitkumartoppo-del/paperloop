@@ -26,6 +26,7 @@ import { downloadPack, downloadSlide } from "@/components/paperloop/export-deck"
 import { cleanHandle, composeLocal, deckToPlain } from "@/lib/carousel/compose";
 import { runGemini } from "@/lib/carousel/gemini.functions";
 import { fetchArticle } from "@/lib/carousel/article.functions";
+import { fetchCoverage } from "@/lib/carousel/news.functions";
 import { deskNotes, loggedProjects, nextFormat } from "@/lib/carousel/insights";
 import { PALETTES } from "@/lib/carousel/palettes";
 import { hydrateDesk, useDesk, type TabId } from "@/lib/carousel/store";
@@ -38,6 +39,10 @@ import {
   type Brief,
   type MemoryRow,
   type Project,
+  MAX_SOURCES,
+  type Article,
+  type Fact,
+  type FactStatus,
 } from "@/lib/carousel/types";
 
 const WARMUP = [
@@ -436,7 +441,7 @@ function BriefTab({
         ))}
       </div>
 
-      <ArticleSource brief={brief} patchBrief={patchBrief} />
+      <SourcesBox brief={brief} patchBrief={patchBrief} />
 
       <label className="flex flex-col gap-2">
         <span className="text-sm font-medium">Headline or question</span>
@@ -740,6 +745,8 @@ function SlidesTab({
         handle={handle}
         paletteId={current.brief.paletteId}
       />
+
+      <FactsTable facts={current.deck.facts ?? []} />
 
       <div className="flex items-center justify-between gap-2">
         <button
@@ -1124,7 +1131,7 @@ function daysOld(published: string): number | null {
   return Math.floor((Date.now() - t) / 86_400_000);
 }
 
-function ArticleSource({
+function SourcesBox({
   brief,
   patchBrief,
 }: {
@@ -1132,78 +1139,157 @@ function ArticleSource({
   patchBrief: (partial: Partial<Brief>) => void;
 }) {
   const read = useServerFn(fetchArticle);
-  const [url, setUrl] = useState(brief.article?.url ?? "");
-  const [loading, setLoading] = useState(false);
+  const find = useServerFn(fetchCoverage);
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState<"" | "read" | "find">("");
   const [error, setError] = useState("");
-  const article = brief.article;
-  const age = article ? daysOld(article.published) : null;
+  const [info, setInfo] = useState("");
+  const sources = brief.sources;
+  const full = sources.length >= MAX_SOURCES;
+
+  function addSources(found: Article[]) {
+    const known = new Set(sources.map((a) => a.url));
+    const merged = [...sources, ...found.filter((a) => !known.has(a.url))].slice(0, MAX_SOURCES);
+    patchBrief({ sources: merged, topic: brief.topic.trim() ? brief.topic : merged[0]?.title || brief.topic });
+  }
 
   async function onRead() {
-    setLoading(true);
+    setLoading("read");
     setError("");
+    setInfo("");
     try {
       const result = await read({ data: { url } });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      patchBrief({ article: result.article, topic: result.article.title || brief.topic });
+      if (!result.ok) return setError(result.error);
+      addSources([result.article]);
+      setUrl("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't read that page.");
     } finally {
-      setLoading(false);
+      setLoading("");
+    }
+  }
+
+  async function onFind() {
+    setLoading("find");
+    setError("");
+    setInfo("");
+    try {
+      const result = await find({ data: { topic: brief.topic } });
+      if (!result.ok) return setError(result.error);
+      addSources(result.articles);
+      setInfo(
+        `Found ${result.articles.length} article${result.articles.length === 1 ? "" : "s"} for “${result.query}”.` +
+          (result.skipped.length ? ` ${result.skipped.length} site(s) blocked the reader and were skipped.` : ""),
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "News search failed.");
+    } finally {
+      setLoading("");
     }
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
-      <label className="flex flex-col gap-2">
-        <span className="text-sm font-medium">Article link (optional)</span>
-        <span className="text-sm text-muted">
-          Paperloop reads the page, throws away menus, ads and pop-ups, and keeps the article. Gemini then writes from
-          the article instead of guessing from a headline.
-        </span>
-        <div className="flex gap-2">
-          <input
-            type="url"
-            inputMode="url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value.slice(0, 2000))}
-            placeholder="https://…"
-            className={`${field} min-w-0 flex-1`}
-          />
-          <button type="button" className={quietBtn} disabled={loading || url.trim().length < 8} onClick={onRead}>
-            {loading ? "Reading…" : "Read"}
-          </button>
-        </div>
-      </label>
+    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <div>
+        <p className="text-sm font-medium">Sources ({sources.length}/{MAX_SOURCES})</p>
+        <p className="mt-1 text-sm text-muted">
+          Find coverage searches news from the last 7 days for your headline, reads up to {MAX_SOURCES} articles from
+          different websites and strips the clutter. Gemini then compares them and only uses facts it can trace.
+        </p>
+      </div>
+      <button
+        type="button"
+        className={primaryBtn}
+        disabled={Boolean(loading) || full || brief.topic.trim().length < 4}
+        onClick={onFind}
+      >
+        {loading === "find" ? "Searching and reading…" : "Find coverage for this headline"}
+      </button>
+      <div className="flex gap-2">
+        <input
+          type="url"
+          inputMode="url"
+          aria-label="Add an article link"
+          value={url}
+          onChange={(e) => setUrl(e.target.value.slice(0, 2000))}
+          placeholder="…or paste one link: https://"
+          className={`${field} min-w-0 flex-1`}
+        />
+        <button
+          type="button"
+          className={quietBtn}
+          disabled={Boolean(loading) || full || url.trim().length < 8}
+          onClick={onRead}
+        >
+          {loading === "read" ? "Reading…" : "Read"}
+        </button>
+      </div>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      {article ? (
-        <div className="flex flex-col gap-1 rounded-xl border border-line bg-bg p-3 text-sm">
-          <p className="font-medium">{article.title || "Untitled article"}</p>
-          <p className="text-muted">
-            {article.site}
-            {article.byline ? ` · ${article.byline}` : ""}
-            {article.published ? ` · ${new Date(article.published).toLocaleDateString()}` : " · no date found"}
-            {` · ${article.words.toLocaleString()} words`}
-            {article.truncated ? " (cut to fit)" : ""}
-          </p>
-          {age !== null && age > 7 ? (
-            <p className="text-red-700">This article is {age} days old. Check it is still news before you post.</p>
-          ) : null}
-          <p className="mt-1 line-clamp-4 text-muted">{article.text}</p>
-          <button
-            type="button"
-            className={`${quietBtn} mt-2 self-start`}
-            onClick={() => {
-              patchBrief({ article: null });
-              setUrl("");
-            }}
-          >
-            Remove article
-          </button>
-        </div>
+      {info ? <p className="text-sm text-muted">{info}</p> : null}
+      {sources.length ? (
+        <ul className="flex flex-col gap-2">
+          {sources.map((a) => {
+            const age = daysOld(a.published);
+            return (
+              <li key={a.url} className="flex flex-col gap-1 rounded-xl border border-line bg-bg p-3 text-sm">
+                <a href={a.url} target="_blank" rel="noreferrer" className="font-medium underline-offset-2 hover:underline">
+                  {a.title || "Untitled article"}
+                </a>
+                <p className="text-muted">
+                  {a.site}
+                  {a.published ? ` · ${new Date(a.published).toLocaleDateString()}` : " · no date found"}
+                  {` · ${a.words.toLocaleString()} words`}
+                </p>
+                {age !== null && age > 7 ? (
+                  <p className="text-red-700">{age} days old. Check it is still news.</p>
+                ) : null}
+                <button
+                  type="button"
+                  className="self-start text-sm text-muted underline"
+                  onClick={() => patchBrief({ sources: sources.filter((x) => x.url !== a.url) })}
+                >
+                  Remove
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       ) : null}
+    </section>
+  );
+}
+
+const FACT_STYLE: Record<FactStatus, { mark: string; label: string; cls: string }> = {
+  agreed: { mark: "✅", label: "Sources agree", cls: "" },
+  single: { mark: "⚠️", label: "One source only", cls: "" },
+  conflict: { mark: "❌", label: "Sources disagree", cls: "text-red-700" },
+};
+
+function FactsTable({ facts }: { facts: Fact[] }) {
+  if (facts.length === 0) return null;
+  const order: FactStatus[] = ["agreed", "single", "conflict"];
+  const sorted = [...facts].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const count = (s: FactStatus) => facts.filter((f) => f.status === s).length;
+  return (
+    <section className="rounded-2xl border border-line bg-surface p-4">
+      <h2 className="font-medium">Fact check</h2>
+      <p className="mt-1 text-sm text-muted">
+        {count("agreed")} agreed · {count("single")} one source · {count("conflict")} disagree. Gemini built this from the
+        articles; check anything that matters by opening the links.
+      </p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {sorted.map((f, i) => (
+          <li key={i} className={`flex gap-2 text-sm ${FACT_STYLE[f.status].cls}`}>
+            <span aria-label={FACT_STYLE[f.status].label} title={FACT_STYLE[f.status].label}>
+              {FACT_STYLE[f.status].mark}
+            </span>
+            <span>
+              {f.claim}
+              <span className="text-muted"> — {f.sources.join(", ") || "no outlet named"}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

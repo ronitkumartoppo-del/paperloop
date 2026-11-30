@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { Article } from "@/lib/carousel/types";
+import type { Article } from "./types.ts";
 
 export type ArticleResult = { ok: true; article: Article } | { ok: false; error: string };
 

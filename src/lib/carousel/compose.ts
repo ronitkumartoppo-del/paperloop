@@ -1,4 +1,4 @@
-import type { Brief, Deck, FormatId, Slide, SlideRole } from "@/lib/carousel/types";
+import type { Brief, Deck, Fact, FormatId, Slide, SlideRole } from "./types.ts";
 
 const HANDLE_RE = /^[A-Za-z0-9._]{0,30}$/;
 
@@ -145,8 +145,8 @@ export function composeLocal(brief: Brief): Deck {
     slides,
     caption,
     hashtags: tagsFor(brief.niche, brief.format),
-    firstComment: brief.article
-      ? `Source: ${brief.article.site} — ${brief.article.url}`
+    firstComment: brief.sources.length
+      ? `Sources:\n${brief.sources.map((a) => `${a.site} — ${a.url}`).join("\n")}`
       : `Keyword ${keyword}. Put the source link here if this is news.`,
     dmKeyword: keyword,
     dmMessage: `Hey — here are the notes on “${clip(topic, 80)}”.\n\nI don't auto-send these. If you're setting this up in ManyChat's free plan, this is the message body.\n\n1. The point of the post\n2. The one thing to try\n3. What I would not bother with\n\nThat's the whole thing.`,
@@ -195,7 +195,25 @@ export function normalizeDeck(raw: unknown, fallbackCount: number): Deck {
   if (!caption) throw new Error("The model returned an empty caption.");
 
   void fallbackCount;
+  const facts: Fact[] = Array.isArray(o.facts)
+    ? o.facts
+        .map((f): Fact | null => {
+          if (!f || typeof f !== "object") return null;
+          const r = f as Record<string, unknown>;
+          const claim = clip(typeof r.claim === "string" ? r.claim : "", 240);
+          if (!claim) return null;
+          const sources = Array.isArray(r.sources)
+            ? r.sources.filter((x): x is string => typeof x === "string").map((x) => clip(x, 60)).slice(0, 6)
+            : [];
+          const status =
+            r.status === "conflict" ? "conflict" : r.status === "agreed" && sources.length >= 2 ? "agreed" : "single";
+          return { claim, sources, status };
+        })
+        .filter((f): f is Fact => f !== null)
+        .slice(0, 20)
+    : [];
   return {
+    facts,
     slides,
     caption,
     hashtags,

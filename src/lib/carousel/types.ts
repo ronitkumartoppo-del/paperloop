@@ -17,6 +17,15 @@ export type Deck = {
   dmKeyword: string;
   dmMessage: string;
   postingNote: string;
+  facts?: Fact[];
+};
+
+export type FactStatus = "agreed" | "single" | "conflict";
+
+export type Fact = {
+  claim: string;
+  sources: string[];
+  status: FactStatus;
 };
 
 export type Article = {
@@ -30,6 +39,8 @@ export type Article = {
   words: number;
 };
 
+export const MAX_SOURCES = 6;
+
 export type Brief = {
   topic: string;
   niche: string;
@@ -39,7 +50,7 @@ export type Brief = {
   slideCount: number;
   competitor: string;
   paletteId: string;
-  article: Article | null;
+  sources: Article[];
 };
 
 export type Source = "device" | "gemini";
@@ -122,7 +133,7 @@ export const DEFAULT_BRIEF: Brief = {
   slideCount: 7,
   competitor: "",
   paletteId: "ivory",
-  article: null,
+  sources: [],
 };
 
 export function formatLabel(id: FormatId): string {

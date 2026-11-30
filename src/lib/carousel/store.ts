@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DEFAULT_BRIEF, type Article, type Brief, type Deck, type Metrics, type Project, type Source } from "@/lib/carousel/types";
+import { DEFAULT_BRIEF, MAX_SOURCES, type Article, type Brief, type Deck, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
@@ -60,14 +60,24 @@ function asArticle(value: unknown): Article | null {
   };
 }
 
+function asSources(v: Partial<Brief> & { article?: unknown }): Article[] {
+  const raw: unknown[] = Array.isArray(v.sources) ? v.sources : v.article ? [v.article] : [];
+  return raw
+    .map(asArticle)
+    .filter((a): a is Article => a !== null)
+    .slice(0, MAX_SOURCES);
+}
+
 function asBrief(value: unknown): Brief {
-  const v = (value ?? {}) as Partial<Brief>;
+  const v = (value ?? {}) as Partial<Brief> & { article?: unknown };
   const format = v.format;
   const ok =
     format === "news" || format === "breakdown" || format === "myth" || format === "list" || format === "story";
+  const { article: _legacy, ...rest } = v;
+  void _legacy;
   return {
     ...DEFAULT_BRIEF,
-    ...v,
+    ...rest,
     format: ok ? format : DEFAULT_BRIEF.format,
     slideCount:
       typeof v.slideCount === "number" ? Math.min(8, Math.max(5, Math.round(v.slideCount))) : DEFAULT_BRIEF.slideCount,
@@ -77,7 +87,7 @@ function asBrief(value: unknown): Brief {
     voice: typeof v.voice === "string" ? v.voice.slice(0, 300) : DEFAULT_BRIEF.voice,
     competitor: typeof v.competitor === "string" ? v.competitor.slice(0, 800) : "",
     paletteId: typeof v.paletteId === "string" ? v.paletteId : DEFAULT_BRIEF.paletteId,
-    article: asArticle(v.article),
+    sources: asSources(v),
   };
 }
 
