@@ -43,7 +43,7 @@ export function SlideCanvas({
       width={SLIDE_W}
       height={SLIDE_H}
       aria-label={`Slide ${index + 1} of ${total}: ${slide.title}`}
-      className="h-auto w-full rounded-2xl border border-line bg-surface"
+      className="h-auto w-full rounded-lg border border-line bg-surface"
     />
   );
 }

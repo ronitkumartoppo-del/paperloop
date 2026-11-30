@@ -62,3 +62,8 @@ Newest at the bottom. One line per decision, with the reason.
   keywords with approximate counts, calls to action, techniques, what to reuse, weak spots). Works from the link,
   no download needed.
 - Video download: laptop only via yt-dlp, and only own videos or ones the creator allows (YouTube rules).
+- **Redesign: "Riso print shop".** Owner ran a "Purple Cow" redesign prompt with auto-picked style. Chosen
+  because Paperloop is a press (paper in, posts out). Warm paper + ink + one fluoro orange accent; Instrument Serif +
+  IBM Plex Mono/Sans; signature moment: the PRINT key that presses down and a print log that feeds out of a printer
+  slot as perforated receipt tape and tears off when done. Logic untouched. Owner may swap the aesthetic by mood
+  later (liquid glass still on the list).

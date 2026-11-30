@@ -5,7 +5,7 @@ import appCss from "../styles.css?url";
 
 const APP_NAME = "Paperloop";
 const FONT_HREF =
-  "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,680;1,9..144,560;1,9..144,680&family=Outfit:wght@400;500;600&display=swap";
+  "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,680;1,9..144,560;1,9..144,680&family=Outfit:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -16,9 +16,9 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Free faceless Instagram carousel desk. Gemini writes the slides. You post them.",
+          "A personal content press: sources in, posts, scripts and carousels out.",
       },
-      { name: "theme-color", content: "#f3efe6" },
+      { name: "theme-color", content: "#efeae0" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

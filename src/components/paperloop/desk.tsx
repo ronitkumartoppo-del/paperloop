@@ -215,23 +215,29 @@ export function Desk() {
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-line bg-surface px-4 py-6 md:flex">
-        <p className="font-display text-3xl italic leading-none">Paperloop</p>
-        <p className="mt-3 text-sm text-muted">Faceless carousels. No Blotato bill.</p>
-        <nav className="mt-8 flex flex-col gap-1" aria-label="Sections">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-ink bg-surface px-5 py-7 md:flex">
+        <p className="label">Content press · No. 01</p>
+        <p className="mt-2 font-display text-[2.75rem] italic leading-[0.9] tracking-tight">Paperloop</p>
+        <p className="mt-3 border-t border-line pt-3 text-sm text-muted">Sources in. Posts, scripts and carousels out.</p>
+        <nav className="mt-8 flex flex-col gap-0.5" aria-label="Sections">
           {TABS.map((item) => (
             <TabButton key={item.id} item={item} active={tab === item.id} onClick={() => desk.setTab(item.id)} />
           ))}
         </nav>
+        <p className="label mt-auto leading-relaxed">
+          Printed on your laptop
+          <br />
+          Keys stay local
+        </p>
       </aside>
 
-      <div className="md:pl-56">
-        <header className="sticky top-0 z-10 border-b border-line bg-bg px-4 py-3 md:hidden">
-          <p className="font-display text-2xl italic leading-none">Paperloop</p>
-          <p className="mt-1 text-sm text-muted">Headline in. Slides out.</p>
+      <div className="md:pl-60">
+        <header className="sticky top-0 z-10 flex items-baseline justify-between border-b border-ink bg-bg/95 px-4 py-3 backdrop-blur md:hidden">
+          <p className="font-display text-3xl italic leading-none">Paperloop</p>
+          <p className="label">Content press</p>
         </header>
 
-        <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-5 pb-28 md:py-8 md:pb-10">
+        <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16">
           <Banner note={note} />
           {tab === "ask" && <AskTab activeModel={activeModel} />}
           {tab === "connect" && <ConnectionsTab />}
@@ -303,7 +309,7 @@ export function Desk() {
       </div>
 
       <nav
-        className="dock fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface md:hidden"
+        className="dock fixed inset-x-0 bottom-0 z-20 border-t border-ink bg-surface md:hidden"
         aria-label="Sections"
       >
         <ul className="grid grid-cols-6">
@@ -316,9 +322,10 @@ export function Desk() {
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => desk.setTab(item.id)}
-                  className={`flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium ${active ? "text-cobalt" : "text-muted"}`}
+                  className={`relative flex min-h-14 w-full flex-col items-center justify-center gap-1 font-mono text-[0.625rem] uppercase tracking-[0.08em] ${active ? "text-ink" : "text-muted"}`}
                 >
-                  <Icon className="size-5" aria-hidden="true" />
+                  {active ? <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[3px] rounded-b bg-cobalt" /> : null}
+                  <Icon className="size-5" strokeWidth={active ? 2.2 : 1.6} aria-hidden="true" />
                   {item.label}
                 </button>
               </li>
@@ -345,10 +352,11 @@ function TabButton({
       type="button"
       aria-current={active ? "page" : undefined}
       onClick={onClick}
-      className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left font-medium ${active ? "bg-ink text-bg" : "text-ink"}`}
+      className={`group flex min-h-11 items-center gap-3 rounded-lg px-3 text-left font-mono text-[0.8125rem] uppercase tracking-[0.08em] transition-colors ${active ? "bg-ink text-bg" : "text-ink hover:bg-bg"}`}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <Icon className="size-4" strokeWidth={active ? 2.2 : 1.6} aria-hidden="true" />
       {item.label}
+      {active ? <span aria-hidden="true" className="ml-auto size-2 rounded-full bg-cobalt" /> : null}
     </button>
   );
 }
@@ -359,10 +367,10 @@ function Banner({ note }: { note: Note | null }) {
     note.tone === "err"
       ? "border-clay text-clay bg-surface"
       : note.tone === "ok"
-        ? "border-line bg-mustard text-on-mustard"
+        ? "border-ink bg-mustard text-on-mustard"
         : "border-line bg-surface text-ink";
   return (
-    <p role="status" className={`rounded-xl border px-4 py-3 text-sm break-words ${tone}`}>
+    <p role="status" className={`reveal rounded-lg border border-l-4 px-4 py-3 font-mono text-[0.8125rem] break-words ${tone}`}>
       {note.text}
     </p>
   );
@@ -404,7 +412,7 @@ function BriefTab({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-4xl italic leading-tight">From a headline to a carousel</h1>
+        <h1 className="font-display text-5xl italic leading-[0.95] tracking-tight md:text-6xl">From a headline to a carousel</h1>
         <p className="mt-2 max-w-xl text-muted">
           The paid version of this is Claude plus a scheduler. Here, Gemini writes the slides if you give it a key.
           You download the images and post them yourself.
@@ -574,7 +582,7 @@ function BriefTab({
         />
       </label>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
         <div>
           <h2 className="font-display text-2xl italic">Gemini key</h2>
           <p className="mt-1 text-sm text-muted">
@@ -654,7 +662,7 @@ function BriefTab({
         Composing replaces the carousel on the Slides tab. Save it to the queue first if you want to keep it.
       </p>
 
-      <details className="rounded-2xl border border-line bg-surface px-4 py-3">
+      <details className="rounded-lg border border-line bg-surface px-4 py-3">
         <summary className="font-medium">What this replaces</summary>
         <ul className="mt-3 space-y-3 text-sm text-muted">
           <li>
@@ -699,8 +707,8 @@ function SlidesTab({
 }) {
   if (!current) {
     return (
-      <div className="rounded-2xl border border-line bg-surface px-4 py-8">
-        <h1 className="font-display text-3xl italic">No carousel yet</h1>
+      <div className="rounded-lg border border-line bg-surface px-4 py-8">
+        <h1 className="font-display text-5xl italic leading-[0.95] tracking-tight">No carousel yet</h1>
         <p className="mt-2 text-muted">Write a headline on Brief, or tap a sample, then compose.</p>
       </div>
     );
@@ -715,7 +723,7 @@ function SlidesTab({
     <div className="flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl italic">Slides</h1>
+          <h1 className="font-display text-5xl italic leading-[0.95] tracking-tight">Slides</h1>
           <p className="text-sm text-muted">
             {current.source === "gemini" ? "Written with Gemini" : "On-device draft"} · {safeIndex + 1} / {total}
             {busy ? " · still writing" : ""}
@@ -778,7 +786,7 @@ function SlidesTab({
         </button>
       </div>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-medium">Caption</h2>
           <button type="button" className={quietBtn} onClick={() => onCopy("Caption", deck.caption)}>
@@ -797,9 +805,9 @@ function SlidesTab({
         </button>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
         <h2 className="font-medium">Comment keyword</h2>
-        <p className="font-display text-3xl italic">{deck.dmKeyword}</p>
+        <p className="font-display text-5xl italic leading-[0.95] tracking-tight">{deck.dmKeyword}</p>
         <p className="whitespace-pre-wrap text-sm text-muted">{deck.dmMessage}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={quietBtn} onClick={() => onCopy("Keyword", deck.dmKeyword)}>
@@ -845,18 +853,18 @@ function QueueTab({
 }) {
   if (projects.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-surface px-4 py-8">
-        <h1 className="font-display text-3xl italic">Queue is empty</h1>
+      <div className="rounded-lg border border-line bg-surface px-4 py-8">
+        <h1 className="font-display text-5xl italic leading-[0.95] tracking-tight">Queue is empty</h1>
         <p className="mt-2 text-muted">Saved carousels stay on this device. Nothing is uploaded.</p>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="font-display text-3xl italic">Queue</h1>
+      <h1 className="font-display text-5xl italic leading-[0.95] tracking-tight">Queue</h1>
       <ul className="flex flex-col gap-3">
         {projects.map((project) => (
-          <li key={project.id} className="rounded-2xl border border-line bg-surface p-4">
+          <li key={project.id} className="rounded-lg border border-line bg-surface p-4">
             <p className="text-xs font-medium tracking-wide text-muted uppercase">
               {formatLabel(project.brief.format)} · {project.status === "posted" ? "Posted" : "Draft"} ·{" "}
               {project.source === "gemini" ? "Gemini" : "On device"}
@@ -927,7 +935,7 @@ function LoopTab({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-3xl italic">The loop</h1>
+        <h1 className="font-display text-5xl italic leading-[0.95] tracking-tight">The loop</h1>
         <p className="mt-2 text-muted">
           Post it, wait a day, log the free insights from Instagram. The next Gemini draft prefers whatever people
           saved.
@@ -941,7 +949,7 @@ function LoopTab({
             const on = Boolean(warmup[item.id]);
             return (
               <li key={item.id}>
-                <label className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
+                <label className="flex gap-3 rounded-lg border border-line bg-surface p-4">
                   <input
                     type="checkbox"
                     checked={on}
@@ -963,7 +971,7 @@ function LoopTab({
         <h2 className="font-medium">Desk notes</h2>
         <ul className="flex flex-col gap-2">
           {notes.map((item) => (
-            <li key={item.title} className="rounded-2xl border border-line bg-mustard px-4 py-3 text-on-mustard">
+            <li key={item.title} className="rounded-lg border border-line bg-mustard px-4 py-3 text-on-mustard">
               <p className="font-medium">{item.title}</p>
               <p className="mt-1 text-sm">{item.body}</p>
             </li>
@@ -977,7 +985,7 @@ function LoopTab({
       </section>
 
       {chart.length > 0 ? (
-        <section className="rounded-2xl border border-line bg-surface p-4">
+        <section className="rounded-lg border border-line bg-surface p-4">
           <h2 className="font-medium">Saves</h2>
           <div className="mt-3 h-52">
             <ResponsiveContainer width="100%" height="100%">
@@ -1044,7 +1052,7 @@ function MetricForm({
 
   if (!project) {
     return (
-      <section className="rounded-2xl border border-line bg-surface p-4">
+      <section className="rounded-lg border border-line bg-surface p-4">
         <h2 className="font-medium">Log a post</h2>
         <p className="mt-1 text-sm text-muted">Save a carousel to the queue, post it, then come back with the numbers.</p>
       </section>
@@ -1060,7 +1068,7 @@ function MetricForm({
   ] as const;
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <h2 className="font-medium">Log a post</h2>
       <label className="flex flex-col gap-2 text-sm">
         Which carousel
@@ -1174,7 +1182,7 @@ function SourcesBox({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <div>
         <p className="text-sm font-medium">Sources ({sources.length}/{MAX_SOURCES})</p>
         <p className="mt-1 text-sm text-muted">
@@ -1209,7 +1217,7 @@ function SourcesBox({
           {loading === "read" ? "Reading…" : "Read"}
         </button>
       </div>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-clay">{error}</p> : null}
       {info ? <p className="text-sm text-muted">{info}</p> : null}
       {sources.length ? (
         <ul className="flex flex-col gap-2">
@@ -1226,7 +1234,7 @@ function SourcesBox({
                   {` · ${a.words.toLocaleString()} words`}
                 </p>
                 {age !== null && age > 7 ? (
-                  <p className="text-red-700">{age} days old. Check it is still news.</p>
+                  <p className="text-clay">{age} days old. Check it is still news.</p>
                 ) : null}
                 <button
                   type="button"
@@ -1247,7 +1255,7 @@ function SourcesBox({
 const FACT_STYLE: Record<FactStatus, { mark: string; label: string; cls: string }> = {
   agreed: { mark: "✅", label: "Sources agree", cls: "" },
   single: { mark: "⚠️", label: "One source only", cls: "" },
-  conflict: { mark: "❌", label: "Sources disagree", cls: "text-red-700" },
+  conflict: { mark: "❌", label: "Sources disagree", cls: "text-clay" },
 };
 
 function FactsTable({ facts }: { facts: Fact[] }) {
@@ -1256,7 +1264,7 @@ function FactsTable({ facts }: { facts: Fact[] }) {
   const sorted = [...facts].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   const count = (s: FactStatus) => facts.filter((f) => f.status === s).length;
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4">
+    <section className="rounded-lg border border-line bg-surface p-4">
       <h2 className="font-medium">Fact check</h2>
       <p className="mt-1 text-sm text-muted">
         {count("agreed")} agreed · {count("single")} one source · {count("conflict")} disagree. Gemini built this from the

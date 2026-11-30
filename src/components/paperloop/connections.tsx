@@ -41,25 +41,26 @@ export function ConnectionsTab() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-4xl italic leading-tight">Connections</h1>
+        <p className="label">Distribution</p>
+        <h1 className="mt-2 font-display text-[3.25rem] italic leading-[0.9] tracking-tight md:text-7xl">Connections</h1>
         <p className="mt-2 max-w-xl text-muted">
           Each account is its own connection with a nickname, so accounts on different Gmails or logins are fine. Logins
           are checked, then saved in a private file on this computer, never in the browser.
         </p>
       </div>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-clay">{error}</p> : null}
 
       <ul className="flex flex-col gap-3">
         {PLATFORMS.map((p) => {
           const mine = list.filter((c) => c.platform === p.id);
           const s = STATUS[p.status];
           return (
-            <li key={p.id} className="rounded-2xl border border-line bg-surface p-4">
+            <li key={p.id} className={`sheet rounded-lg border bg-surface p-5 ${p.status === "ready" ? "border-ink/80" : "border-line"}`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-medium">{p.name}</p>
+                  <h2 className="font-display text-2xl italic leading-none">{p.name}</h2>
                   <p className="mt-1 text-sm text-muted">{p.blurb}</p>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="label mt-2 normal-case tracking-normal">
                     {s.dot} {s.text} · Analytics: {p.analytics}
                   </p>
                 </div>
@@ -163,7 +164,7 @@ function ConnectForm({ platform, onDone }: { platform: PlatformInfo; onDone: () 
           />
         </label>
       ))}
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-clay">{error}</p> : null}
       <button type="submit" className={primaryBtn} disabled={busy}>
         {busy ? "Checking…" : "Check and save"}
       </button>

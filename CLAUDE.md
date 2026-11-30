@@ -41,6 +41,18 @@ YouTube description).
 - `src/lib/carousel/{compose,draw,store,types,insights}.ts`: no-key drafter, canvas drawing, saved state.
 - Everything else (auth, app-data, multiplayer, `__grok` PWA, scripts) is unused app-builder template code.
 
+## Design system ("Riso print shop")
+
+- Tokens in `src/styles.css` (token names are historical: `cobalt` = the accent). Paper `#efeae0`, card stock
+  `#f8f5ee`, ink `#16140f`, muted `#5a5449`, rules `#d6cdbd`, accent fluoro orange `#ff4f1f` used ONLY for the
+  primary action and active states (ink text on it), errors `#b3261e`.
+- Fonts: Instrument Serif (italic display), IBM Plex Mono (buttons, labels, inputs, numbers), IBM Plex Sans
+  (reading text). Slide images keep Fraunces/Outfit (canvas export).
+- Pieces: `.label` (mono small caps), `.sheet` (card lift), `.regmark` (registration crosshair), `.press-key`
+  (the PRINT key), `.slot` + `.tape` (print log as receipt tape), `.reveal` (results slide in). Reduced motion
+  respected. No emoji headings, no gradients.
+- Liquid glass / node canvas is still a later option; the owner can swap the aesthetic by mood.
+
 ## Commands
 
 - `npm install`, `npm run dev` (port 8080), `npx tsc --noEmit`, `npm test`.
