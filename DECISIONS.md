@@ -92,3 +92,9 @@ Newest at the bottom. One line per decision, with the reason.
   Paperloop tools on the laptop (supported; subscription can't be used as a hidden API inside the web app).
 - **Built step 1:** Groq key + model, "goes first" switch, automatic switch on limit/failure (video + web search stay on
   Gemini), engine named in the print log, daily usage meter. Tested with simulated limits.
+- **Default templates for every output** (`src/lib/carousel/templates.ts`): 3-6 per type (e.g. blog: How-to, Listicle,
+  Product roundup, X vs Y, Ultimate guide); first one is the default; a dropdown appears next to each ticked output.
+- "Everything" recipe **rejected by owner** (it would add video scripts nobody asked for). You get exactly the
+  platforms you name; "all / all of it / all platforms" = every POST type only; video scripts only when named.
+  Outputs card has "All posts" and "All video" buttons. "insta" alone = carousel; "insta reel" = Shorts/Reels script.
+- KDP does not have to be a node; it will come with its own templates (later, needs pdf-lib review + KDP sizes).

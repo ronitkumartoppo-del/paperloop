@@ -181,6 +181,8 @@ export type Options = {
   length: "short" | "medium" | "long";
   language: string;
   affiliate: boolean;
+  /** Chosen template per output; missing = that output's default. */
+  templates: Partial<Record<Platform, string>>;
 };
 
 export const TONES = ["Calm", "Friendly", "Bold", "Funny", "Expert", "Hype", "Storyteller"] as const;
@@ -198,6 +200,7 @@ export const DEFAULT_OPTIONS: Options = {
   length: "medium",
   language: "English",
   affiliate: false,
+  templates: {},
 };
 
 export type Plan = Options & {
@@ -206,6 +209,8 @@ export type Plan = Options & {
   youtubeUrls: string[];
   articleUrls: string[];
   understood: string;
+  /** Batch variations: "angle 3 of 10" so repeated jobs differ. */
+  angle?: string;
 };
 
 export function wantsNews(plan: Plan): boolean {

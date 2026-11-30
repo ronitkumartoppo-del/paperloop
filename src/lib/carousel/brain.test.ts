@@ -14,6 +14,7 @@ import {
   topicFrom,
 } from "./brain.ts";
 import { DEFAULT_OPTIONS, wantsNews } from "./types.ts";
+import { TEMPLATES, templateFor } from "./templates.ts";
 
 test("sorts YouTube links from article links", () => {
   const r = splitLinks("see https://youtu.be/abc123 and https://www.bbc.com/news/x. also https://www.youtube.com/watch?v=zz, ok");
@@ -32,6 +33,25 @@ test("guesses outputs, tone, language and affiliate from plain words", () => {
   assert.equal(g.language, "Hinglish");
   assert.equal(g.affiliate, true);
   assert.equal(topicFrom("Pinterest pin and reddit post about the FBI data hack, calm tone"), "the FBI data hack");
+});
+
+test("you get exactly the platforms you name; 'all' means posts, not video", () => {
+  assert.deepEqual(guessOptions("for budget air fryers I want X, insta, blog").outputs.sort(), ["blog", "carousel", "thread"]);
+  const all = guessOptions("budget air fryers, all of it").outputs;
+  assert.deepEqual([...all].sort(), ["blog", "carousel", "pinterest", "reddit", "thread"]);
+  assert.ok(!all.includes("ytScript") && !all.includes("shortScript"), "no video scripts unless asked");
+  const withVideo = guessOptions("all platforms plus a youtube script").outputs;
+  assert.ok(withVideo.includes("ytScript") && withVideo.includes("blog"));
+  assert.deepEqual(guessOptions("insta reel script about protein").outputs, ["shortScript"]);
+  assert.ok(!BUILT_IN_RECIPES.some((r) => r.id === "everything"));
+});
+
+test("templates: defaults, choices and unknown ids", () => {
+  assert.equal(templateFor("blog", undefined).name, "How-to guide");
+  assert.equal(templateFor("blog", "roundup").name, "Product roundup (affiliate)");
+  assert.equal(templateFor("blog", "nope").name, "How-to guide");
+  assert.deepEqual(cleanOptions({ templates: { blog: "versus", thread: "fake", hack: "x" } }).templates, { blog: "versus" });
+  for (const [kind, list] of Object.entries(TEMPLATES)) assert.ok(list.length >= 1, kind);
 });
 
 test("dropdowns decide whether news is searched", () => {

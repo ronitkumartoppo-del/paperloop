@@ -3,6 +3,7 @@ import { cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, pl
 import { extractJson } from "./gemini.functions.ts";
 import { generate, parseAuth, scrubKeys, type Auth, type EngineId } from "./engines.ts";
 import { articleLines } from "./prompt.ts";
+import { templateFor } from "./templates.ts";
 import {
   LANGUAGES,
   MAX_SOURCES,
@@ -44,6 +45,7 @@ export function voiceLines(plan: Plan): string[] {
   return [
     `Tone: ${plan.tone}. Style: ${plan.style}. ${LENGTH_HINT[plan.length]}`,
     `Write everything in ${plan.language}.`,
+    plan.angle ? `Angle: ${plan.angle}` : "",
     plan.affiliate
       ? "This promotes affiliate links: every post and script must include a clear disclosure (e.g. 'affiliate link, I may earn a commission'). Reddit: say it openly in the body."
       : "",
@@ -69,6 +71,7 @@ export const planRequest = createServerFn({ method: "POST" })
           '"youtube" = YouTube title/description/tags. "ytScript" = long YouTube video script. "shortScript" = Shorts/Reels/TikTok script. "adScript" = video ad script. "breakdown" = analyse a pasted video\'s structure.',
           `tone: one of ${TONES.join(", ")}. style: one of ${STYLES.join(", ")}. language: one of ${LANGUAGES.join(", ")}.`,
           "findNews: true only when the topic is current events and they gave no links.",
+          "Only include outputs they asked for. \"All\" / \"all platforms\" / \"all of it\" means every POST type (carousel, pinterest, thread, reddit, blog), NOT video scripts unless they mention video, script, YouTube, Shorts, Reels or ads.",
           "understood: one plain sentence saying what you will make.",
         ].join(" "),
         user: `Request:\n${data.text}\n\nJSON shape: ${JSON.stringify({ topic: "", niche: "", tone: "", style: "", language: "", outputs: ["carousel"], findNews: false, affiliate: false, understood: "" })}`,
@@ -195,7 +198,7 @@ export const writePosts = createServerFn({ method: "POST" })
     const { auth, o } = base(input);
     const raw = o.plan as Plan | undefined;
     if (!raw || typeof raw.topic !== "string") throw new Error("Missing plan.");
-    const plan: Plan = { ...raw, ...cleanOptions(raw) };
+    const plan: Plan = { ...raw, ...cleanOptions(raw), angle: typeof raw.angle === "string" ? raw.angle.slice(0, 200) : undefined };
     const sources = Array.isArray(o.sources) ? (o.sources as Article[]).slice(0, MAX_SOURCES) : [];
     return { auth, plan, sources };
   })
@@ -205,6 +208,10 @@ export const writePosts = createServerFn({ method: "POST" })
     try {
       const shape: Record<string, unknown> = {};
       for (const p of wanted) shape[p] = SHAPES[p];
+      const templateLines = wanted.map((p) => {
+        const t = templateFor(p, data.plan.templates?.[p]);
+        return `${p} template "${t.name}": ${t.guide}`;
+      });
       shape.checkBefore = "what to double-check before posting, naming sources";
       const out = await generate(data.auth, {
         system: `You write social posts and video scripts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. Scripts are written to be spoken aloud. ${RULES} Return only JSON.`,
@@ -212,6 +219,8 @@ export const writePosts = createServerFn({ method: "POST" })
           `Topic: ${data.plan.topic}`,
           `Niche: ${data.plan.niche || "general"}`,
           ...voiceLines(data.plan),
+          "Templates to follow:",
+          ...templateLines,
           ...articleLines({ sources: data.sources }, data.plan.factCheck),
           `JSON shape: ${JSON.stringify(shape)}`,
         ].join("\n"),

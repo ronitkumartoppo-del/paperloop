@@ -3,9 +3,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy } from "lucide-react";
 import { copyText, field, quietBtn } from "@/components/paperloop/ui";
 import { SendTo, useConnections } from "@/components/paperloop/connections";
+import { label, postsToText, reportToText } from "@/components/paperloop/outputs-text";
+import { runJob, type Calls } from "@/components/paperloop/pipeline";
+import { TEMPLATES, templateFor } from "@/lib/carousel/templates";
 import type { PublicConnection } from "@/lib/connect/vault.server";
 import { fetchArticle } from "@/lib/carousel/article.functions";
-import { BUILT_IN_RECIPES, costHint, guessOptions, planFromOptions } from "@/lib/carousel/brain";
+import { ALL_POSTS, ALL_VIDEO, BUILT_IN_RECIPES, costHint, guessOptions, planFromOptions } from "@/lib/carousel/brain";
 import { analyzeVideo, planRequest, summarizeVideo, writePosts } from "@/lib/carousel/brain.functions";
 import { runGemini } from "@/lib/carousel/gemini.functions";
 import { fetchCoverage } from "@/lib/carousel/news.functions";
@@ -91,88 +94,19 @@ export function AskTab({ activeModel }: { activeModel: string }) {
     setSteps([]);
     setResult(null);
     const thePlan = planFromOptions(text, options);
-    const wantsBreakdown = thePlan.outputs.includes("breakdown");
-    const wantsWriting = thePlan.outputs.some((o) => o !== "breakdown");
     try {
-      // 1. Video breakdowns
-      const reports: VideoReport[] = [];
-      if (wantsBreakdown) {
-        if (thePlan.youtubeUrls.length === 0) push({ label: "Breakdown report needs a YouTube link in the box", state: "skip" });
-        for (const url of thePlan.youtubeUrls) {
-          push({ label: "Breaking down the video", state: "run" });
-          const r = await study({ data: { ...auth, url } });
-          if (r.ok) {
-            reports.push(r.report);
-            desk.track(r.engine, Boolean(r.note));
-            finish("ok", r.report.title);
-          } else finish("err", r.error);
-        }
+      const out = await runJob(thePlan, {
+        calls: { study, video, read, find, posts, carousel } as unknown as Calls,
+        auth,
+        baseBrief: desk.brief,
+        track: desk.track,
+        log: { push: (label, state) => push({ label, state }), finish },
+      });
+      if (out.deck && out.brief) {
+        desk.setBrief(out.brief);
+        desk.setCurrent({ id: null, brief: out.brief, deck: out.deck, source: "gemini" });
       }
-
-      // 2. Sources (only when something will be written)
-      const sources: Article[] = [];
-      if (wantsWriting && thePlan.sources !== "none") {
-        for (const url of thePlan.youtubeUrls) {
-          push({ label: "Watching the YouTube video", state: "run" });
-          const r = await video({ data: { ...auth, url } });
-          if (r.ok) {
-            sources.push(r.article);
-            desk.track(r.engine, Boolean(r.note));
-            finish("ok", r.article.title);
-          } else finish("err", r.error);
-        }
-        for (const url of thePlan.articleUrls) {
-          push({ label: "Reading the article", state: "run" });
-          const r = await read({ data: { url } });
-          if (r.ok) {
-            sources.push(r.article);
-            finish("ok", `${r.article.site}: ${r.article.title}`);
-          } else finish("err", r.error);
-        }
-        if (wantsNews(thePlan)) {
-          push({ label: `Searching news from the last ${thePlan.daysBack} day(s)`, state: "run" });
-          const r = await find({ data: { topic: thePlan.topic, limit: thePlan.articles, days: thePlan.daysBack } });
-          if (r.ok) {
-            sources.push(...r.articles);
-            finish("ok", `${r.articles.length} articles: ${r.articles.map((a) => a.site).join(", ")}`);
-          } else finish("err", `${r.error} Carrying on without news.`);
-        }
-      }
-      const used = sources.slice(0, MAX_SOURCES);
-      if (wantsWriting && used.length === 0) push({ label: "No sources: general guidance, no news claims", state: "skip" });
-
-      // 3. Carousel
-      if (thePlan.outputs.includes("carousel")) {
-        push({ label: "Writing the carousel", state: "run" });
-        const brief = {
-          ...desk.brief,
-          topic: thePlan.topic,
-          voice: `${thePlan.tone}, ${thePlan.style.toLowerCase()}, ${thePlan.length}. Write in ${thePlan.language}.${thePlan.affiliate ? " Include an affiliate disclosure in the caption." : ""}`,
-          format: thePlan.style === "News" ? ("news" as const) : thePlan.style === "Listicle" ? ("list" as const) : thePlan.style === "Myth vs fact" ? ("myth" as const) : thePlan.style === "Story" ? ("story" as const) : ("breakdown" as const),
-          sources: used,
-          factCheck: thePlan.factCheck,
-        };
-        const r = await carousel({ data: { ...auth, mode: "compose", research: false, brief, memory: [] } });
-        if (r.ok && r.kind === "deck") {
-          desk.track(r.engine, Boolean(r.note));
-          desk.setBrief(brief);
-          desk.setCurrent({ id: null, brief, deck: r.deck, source: "gemini" });
-          finish("ok", `${r.deck.slides.length} slides${r.deck.facts?.length ? `, ${r.deck.facts.length} facts checked` : ""} · ${r.note ?? `written by ${r.engine === "groq" ? "Groq" : "Gemini"}.`}`);
-        } else finish("err", r.ok ? "No carousel came back." : r.error);
-      }
-
-      // 4. Posts and scripts
-      let written: Posts | null = null;
-      if (thePlan.outputs.some((o) => o !== "carousel" && o !== "breakdown")) {
-        push({ label: "Writing posts and scripts", state: "run" });
-        const r = await posts({ data: { ...auth, plan: thePlan, sources: used } });
-        if (r.ok) {
-          written = r.posts;
-          desk.track(r.engine, Boolean(r.note));
-          finish("ok", r.note ?? (r.engine ? `Written by ${r.engine === "groq" ? "Groq" : "Gemini"}.` : undefined));
-        } else finish("err", r.error);
-      }
-      setResult({ plan: thePlan, posts: written, reports });
+      setResult({ plan: thePlan, posts: out.posts, reports: out.reports });
     } catch (e) {
       finish("err", e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -303,25 +237,57 @@ export function AskTab({ activeModel }: { activeModel: string }) {
           <Toggle label="Affiliate post" note="adds a disclosure everywhere" checked={options.affiliate} onChange={(v) => setOptions({ affiliate: v })} />
         </Node>
         <Arrow />
-        <Node title="Outputs" n={4} hint={`${options.outputs.length} selected`}>
+        <Node title="Outputs" n={4} hint={`${options.outputs.length} selected · pick a template for each`}>
+          <div className="flex gap-2">
+            <button type="button" className={`${quietBtn} min-h-8 flex-1 text-[0.6875rem]`} onClick={() => setOptions({ outputs: [...new Set([...options.outputs, ...ALL_POSTS])] })}>
+              All posts
+            </button>
+            <button type="button" className={`${quietBtn} min-h-8 flex-1 text-[0.6875rem]`} onClick={() => setOptions({ outputs: [...new Set([...options.outputs, ...ALL_VIDEO])] })}>
+              All video
+            </button>
+            <button type="button" className={`${quietBtn} min-h-8 flex-1 text-[0.6875rem]`} onClick={() => setOptions({ outputs: [] })}>
+              None
+            </button>
+          </div>
           {(["post", "video"] as const).map((group) => (
             <fieldset key={group} className="flex flex-col gap-1.5">
               <legend className="label mb-1.5">{group === "post" ? "Posts" : "Video"}</legend>
-              {PLATFORMS.filter((p) => p.group === group).map((p) => (
-                <label key={p.id} className="flex cursor-pointer items-center gap-2.5 text-sm">
-                  <input
-                    type="checkbox"
-                    className="size-4"
-                    checked={options.outputs.includes(p.id)}
-                    onChange={(e) =>
-                      setOptions({
-                        outputs: e.target.checked ? [...options.outputs, p.id] : options.outputs.filter((x: Platform) => x !== p.id),
-                      })
-                    }
-                  />
-                  {p.label}
-                </label>
-              ))}
+              {PLATFORMS.filter((p) => p.group === group).map((p) => {
+                const on = options.outputs.includes(p.id);
+                const list = TEMPLATES[p.id];
+                return (
+                  <div key={p.id} className="flex flex-col gap-1">
+                    <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                      <input
+                        type="checkbox"
+                        className="size-4"
+                        checked={on}
+                        onChange={(e) =>
+                          setOptions({
+                            outputs: e.target.checked ? [...options.outputs, p.id] : options.outputs.filter((x: Platform) => x !== p.id),
+                          })
+                        }
+                      />
+                      {p.label}
+                    </label>
+                    {on && list.length > 1 ? (
+                      <select
+                        aria-label={`${p.label} template`}
+                        className="ml-6 rounded-md border border-line bg-bg px-2 py-1 font-mono text-[0.75rem] text-ink hover:border-ink"
+                        value={templateFor(p.id, options.templates[p.id]).id}
+                        onChange={(e) => setOptions({ templates: { ...options.templates, [p.id]: e.target.value } })}
+                      >
+                        {list.map((t, i) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                            {i === 0 ? " (default)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+                  </div>
+                );
+              })}
             </fieldset>
           ))}
         </Node>
@@ -512,68 +478,6 @@ function CopyBox({ title, text, connections }: { title: string; text: string; co
   );
 }
 
-const label = (id: string) => PLATFORMS.find((p) => p.id === id)?.label ?? id;
-
-function postsToText(posts: Posts): { id: string; text: string; postable: boolean }[] {
-  const out: { id: string; text: string; postable: boolean }[] = [];
-  if (posts.pinterest) {
-    const p = posts.pinterest;
-    out.push({ id: "pinterest", postable: true, text: `${p.title}\n\n${p.description}\n\nAlt text: ${p.altText}\nKeywords: ${p.keywords.join(", ")}` });
-  }
-  if (posts.thread) out.push({ id: "thread", postable: true, text: posts.thread.tweets.map((t, i) => `${i + 1}/ ${t}`).join("\n\n") });
-  if (posts.reddit) {
-    const r = posts.reddit;
-    out.push({ id: "reddit", postable: true, text: `${r.title}\n\n${r.body}\n\nSubreddits to consider: ${r.subreddits.map((x) => `r/${x}`).join(", ")}` });
-  }
-  if (posts.blog) {
-    const b = posts.blog;
-    out.push({ id: "blog", postable: true, text: `# ${b.title}\nSlug: ${b.slug}\nMeta: ${b.metaDescription}\n\n${b.markdown}` });
-  }
-  if (posts.youtube) {
-    const y = posts.youtube;
-    out.push({ id: "youtube", postable: false, text: `${y.title}\n\n${y.description}\n\nTags: ${y.tags.join(", ")}` });
-  }
-  if (posts.ytScript) {
-    const y = posts.ytScript;
-    out.push({
-      id: "ytScript",
-      postable: false,
-      text: [
-        `TITLE: ${y.title}`,
-        `THUMBNAIL TEXT: ${y.thumbnailText}`,
-        "",
-        `HOOK (0:00–0:15)\n${y.hook}`,
-        ...y.sections.map((s, i) => `\n${i + 1}. ${s.heading.toUpperCase()}\n${s.script}${s.visuals ? `\n[Visuals: ${s.visuals}]` : ""}`),
-        `\nCALL TO ACTION\n${y.cta}`,
-      ].join("\n"),
-    });
-  }
-  if (posts.shortScript) {
-    const s = posts.shortScript;
-    out.push({
-      id: "shortScript",
-      postable: false,
-      text: [`HOOK: ${s.hook}`, "", ...s.beats.map((b) => `[${b.time}] ${b.line}${b.onScreen ? `\n   On screen: ${b.onScreen}` : ""}`), "", `CTA: ${s.cta}`, "", `CAPTION:\n${s.caption}`].join("\n"),
-    });
-  }
-  if (posts.adScript) {
-    const a = posts.adScript;
-    out.push({
-      id: "adScript",
-      postable: false,
-      text: [
-        "HOOKS TO TEST:",
-        ...a.hookVariants.map((h, i) => `${i + 1}. ${h}`),
-        "",
-        ...a.beats.map((b) => `[${b.time}] ${b.line}${b.visual ? `\n   Visual: ${b.visual}` : ""}`),
-        "",
-        `CTA: ${a.cta}`,
-        a.disclosure ? `DISCLOSURE: ${a.disclosure}` : "",
-      ].join("\n"),
-    });
-  }
-  return out;
-}
 
 function PostCards({ posts }: { posts: Posts }) {
   const items = postsToText(posts);
@@ -591,24 +495,6 @@ function PostCards({ posts }: { posts: Posts }) {
       ))}
     </div>
   );
-}
-
-function reportToText(r: VideoReport): string {
-  const list = (title: string, xs: string[]) => (xs.length ? `\n${title}\n${xs.map((x) => `- ${x}`).join("\n")}` : "");
-  return [
-    `VIDEO BREAKDOWN: ${r.title}${r.channel ? ` (${r.channel})` : ""}`,
-    r.format ? `Format: ${r.format}` : "",
-    `\nHOOK ${r.hook.seconds}\n"${r.hook.text}"\nType: ${r.hook.type}\nWhy it works: ${r.hook.why}`,
-    r.structure.length ? `\nSTRUCTURE\n${r.structure.map((s) => `[${s.time}] ${s.section}: ${s.purpose}`).join("\n")}` : "",
-    `\nTone: ${r.tone}\nStyle: ${r.style}\nPacing: ${r.pacing}`,
-    r.keywords.length ? `\nKEYWORDS\n${r.keywords.map((k) => `${k.word} × ${k.count}`).join("\n")}` : "",
-    list("CALLS TO ACTION", r.ctas),
-    list("TECHNIQUES", r.techniques),
-    list("WORTH REUSING (in your own words)", r.copyThis),
-    list("WEAK SPOTS", r.avoid),
-  ]
-    .filter(Boolean)
-    .join("\n");
 }
 
 function ReportView({ report: r }: { report: VideoReport }) {

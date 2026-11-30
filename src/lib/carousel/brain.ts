@@ -11,6 +11,7 @@ import {
   type Recipe,
   type VideoReport,
 } from "./types.ts";
+import { cleanTemplates } from "./templates.ts";
 
 const URL_RE = /https?:\/\/[^\s<>"')\]]+/gi;
 const YT_RE = /^https?:\/\/(www\.|m\.)?(youtube\.com\/(watch\?|shorts\/|live\/)|youtu\.be\/)/i;
@@ -41,7 +42,7 @@ export const ALL_PLATFORMS: Platform[] = [
 ];
 
 const PLATFORM_WORDS: [Platform, RegExp][] = [
-  ["carousel", /\b(carousel|instagram post|insta post|ig post|slides?)\b/i],
+  ["carousel", /\b(carousel|slides?)\b|\b(instagram|insta|ig)\b(?!\s*(reels?|stor(y|ies)|ads?)\b)/i],
   ["pinterest", /\b(pinterest|pins?)\b/i],
   ["thread", /\b(x|twitter|tweets?|thread)\b/i],
   ["reddit", /\breddit\b/i],
@@ -87,6 +88,10 @@ export function planFromOptions(text: string, options: Options): Plan {
 export function guessOptions(text: string, base: Options = DEFAULT_OPTIONS): Options {
   const words = text.replace(URL_RE, " ");
   let outputs = PLATFORM_WORDS.filter(([, re]) => re.test(words)).map(([p]) => p);
+  // "all of it", "all platforms", "every social" = every POST type. Video scripts only when named.
+  if (/\b(all|every)\b[^.]*\b(platforms?|socials?|social media|posts?|of it|of them)\b/i.test(words)) {
+    outputs = [...new Set([...ALL_POSTS, ...outputs])];
+  }
   if (outputs.length === 0) outputs = base.outputs;
   const tone = words.match(/\b([a-z]+) (?:tone|voice)\b/i)?.[1];
   const knownTone = TONES.find((t) => t.toLowerCase() === tone?.toLowerCase());
@@ -151,10 +156,14 @@ export function cleanOptions(raw: unknown): Options {
     length: o.length === "short" || o.length === "long" ? o.length : "medium",
     language: typeof o.language === "string" && o.language.trim() ? o.language.slice(0, 40) : d.language,
     affiliate: o.affiliate === true,
+    templates: cleanTemplates(o.templates),
   };
 }
 
 const base = (o: Partial<Options>): Options => ({ ...DEFAULT_OPTIONS, ...o });
+
+export const ALL_POSTS: Platform[] = ["carousel", "pinterest", "thread", "reddit", "blog"];
+export const ALL_VIDEO: Platform[] = ["youtube", "ytScript", "shortScript", "adScript"];
 
 export const BUILT_IN_RECIPES: Recipe[] = [
   {
