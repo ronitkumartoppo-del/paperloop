@@ -183,6 +183,8 @@ export type Options = {
   affiliate: boolean;
   /** Chosen template per output; missing = that output's default. */
   templates: Partial<Record<Platform, string>>;
+  /** How many different versions of each output (1-3). Each leads with a different keyword. */
+  variations: number;
 };
 
 export const TONES = ["Calm", "Friendly", "Bold", "Funny", "Expert", "Hype", "Storyteller"] as const;
@@ -201,6 +203,7 @@ export const DEFAULT_OPTIONS: Options = {
   language: "English",
   affiliate: false,
   templates: {},
+  variations: 1,
 };
 
 export type Plan = Options & {
@@ -211,6 +214,8 @@ export type Plan = Options & {
   understood: string;
   /** Batch variations: "angle 3 of 10" so repeated jobs differ. */
   angle?: string;
+  /** Keywords each platform must target (from the keyword plate). */
+  keywords?: Partial<Record<Platform, { primary: string; secondary: string[]; hashtags: string[]; questions: string[] }>>;
 };
 
 export function wantsNews(plan: Plan): boolean {

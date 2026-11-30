@@ -1,9 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
-import { cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, planFromOptions } from "./brain.ts";
+import { cleanKeywordMap, cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, planFromOptions } from "./brain.ts";
 import { extractJson } from "./gemini.functions.ts";
 import { generate, parseAuth, scrubKeys, type Auth, type EngineId } from "./engines.ts";
 import { articleLines } from "./prompt.ts";
 import { templateFor } from "./templates.ts";
+import { PLATFORM_SEO_RULES } from "./keywords.ts";
 import {
   LANGUAGES,
   MAX_SOURCES,
@@ -198,7 +199,12 @@ export const writePosts = createServerFn({ method: "POST" })
     const { auth, o } = base(input);
     const raw = o.plan as Plan | undefined;
     if (!raw || typeof raw.topic !== "string") throw new Error("Missing plan.");
-    const plan: Plan = { ...raw, ...cleanOptions(raw), angle: typeof raw.angle === "string" ? raw.angle.slice(0, 200) : undefined };
+    const plan: Plan = {
+      ...raw,
+      ...cleanOptions(raw),
+      angle: typeof raw.angle === "string" ? raw.angle.slice(0, 200) : undefined,
+      keywords: cleanKeywordMap(raw.keywords),
+    };
     const sources = Array.isArray(o.sources) ? (o.sources as Article[]).slice(0, MAX_SOURCES) : [];
     return { auth, plan, sources };
   })
@@ -212,6 +218,14 @@ export const writePosts = createServerFn({ method: "POST" })
         const t = templateFor(p, data.plan.templates?.[p]);
         return `${p} template "${t.name}": ${t.guide}`;
       });
+      const keywordLines = wanted.flatMap((p) => {
+        const k = data.plan.keywords?.[p];
+        if (!k) return [];
+        return [
+          `${p} keywords → primary: "${k.primary}"${k.secondary.length ? `; secondary: ${k.secondary.map((x) => `"${x}"`).join(", ")}` : ""}${k.hashtags.length ? `; hashtags (use exactly these): ${k.hashtags.join(" ")}` : ""}${k.questions.length ? `; questions to answer: ${k.questions.map((x) => `"${x}"`).join(", ")}` : ""}.`,
+          `${p} SEO rules: ${PLATFORM_SEO_RULES[p] ?? "Use the primary keyword naturally."}`,
+        ];
+      });
       shape.checkBefore = "what to double-check before posting, naming sources";
       const out = await generate(data.auth, {
         system: `You write social posts and video scripts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. Scripts are written to be spoken aloud. ${RULES} Return only JSON.`,
@@ -221,6 +235,7 @@ export const writePosts = createServerFn({ method: "POST" })
           ...voiceLines(data.plan),
           "Templates to follow:",
           ...templateLines,
+          ...(keywordLines.length ? ["Keyword targeting (write for search; natural language, never stuffed):", ...keywordLines] : []),
           ...articleLines({ sources: data.sources }, data.plan.factCheck),
           `JSON shape: ${JSON.stringify(shape)}`,
         ].join("\n"),

@@ -157,6 +157,7 @@ export function cleanOptions(raw: unknown): Options {
     language: typeof o.language === "string" && o.language.trim() ? o.language.slice(0, 40) : d.language,
     affiliate: o.affiliate === true,
     templates: cleanTemplates(o.templates),
+    variations: typeof o.variations === "number" ? Math.min(3, Math.max(1, Math.round(o.variations))) : 1,
   };
 }
 
@@ -355,4 +356,20 @@ export function normalizeReport(raw: unknown): VideoReport {
     throw new Error("Gemini couldn't break down that video. It may be private, too long, or not a video.");
   }
   return report;
+}
+
+/** Clean keyword sets coming from the browser before they reach a prompt. */
+export function cleanKeywordMap(raw: unknown): Plan["keywords"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const out: NonNullable<Plan["keywords"]> = {};
+  const list = (v: unknown, n: number) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim().slice(0, 90)).slice(0, n) : [];
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!ALL_PLATFORMS.includes(k as Platform) || !v || typeof v !== "object") continue;
+    const o = v as Record<string, unknown>;
+    const primary = typeof o.primary === "string" ? o.primary.trim().slice(0, 90) : "";
+    if (!primary) continue;
+    out[k as Platform] = { primary, secondary: list(o.secondary, 15), hashtags: list(o.hashtags, 10), questions: list(o.questions, 8) };
+  }
+  return Object.keys(out).length ? out : undefined;
 }
