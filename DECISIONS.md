@@ -98,3 +98,7 @@ Newest at the bottom. One line per decision, with the reason.
   platforms you name; "all / all of it / all platforms" = every POST type only; video scripts only when named.
   Outputs card has "All posts" and "All video" buttons. "insta" alone = carousel; "insta reel" = Shorts/Reels script.
 - KDP does not have to be a node; it will come with its own templates (later, needs pdf-lib review + KDP sizes).
+- Owner: choosing **which platforms** a job is for must be explicit (say it in the sentence, or pick it). Both already
+  work; proposed next: make card 04 **platform-first** (Instagram, X, Pinterest, Reddit, Blog, YouTube, TikTok,
+  Facebook, Threads, LinkedIn), each with what to make there (e.g. Instagram: carousel / reel script / caption;
+  YouTube: title+description / long script / Shorts script) and its default template. Awaiting owner lock.
