@@ -141,3 +141,8 @@ Newest at the bottom. One line per decision, with the reason.
   the JSON briefs' prompts + text backup for long batches) and **Groq browser search as live-news fallback**; label the
   old "Gemini web search" toggle as unavailable on free keys (news already comes from GDELT + Readability).
   Remotion / video-by-code noted as a separate later idea.
+- Owner: **3 keys, each with its own job (no OpenRouter).** Gemini = understanding (YouTube, breakdowns, long articles,
+  multi-source fact check); Groq = fast writing (posts, threads, captions, short scripts, keyword sharpen) + live-news
+  fallback search; NVIDIA NIM = images from JSON briefs + long writing (blog, YouTube scripts) + all-night batches.
+  Each backs up the others for writing; video jobs wait for Gemini; images fall back to Paperloop's own designs.
+  Editable "Who does what" table + 3-key usage meter on the Brief tab. One key alone still works. Awaiting lock.
