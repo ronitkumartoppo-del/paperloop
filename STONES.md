@@ -1,0 +1,44 @@
+# Paperloop stones
+
+Paperloop is a personal content engine for YouTube, Pinterest, affiliate posts, blogs and social media.
+The idea: one chat box (the gauntlet) picks from a fixed list of approved tools (the stones) and runs them.
+New tools are only *suggested* by the app; a person reviews them before they are added.
+
+## Locked and built
+
+| Stone | What it does | Where |
+| --- | --- | --- |
+| [mozilla/readability](https://github.com/mozilla/readability) | Strips menus, ads and pop-ups from an article page, keeps the text, author and date | `src/lib/carousel/article.functions.ts` |
+| [GDELT](https://www.gdeltproject.org/) (free service, no key) | Finds news coverage from the last 7 days for a headline | `src/lib/carousel/news.functions.ts` |
+| Gemini (Google AI Studio) | Main brain: compares sources, builds the fact check, writes the posts | `src/lib/carousel/gemini.functions.ts` |
+
+## Locked, to install on the laptop
+
+| Stone | Why |
+| --- | --- |
+| [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | Cuts what Claude Code costs on the laptop by shortening noisy command output |
+
+## Selected design repos (review before installing)
+
+| Repo | Use |
+| --- | --- |
+| [yang0/handraw-style](https://github.com/yang0/handraw-style) | Main pick. Infographic and social-card layouts and colour palettes, to give Paperloop more slide styles |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Landing pages and websites for side projects. Not used for carousels |
+
+## Planned
+
+1. **The brain**: plain-text request → Gemini works out the plan (as JSON) → runs approved stones in order.
+2. **YouTube summaries**: Gemini reads a video from its link.
+3. **Multi-platform output**: one piece of research → carousel, Pinterest pin, thread, Reddit post, blog draft.
+4. **Groq** (free key): Whisper transcripts as a fallback, and a backup model.
+5. **yt-dlp** (laptop): captions or audio when a link alone isn't enough.
+6. **exiftool** (laptop): writes SEO titles, tags and descriptions into local image files.
+
+## Decided against
+
+| Idea | Why not |
+| --- | --- |
+| Plain-text → JSON repos (json-prompter, prompt-to-json, JSON-Prompt-Generator) | Gemini already returns structured JSON in one call; an extra tool would do the same job twice |
+| Automatically finding and running new GitHub repos | Unreviewed code could read local files and keys, and breaks often. The app suggests, a person approves |
+| cliprise prompts, tandpfun/wardrobe | Fashion and product photo prompts; only worth revisiting for a fashion or product affiliate channel |
+| OpenRouter, Cohere, Mistral, Cloudflare, NVIDIA, Z.ai | Gemini + Groq cover everything planned; the others have small free limits or add nothing |
