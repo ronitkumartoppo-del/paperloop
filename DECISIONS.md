@@ -102,3 +102,12 @@ Newest at the bottom. One line per decision, with the reason.
   work; proposed next: make card 04 **platform-first** (Instagram, X, Pinterest, Reddit, Blog, YouTube, TikTok,
   Facebook, Threads, LinkedIn), each with what to make there (e.g. Instagram: carousel / reel script / caption;
   YouTube: title+description / long script / Shorts script) and its default template. Awaiting owner lock.
+- **Keyword targeting (owner research saved in `docs/keyword-research.md`)** proposed as features, awaiting lock:
+  (1) Keyword plate 00: seed → modifier matrix (free, offline) → AI tags intent / type / cluster → primary + 3-8
+  secondary → template auto-matched to intent → KGR helper (allintitle link + score; no Google scraping);
+  (2) every writer targets the keyword with per-platform rules (blog title/slug/meta/first 100 words/H2/AEO FAQ;
+  scripts say it in first 15 s + title/description/tags/chapters; Pinterest keyword-first + alt);
+  (3) SEO check score card per post; (4) matrix builder → Batch; (5) image SEO: AI writes filename, alt, title,
+  caption, description, tags (cloud), laptop writes them into files with exiftool into Paperloop/Images (originals
+  untouched). Limits: no free search-volume source (owner can type numbers; GSC later); live autocomplete
+  (Google/YouTube/Pinterest/Amazon) and Reddit mining are laptop features via unofficial/free endpoints, slow pace.
