@@ -223,9 +223,9 @@ export function costHint(plan: Plan): { calls: number; level: "low" | "medium" |
   const writes = (plan.outputs.includes("carousel") ? 1 : 0) + (plan.outputs.some((o) => !["carousel", "breakdown"].includes(o)) ? 1 : 0);
   const summaries = writes > 0 && plan.sources !== "none" ? 1 : 0;
   const videos = plan.youtubeUrls.length * ((plan.outputs.includes("breakdown") ? 1 : 0) + summaries);
-  const calls = writes + videos;
+  const calls = writes * Math.max(1, plan.variations || 1) + videos;
   const reading = writes > 0 ? (wantsNewsLike(plan) ? plan.articles : 0) + (plan.sources === "none" ? 0 : plan.articleUrls.length) : 0;
-  const level = reading >= 5 || calls >= 4 ? "high" : reading >= 2 || calls >= 3 ? "medium" : "low";
+  const level = reading >= 5 || calls >= 7 ? "high" : reading >= 2 || calls >= 4 ? "medium" : "low";
   return { calls, level };
 }
 

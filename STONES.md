@@ -29,6 +29,16 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | --- | --- |
 | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | Cuts what Claude Code costs on the laptop by shortening noisy command output |
 
+## Reviewed and used (data only, nothing installed or run)
+
+| Repo | Licence | Used for |
+| --- | --- | --- |
+| [yang0/handraw-style](https://github.com/yang0/handraw-style) | MIT + attribution (credit shown in app) | 86 layout prompts (social cards, infographics, e-commerce) + 36 colour names → image prompts in JSON briefs. Style library skipped: many entries are named after living artists. |
+| [Afzal7/json-prompter](https://github.com/Afzal7/json-prompter) | MIT | Idea only: field structure for image/video prompts (subject, style, composition, lighting). |
+| harryvgiunta/prompt-to-json, MSG-Mutual-Support-to-Grow/JSON-Prompt-Generator | Apache-2.0 / MIT | Reviewed; nothing needed (Paperloop builds and validates its own JSON). |
+| cliprise/awesome-ai-image-generator-prompts | no licence | Not copied. |
+| nextlevelbuilder/ui-ux-pro-max-skill | MIT | Reviewed; for websites, not used in Paperloop yet. |
+
 ## Selected design repos (review before installing)
 
 | Repo | Use |

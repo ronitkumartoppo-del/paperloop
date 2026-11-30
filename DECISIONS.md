@@ -127,3 +127,10 @@ Newest at the bottom. One line per decision, with the reason.
   of the cluster, different hook/template) + images: Paperloop-drawn designs (carousel, pin, quote card, thumbnail
   text) and paste-ready image prompts; built-in image AI later; (5) CHECK: SEO score, fact check, disclosure → save /
   send. Note: the "JSON prompt builder" here is an internal step, not the rejected third-party JSON converter repos.
+- **Locked and built: keyword targeting.** Card 00 Keywords (free expansion by every research angle incl. pain points,
+  formats, seasons/life events; optional 1-call AI sharpen; per-platform picks; KGR + allintitle + Reddit/Quora links),
+  jobs always target keywords (automatic from the topic if the card is skipped), "Versions of each" 1-3 (each leads
+  with a different keyword), editable JSON briefs with image prompts (layout + colour + exact platform size), SEO score
+  card per post. Owner's 7 advanced methods mapped: pain-point ✅, format ✅, freshness ✅, AEO ✅, forum mining (links
+  now, robot browser on laptop), matrix (Batch step), GSC stripping (with Google login).
+- Prompt repos cloned for review (outside the project) and used as data with credit; see STONES.md.

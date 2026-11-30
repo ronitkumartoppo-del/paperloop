@@ -4,7 +4,11 @@ import { Check, Copy } from "lucide-react";
 import { copyText, field, quietBtn } from "@/components/paperloop/ui";
 import { SendTo, useConnections } from "@/components/paperloop/connections";
 import { label, postsToText, reportToText } from "@/components/paperloop/outputs-text";
-import { runJob, type Calls } from "@/components/paperloop/pipeline";
+import { briefsFor, runJob, type Calls, type VariationResult } from "@/components/paperloop/pipeline";
+import { KeywordCard } from "@/components/paperloop/keyword-card";
+import { pickForPlatform, type Candidate } from "@/lib/carousel/keywords";
+import { buildBriefs, cleanBrief, HANDRAW_CREDIT, type PostBrief } from "@/lib/carousel/brief";
+import type { SeoReport } from "@/lib/carousel/seo";
 import { TEMPLATES, templateFor } from "@/lib/carousel/templates";
 import type { PublicConnection } from "@/lib/connect/vault.server";
 import { fetchArticle } from "@/lib/carousel/article.functions";
@@ -30,7 +34,7 @@ import {
 } from "@/lib/carousel/types";
 
 type Step = { label: string; state: "run" | "ok" | "skip" | "err"; detail?: string; at?: number };
-type Result = { plan: Plan; posts: Posts | null; reports: VideoReport[] };
+type Result = { plan: Plan; reports: VideoReport[]; variations: VariationResult[] };
 
 const select = `${field} py-2 font-mono text-sm`;
 
@@ -49,12 +53,20 @@ export function AskTab({ activeModel }: { activeModel: string }) {
   const [filling, setFilling] = useState(false);
   const [steps, setSteps] = useState<Step[]>([]);
   const [result, setResult] = useState<Result | null>(null);
+  const [kwCands, setKwCands] = useState<Candidate[] | null>(null);
+  const [briefEdits, setBriefEdits] = useState<PostBrief[] | null>(null);
+  const [briefText, setBriefText] = useState("");
+  const [briefErr, setBriefErr] = useState("");
   const [recipeName, setRecipeName] = useState("");
   const [activeRecipe, setActiveRecipe] = useState("");
   const apiKey = hasAnyKey(desk) ? "set" : "";
   const options = desk.options;
   const preview = planFromOptions(text, options);
   const cost = costHint(preview);
+  const autoBriefs = kwCands
+    ? buildBriefs(preview, (p, v) => pickForPlatform(kwCands, p, v), options.variations)
+    : briefsFor(preview);
+  const briefs = briefEdits ?? autoBriefs;
   const auth = authPayload(desk, activeModel);
 
   function setOptions(patch: Partial<Options>) {
@@ -101,12 +113,13 @@ export function AskTab({ activeModel }: { activeModel: string }) {
         baseBrief: desk.brief,
         track: desk.track,
         log: { push: (label, state) => push({ label, state }), finish },
+        briefs: briefs,
       });
       if (out.deck && out.brief) {
         desk.setBrief(out.brief);
         desk.setCurrent({ id: null, brief: out.brief, deck: out.deck, source: "gemini" });
       }
-      setResult({ plan: thePlan, posts: out.posts, reports: out.reports });
+      setResult({ plan: thePlan, reports: out.reports, variations: out.variations });
     } catch (e) {
       finish("err", e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -199,6 +212,20 @@ export function AskTab({ activeModel }: { activeModel: string }) {
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2">
+        <KeywordCard
+          seed={preview.topic === "Untitled" ? "" : preview.topic}
+          affiliate={options.affiliate}
+          outputs={options.outputs}
+          cands={kwCands}
+          setCands={(c) => {
+            setKwCands(c);
+            setBriefEdits(null);
+          }}
+          auth={auth}
+          hasKey={!!apiKey}
+          track={desk.track}
+        />
+        <Arrow />
         <Node title="Sources" n={1} hint="Where the facts come from">
           <Pick label="Find sources" value={options.sources} onChange={(v) => setOptions({ sources: v as Options["sources"] })}
             items={[["auto", "Auto (links, or news if none)"], ["news", "Always search news"], ["none", "None (cheapest)"]]} />
@@ -238,6 +265,12 @@ export function AskTab({ activeModel }: { activeModel: string }) {
         </Node>
         <Arrow />
         <Node title="Outputs" n={4} hint={`${options.outputs.length} selected · pick a template for each`}>
+          <Pick
+            label="Versions of each"
+            value={String(options.variations)}
+            onChange={(v) => setOptions({ variations: Number(v) })}
+            items={[["1", "1 version"], ["2", "2 versions (different keywords)"], ["3", "3 versions (different keywords)"]]}
+          />
           <div className="flex gap-2">
             <button type="button" className={`${quietBtn} min-h-8 flex-1 text-[0.6875rem]`} onClick={() => setOptions({ outputs: [...new Set([...options.outputs, ...ALL_POSTS])] })}>
               All posts
@@ -303,6 +336,60 @@ export function AskTab({ activeModel }: { activeModel: string }) {
           <p className="font-mono text-[0.75rem] text-clay">The breakdown report needs a YouTube link in the feed.</p>
         ) : null}
 
+        <details
+          className="rounded-lg border border-line bg-surface px-4 py-3"
+          onToggle={(e) => {
+            if ((e.target as HTMLDetailsElement).open) setBriefText(JSON.stringify(briefs, null, 2));
+          }}
+        >
+          <summary className="font-mono text-[0.75rem] uppercase tracking-[0.08em]">
+            JSON briefs · {briefs.length} post{briefs.length === 1 ? "" : "s"} {briefEdits ? "· edited" : ""}
+          </summary>
+          <p className="mt-2 text-sm text-muted">
+            What each post will target: keywords, angle, template and the image prompt (layout, colour, size). Edit and
+            apply, or copy an image prompt into your image tool.
+          </p>
+          <textarea
+            className={`${field} mt-2 h-72 font-mono text-[0.75rem] leading-relaxed`}
+            spellCheck={false}
+            value={briefText}
+            onChange={(e) => setBriefText(e.target.value)}
+            aria-label="JSON briefs"
+          />
+          {briefErr ? <p className="mt-1 font-mono text-[0.75rem] text-clay">{briefErr}</p> : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`${quietBtn} min-h-9`}
+              onClick={() => {
+                try {
+                  const parsed = JSON.parse(briefText) as unknown[];
+                  if (!Array.isArray(parsed)) throw new Error("Expected a list of briefs.");
+                  setBriefEdits(autoBriefs.map((b) => cleanBrief(parsed.find((x) => (x as { id?: string })?.id === b.id), b)));
+                  setBriefErr("");
+                } catch (err) {
+                  setBriefErr(`Not valid JSON: ${err instanceof Error ? err.message : "check commas and quotes"}`);
+                }
+              }}
+            >
+              Apply edits
+            </button>
+            <button type="button" className={`${quietBtn} min-h-9`} onClick={() => (setBriefEdits(null), setBriefText(JSON.stringify(autoBriefs, null, 2)), setBriefErr(""))}>
+              Reset
+            </button>
+            <button type="button" className={`${quietBtn} min-h-9`} onClick={() => void copyText(briefText)}>
+              Copy JSON
+            </button>
+          </div>
+          <p className="mt-2 text-[0.6875rem] text-muted">
+            Image layouts and colours adapted from{" "}
+            <a className="underline" href={HANDRAW_CREDIT.url} target="_blank" rel="noreferrer">
+              handraw-style by {HANDRAW_CREDIT.author}
+            </a>{" "}
+            (MIT).
+          </p>
+        </details>
+
         <button
           type="button"
           className="press-key"
@@ -364,12 +451,31 @@ export function AskTab({ activeModel }: { activeModel: string }) {
       ) : null}
 
       {result?.reports.map((r, i) => <ReportView key={i} report={r} />)}
-      {result?.posts ? <PostCards posts={result.posts} /> : null}
-      {result && result.plan.outputs.includes("carousel") ? (
-        <button type="button" className={`${quietBtn} reveal`} onClick={() => desk.setTab("slides")}>
-          Open the carousel →
-        </button>
-      ) : null}
+      {result?.variations.map((v) => (
+        <section key={v.n} className="flex flex-col gap-3" aria-label={`Version ${v.n}`}>
+          {result.variations.length > 1 ? (
+            <div className="reveal flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2">
+              <h2 className="font-display text-4xl italic leading-none">Version {v.n}</h2>
+              <p className="label">{v.angle}</p>
+            </div>
+          ) : null}
+          {v.seo.length ? <SeoCards reports={v.seo} /> : null}
+          {v.posts ? <PostCards posts={v.posts} /> : null}
+          {v.deck && v.brief ? (
+            <button
+              type="button"
+              className={`${quietBtn} reveal`}
+              onClick={() => {
+                desk.setBrief(v.brief!);
+                desk.setCurrent({ id: null, brief: v.brief!, deck: v.deck!, source: "gemini" });
+                desk.setTab("slides");
+              }}
+            >
+              Open {result.variations.length > 1 ? `version ${v.n} ` : ""}carousel →
+            </button>
+          ) : null}
+        </section>
+      ))}
     </div>
   );
 }
@@ -573,6 +679,34 @@ function ReportView({ report: r }: { report: VideoReport }) {
           </div>
         ) : null,
       )}
+    </section>
+  );
+}
+
+function SeoCards({ reports }: { reports: SeoReport[] }) {
+  return (
+    <section className="reveal rounded-lg border border-ink/80 bg-surface p-5" aria-label="SEO check">
+      <p className="label">SEO check</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {reports.map((r) => (
+          <details key={r.platform} className="rounded-lg border border-line bg-bg p-3">
+            <summary className="flex cursor-pointer items-baseline justify-between gap-2">
+              <span className="text-sm">
+                {label(r.platform)} <span className="font-mono text-[0.75rem] text-muted">“{r.keyword}”</span>
+              </span>
+              <span className={`font-mono text-xl tabular-nums ${r.score >= 70 ? "" : "text-clay"}`}>{r.score}</span>
+            </summary>
+            <ul className="mt-2 flex flex-col gap-1 font-mono text-[0.75rem]">
+              {r.checks.map((c) => (
+                <li key={c.label} className={c.ok ? "" : "text-clay"}>
+                  {c.ok ? "✓" : "✗"} {c.label}
+                  {c.detail ? <span className="text-muted"> · {c.detail}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

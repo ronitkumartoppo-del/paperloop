@@ -295,3 +295,13 @@ export const PLATFORM_SEO_RULES: Partial<Record<Platform, string>> = {
   shortScript: "Say the primary keyword in the first 3 seconds and show it as on-screen text. Caption starts with it; end the caption with the given hashtags.",
   adScript: "Name the primary keyword or product type in the hook.",
 };
+
+/** Apply an AI "sharpen" result: keep what it kept (if anything), add its new phrases, re-score everything locally. */
+export function applySharpen(cands: Candidate[], keep: string[], add: string[], seed: string, affiliate = false): Candidate[] {
+  const keepSet = new Set(keep);
+  const kept = keep.length ? cands.filter((c) => keepSet.has(c.phrase) || c.angle === "seed") : cands;
+  const sw = new Set(words(normalizePhrase(seed).replace(YEAR_RE, "")));
+  const year = normalizePhrase(seed).match(YEAR_RE)?.[0];
+  const added = add.map((p) => make(p, "ai", sw, affiliate, year));
+  return mergeCandidates(kept, added);
+}

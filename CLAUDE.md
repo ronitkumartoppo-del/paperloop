@@ -31,6 +31,15 @@ YouTube description).
   with a cost hint; runs the steps directly from the dropdowns (no AI planning call). Shows posts, scripts and the
   video breakdown report.
 - `src/lib/carousel/brain.ts`: pure logic: options, built-in recipes, cost hint, cleaning AI output (tested).
+- `src/lib/carousel/keywords.ts`: keyword engine from `docs/keyword-research.md`: expand a seed by every angle,
+  intent/type/score/cluster, best keywords per platform (variations lead with different keywords), KGR, forum links,
+  `PLATFORM_SEO_RULES` sent to the writer. `applySharpen` merges the optional AI sharpen call.
+- `src/lib/carousel/brief.ts`: JSON creative brief per post per version + sized image prompt (handraw layouts/colours).
+- `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
+- `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the
+  credit visible; it is shown in the JSON briefs drawer).
+- `src/components/paperloop/pipeline.ts`: one job end to end (shared by Ask and the future Batch tab).
+- `src/components/paperloop/keyword-card.tsx`: card 00 (find / sharpen / per-platform picks / KGR + forum checks).
 - `src/lib/carousel/brain.functions.ts`: optional "set cards from my sentence", YouTube summary, video breakdown,
   writing posts + video scripts (YouTube, Shorts/Reels, ad) following tone/style/length/language/affiliate.
 - `src/lib/carousel/engines.ts`: the AI engines. Gemini (everything) + Groq (text only). `generate()` tries the
@@ -66,12 +75,16 @@ YouTube description).
 ## Build plan (locked by owner, in order)
 
 1. ✅ Groq backup + automatic switch + usage meter.
+1b. ✅ Default templates per output; "All posts"/"All video"; keyword plate, per-platform keywords, versions,
+   JSON briefs with image prompts, SEO check (cloud fallback for research: offline angles + optional AI sharpen).
 2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
    overwrite; write only inside the base folder.
 3. Home dashboard tab (today, batch progress, engine usage, library from folders, accounts, quick actions).
 4. Batch tab: homework sheet (Excel / CSV) → many jobs, paced for free limits, zip + results sheet.
 5. KDP book as a 5th option plate (owner supplies images): interior PDF + cover PDF + preflight. Stone: pdf-lib
    (review first). Check sizes against KDP's official calculator.
+5b. Laptop research browser (Playwright): live Google/YouTube/Pinterest/Amazon autocomplete + Reddit mining feeding
+   `mergeCandidates`; image SEO writing into files with exiftool.
 6. Claude Code as the brain: expose Paperloop's stones as tools Claude Code can call on the laptop (no API key).
 7. Later: slide editor, handraw-style designs, Google/Meta analytics, posting schedule, node canvas.
 
