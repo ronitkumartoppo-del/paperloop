@@ -27,8 +27,12 @@ YouTube description).
 - `src/lib/connect/connectors.server.ts`: platforms that can post today: Telegram, Bluesky, Discord.
 - `src/lib/connect/vault.server.ts`: logins saved in `~/.paperloop/connections.json` (mode 600, or
   `$PAPERLOOP_HOME`). Several accounts per platform, each with a nickname. Secrets never sent to the browser.
-- `src/components/paperloop/ask.tsx`: the chat box ("the brain"): plan → run stones → posts.
-- `src/lib/carousel/brain.functions.ts`: plan a request, summarize YouTube, write multi-platform posts (Gemini).
+- `src/components/paperloop/ask.tsx`: Ask tab. Recipes + 4 option cards (Sources → Fact check → Write → Outputs)
+  with a cost hint; runs the steps directly from the dropdowns (no AI planning call). Shows posts, scripts and the
+  video breakdown report.
+- `src/lib/carousel/brain.ts`: pure logic: options, built-in recipes, cost hint, cleaning AI output (tested).
+- `src/lib/carousel/brain.functions.ts`: optional "set cards from my sentence", YouTube summary, video breakdown,
+  writing posts + video scripts (YouTube, Shorts/Reels, ad) following tone/style/length/language/affiliate.
 - `src/lib/carousel/gemini.functions.ts`: Gemini calls + carousel writing. Key is pasted in the UI, kept in
   localStorage, sent to the server per request.
 - `src/lib/carousel/article.functions.ts`: Readability article reader (blocks private addresses).
@@ -48,10 +52,11 @@ YouTube description).
 
 1. Slide editor (fix a slide by hand before download).
 2. handraw-style layouts/palettes for more slide designs (review the repo first).
-3. Save Ask results with the project (today they vanish on reload; the carousel is saved).
+3. Save Ask results with the project (today posts, scripts and reports vanish on reload; the carousel is saved).
 4. Google login (YouTube + blog analytics), several Gmails supported. Then Meta (Instagram, Facebook, Threads).
 5. Analytics dashboard fed by connections. X and Pinterest file import is parked by the owner.
-6. Laptop: rtk, yt-dlp, exiftool, local image folders → SEO metadata.
+6. Laptop: rtk, yt-dlp (download own / permitted videos only), exiftool, local image folders → SEO metadata.
+7. Real node canvas (React Flow) + liquid glass look, reusing the same option cards.
 
 ## Known limits
 

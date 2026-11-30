@@ -53,3 +53,12 @@ Newest at the bottom. One line per decision, with the reason.
   ("News explainer", "Affiliate roundup", "Video → posts"), later ranked by Loop analytics. Free-text box stays and
   fills the dropdowns. Proposed order: option cards + recipes first, real node canvas (React Flow) + liquid glass
   later.
+- **Locked and built: option cards + recipes.** Ask tab now has 4 numbered cards with dropdowns: Sources (auto /
+  news / none, 0–6 articles, 1–30 days), Fact check (strict / normal / off), Write (tone, style, length, language,
+  affiliate), Outputs (tick boxes). Runs straight from the cards: no AI planning call. "Set the cards from my
+  sentence" is optional. 7 built-in recipes + save your own. A cost hint shows calls and low / medium / high.
+- **Video additions built:** YouTube video script, Shorts / Reels script, video ad script (3 hooks to test,
+  disclosure), and a **video breakdown report** (hook + seconds + type, timed structure, tone, style, pacing,
+  keywords with approximate counts, calls to action, techniques, what to reuse, weak spots). Works from the link,
+  no download needed.
+- Video download: laptop only via yt-dlp, and only own videos or ones the creator allows (YouTube rules).

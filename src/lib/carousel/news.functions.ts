@@ -56,13 +56,13 @@ export function pickCandidates(raw: unknown, limit: number): Candidate[] {
   return out;
 }
 
-async function searchNews(query: string): Promise<Candidate[]> {
+async function searchNews(query: string, days: number, limit: number): Promise<Candidate[]> {
   const params = new URLSearchParams({
     query: `${query} sourcelang:english`,
     mode: "artlist",
     format: "json",
     maxrecords: "40",
-    timespan: "7d",
+    timespan: `${days}d`,
     sort: "hybridrel",
   });
   const res = await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?${params}`, {
@@ -81,20 +81,23 @@ async function searchNews(query: string): Promise<Candidate[]> {
     throw new Error("The news search didn't understand that headline. Try more specific words.");
   }
   // Ask for spares: some sites will block the reader or be paywalled.
-  return pickCandidates(data, MAX_SOURCES * 2);
+  return pickCandidates(data, limit * 2);
 }
 
-export async function findCoverage(topic: string): Promise<Omit<Extract<CoverageResult, { ok: true }>, "ok">> {
+export async function findCoverage(
+  topic: string,
+  { limit = MAX_SOURCES, days = 7 }: { limit?: number; days?: number } = {},
+): Promise<Omit<Extract<CoverageResult, { ok: true }>, "ok">> {
   const query = buildQuery(topic);
   if (query.split(" ").length < 2) throw new Error("Add a more specific headline: at least two real words.");
-  const candidates = await searchNews(query);
-  if (candidates.length === 0) throw new Error("No coverage found from the last 7 days. Try different words.");
+  const candidates = await searchNews(query, days, limit);
+  if (candidates.length === 0) throw new Error(`No coverage found from the last ${days} days. Try different words.`);
 
   const settled = await Promise.allSettled(candidates.map((c) => readArticle(c.url)));
   const articles: Article[] = [];
   const skipped: { url: string; reason: string }[] = [];
   settled.forEach((r, i) => {
-    if (r.status === "fulfilled" && articles.length < MAX_SOURCES) articles.push(r.value);
+    if (r.status === "fulfilled" && articles.length < limit) articles.push(r.value);
     else if (r.status === "rejected") {
       skipped.push({ url: candidates[i].url, reason: r.reason instanceof Error ? r.reason.message : "Unreadable" });
     }
@@ -104,14 +107,16 @@ export async function findCoverage(topic: string): Promise<Omit<Extract<Coverage
 }
 
 export const fetchCoverage = createServerFn({ method: "POST" })
-  .validator((input: unknown): { topic: string } => {
-    const topic = input && typeof input === "object" ? (input as { topic?: unknown }).topic : undefined;
-    if (typeof topic !== "string" || topic.trim().length < 4) throw new Error("Add a headline first.");
-    return { topic: topic.trim().slice(0, 300) };
+  .validator((input: unknown): { topic: string; limit: number; days: number } => {
+    const o = (input && typeof input === "object" ? input : {}) as { topic?: unknown; limit?: unknown; days?: unknown };
+    if (typeof o.topic !== "string" || o.topic.trim().length < 4) throw new Error("Add a headline first.");
+    const limit = typeof o.limit === "number" ? Math.min(MAX_SOURCES, Math.max(1, Math.round(o.limit))) : MAX_SOURCES;
+    const days = [1, 3, 7, 30].includes(o.days as number) ? (o.days as number) : 7;
+    return { topic: o.topic.trim().slice(0, 300), limit, days };
   })
   .handler(async ({ data }): Promise<CoverageResult> => {
     try {
-      return { ok: true, ...(await findCoverage(data.topic)) };
+      return { ok: true, ...(await findCoverage(data.topic, { limit: data.limit, days: data.days })) };
     } catch (error) {
       return { ok: false, error: (error instanceof Error ? error.message : "News search failed.").slice(0, 300) };
     }

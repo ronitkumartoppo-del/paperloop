@@ -1,8 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
-import { isYouTube, mergePlan, normalizePosts, planLocally } from "./brain.ts";
+import { cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, planFromOptions } from "./brain.ts";
 import { extractJson, generateContent, pickKey, pickModel, scrub } from "./gemini.functions.ts";
 import { articleLines } from "./prompt.ts";
-import { MAX_SOURCES, type Article, type Plan, type Platform, type Posts } from "./types.ts";
+import {
+  LANGUAGES,
+  MAX_SOURCES,
+  STYLES,
+  TONES,
+  type Article,
+  type Plan,
+  type Platform,
+  type Posts,
+  type VideoReport,
+} from "./types.ts";
 
 type Fail = { ok: false; error: string };
 const fail = (e: unknown, key: string): Fail => ({
@@ -22,48 +32,66 @@ const RULES = [
   "Use only facts from the sources given. If there are no sources, write general guidance and do not state news as fact.",
 ].join(" ");
 
-// 1. Understand the request ------------------------------------------------
+const LENGTH_HINT = {
+  short: "Keep everything short and punchy.",
+  medium: "Normal length.",
+  long: "Go deeper: more detail and more sections.",
+};
+
+export function voiceLines(plan: Plan): string[] {
+  return [
+    `Tone: ${plan.tone}. Style: ${plan.style}. ${LENGTH_HINT[plan.length]}`,
+    `Write everything in ${plan.language}.`,
+    plan.affiliate
+      ? "This promotes affiliate links: every post and script must include a clear disclosure (e.g. 'affiliate link, I may earn a commission'). Reddit: say it openly in the body."
+      : "",
+  ].filter(Boolean);
+}
+
+// 1. Optional: fill the dropdowns from a sentence -----------------------------
 
 export const planRequest = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
     const { apiKey, model, o } = base(input);
     const text = typeof o.text === "string" ? o.text.trim().slice(0, 2000) : "";
     if (text.length < 4) throw new Error("Type what you want first.");
-    return { apiKey, model, text };
+    return { apiKey, model, text, options: cleanOptions(o.options) };
   })
   .handler(async ({ data }): Promise<{ ok: true; plan: Plan; usedAi: boolean } | Fail> => {
-    const local = planLocally(data.text);
+    const local = planFromOptions(data.text, data.options);
     try {
       const reply = await generateContent(
         data.apiKey,
         data.model,
         [
-          "You turn a content creator's plain request into a plan. Return only JSON.",
-          'outputs: any of "carousel","pinterest","thread","reddit","blog","youtube" ("youtube" means writing a YouTube title/description/tags).',
-          "If they name no platform, choose carousel, pinterest and thread.",
-          "findNews: true when the topic is current events or needs fresh facts and they gave no links.",
+          "You turn a content creator's plain request into settings. Return only JSON.",
+          'outputs: any of "carousel","pinterest","thread","reddit","blog","youtube","ytScript","shortScript","adScript","breakdown".',
+          '"youtube" = YouTube title/description/tags. "ytScript" = long YouTube video script. "shortScript" = Shorts/Reels/TikTok script. "adScript" = video ad script. "breakdown" = analyse a pasted video\'s structure.',
+          `tone: one of ${TONES.join(", ")}. style: one of ${STYLES.join(", ")}. language: one of ${LANGUAGES.join(", ")}.`,
+          "findNews: true only when the topic is current events and they gave no links.",
           "understood: one plain sentence saying what you will make.",
         ].join(" "),
-        `Request:\n${data.text}\n\nJSON shape: ${JSON.stringify({ topic: "", niche: "", tone: "", outputs: ["carousel"], findNews: true, affiliate: false, understood: "" })}`,
+        `Request:\n${data.text}\n\nJSON shape: ${JSON.stringify({ topic: "", niche: "", tone: "", style: "", language: "", outputs: ["carousel"], findNews: false, affiliate: false, understood: "" })}`,
         true,
         false,
       );
       return { ok: true, plan: mergePlan(local, extractJson(reply)), usedAi: true };
     } catch {
-      // The plan is cheap to guess; keep going without AI rather than failing.
       return { ok: true, plan: local, usedAi: false };
     }
   });
 
-// 2. Watch a YouTube video -------------------------------------------------
+// 2. Watch a YouTube video (as a source) -------------------------------------
+
+function videoInput(input: unknown) {
+  const { apiKey, model, o } = base(input);
+  const url = typeof o.url === "string" ? o.url.trim() : "";
+  if (!isYouTube(url)) throw new Error("That isn't a YouTube link.");
+  return { apiKey, model, url };
+}
 
 export const summarizeVideo = createServerFn({ method: "POST" })
-  .validator((input: unknown) => {
-    const { apiKey, model, o } = base(input);
-    const url = typeof o.url === "string" ? o.url.trim() : "";
-    if (!isYouTube(url)) throw new Error("That isn't a YouTube link.");
-    return { apiKey, model, url };
-  })
+  .validator(videoInput)
   .handler(async ({ data }): Promise<{ ok: true; article: Article } | Fail> => {
     try {
       const reply = await generateContent(
@@ -103,26 +131,83 @@ export const summarizeVideo = createServerFn({ method: "POST" })
     }
   });
 
-// 3. Write the posts -------------------------------------------------------
+// 3. Break a video down into its structure -----------------------------------
 
-const SHAPES: Record<Exclude<Platform, "carousel">, unknown> = {
+export const analyzeVideo = createServerFn({ method: "POST" })
+  .validator(videoInput)
+  .handler(async ({ data }): Promise<{ ok: true; report: VideoReport } | Fail> => {
+    try {
+      const reply = await generateContent(
+        data.apiKey,
+        data.model,
+        "You are a video strategist. Watch the video and break down how it is built, so a creator can learn from its structure without copying it. Report only what is in the video. Timestamps as m:ss. Return only JSON.",
+        `Break this video down.\nJSON shape: ${JSON.stringify({
+          title: "",
+          channel: "",
+          format: "e.g. talking head, faceless voiceover, listicle, tutorial, vlog, ad",
+          hook: { seconds: "how long the hook lasts, e.g. 0:00-0:07", text: "what is said/shown", type: "e.g. question, bold claim, curiosity gap, pain point, result first", why: "why it works" },
+          structure: [{ time: "0:07-1:30", section: "name", purpose: "what this part does for the viewer" }],
+          tone: "",
+          style: "",
+          pacing: "cuts, speed, on-screen text, music",
+          keywords: [{ word: "spoken or on-screen keyword", count: "how many times, approx" }],
+          ctas: ["each call to action and when it happens"],
+          techniques: ["retention tricks: open loops, pattern interrupts, b-roll, captions…"],
+          copyThis: ["structure ideas worth reusing, in your own words"],
+          avoid: ["weak spots"],
+        })}`,
+        true,
+        false,
+        data.url,
+      );
+      return { ok: true, report: normalizeReport(extractJson(reply)) };
+    } catch (e) {
+      return fail(e, data.apiKey);
+    }
+  });
+
+// 4. Write the posts and scripts ---------------------------------------------
+
+type Writable = Exclude<Platform, "carousel" | "breakdown">;
+
+const SHAPES: Record<Writable, unknown> = {
   pinterest: { title: "max 100 chars, keyword first", description: "max 500 chars, natural keywords", altText: "describes the pin image", keywords: ["search phrase"] },
   thread: { tweets: ["each under 270 chars; first one is the hook"] },
   reddit: { title: "plain, not clickbait", body: "useful on its own, no self-promotion", subreddits: ["fitting subreddit names"] },
   blog: { title: "SEO title under 60 chars", slug: "url-slug", metaDescription: "under 155 chars", markdown: "## headings, 600-1000 words" },
   youtube: { title: "under 70 chars", description: "first 2 lines hook + summary, then details", tags: ["tag"] },
+  ytScript: {
+    title: "video title",
+    hook: "first 15 seconds, word for word",
+    sections: [{ heading: "section name", script: "what to say, word for word", visuals: "b-roll / on-screen text ideas" }],
+    cta: "end call to action",
+    thumbnailText: "2-4 words",
+  },
+  shortScript: {
+    hook: "first 2 seconds, word for word",
+    beats: [{ time: "0-3s", line: "voiceover line", onScreen: "text or visual" }],
+    cta: "last line",
+    caption: "post caption",
+  },
+  adScript: {
+    hookVariants: ["3 different opening lines to test"],
+    beats: [{ time: "0-3s", line: "voiceover line", visual: "what is shown" }],
+    cta: "clear action",
+    disclosure: "ad / affiliate disclosure line",
+  },
 };
 
 export const writePosts = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
     const { apiKey, model, o } = base(input);
-    const plan = o.plan as Plan | undefined;
-    if (!plan || typeof plan.topic !== "string") throw new Error("Missing plan.");
+    const raw = o.plan as Plan | undefined;
+    if (!raw || typeof raw.topic !== "string") throw new Error("Missing plan.");
+    const plan: Plan = { ...raw, ...cleanOptions(raw) };
     const sources = Array.isArray(o.sources) ? (o.sources as Article[]).slice(0, MAX_SOURCES) : [];
     return { apiKey, model, plan, sources };
   })
   .handler(async ({ data }): Promise<{ ok: true; posts: Posts } | Fail> => {
-    const wanted = data.plan.outputs.filter((p): p is Exclude<Platform, "carousel"> => p !== "carousel");
+    const wanted = data.plan.outputs.filter((p): p is Writable => p in SHAPES);
     if (wanted.length === 0) return { ok: true, posts: { checkBefore: "" } };
     try {
       const shape: Record<string, unknown> = {};
@@ -131,19 +216,14 @@ export const writePosts = createServerFn({ method: "POST" })
       const reply = await generateContent(
         data.apiKey,
         data.model,
-        `You write social posts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. ${RULES} Return only JSON.`,
+        `You write social posts and video scripts for a faceless creator. Each platform gets copy written for how people use it there, not the same text pasted. Scripts are written to be spoken aloud. ${RULES} Return only JSON.`,
         [
           `Topic: ${data.plan.topic}`,
           `Niche: ${data.plan.niche || "general"}`,
-          `Tone: ${data.plan.tone}`,
-          data.plan.affiliate
-            ? "This promotes affiliate links: every post must include a clear disclosure (e.g. 'affiliate link, I may earn a commission'). Reddit: say it openly in the body."
-            : "",
-          ...articleLines({ sources: data.sources }),
+          ...voiceLines(data.plan),
+          ...articleLines({ sources: data.sources }, data.plan.factCheck),
           `JSON shape: ${JSON.stringify(shape)}`,
-        ]
-          .filter(Boolean)
-          .join("\n"),
+        ].join("\n"),
         true,
         false,
       );

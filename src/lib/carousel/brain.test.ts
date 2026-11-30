@@ -1,6 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mergePlan, normalizePosts, planLocally, splitLinks } from "./brain.ts";
+import {
+  BUILT_IN_RECIPES,
+  cleanOptions,
+  costHint,
+  guessOptions,
+  mergePlan,
+  normalizePosts,
+  normalizeReport,
+  planFromOptions,
+  planLocally,
+  splitLinks,
+  topicFrom,
+} from "./brain.ts";
+import { DEFAULT_OPTIONS, wantsNews } from "./types.ts";
 
 test("sorts YouTube links from article links", () => {
   const r = splitLinks("see https://youtu.be/abc123 and https://www.bbc.com/news/x. also https://www.youtube.com/watch?v=zz, ok");
@@ -8,43 +21,87 @@ test("sorts YouTube links from article links", () => {
   assert.deepEqual(r.articles, ["https://www.bbc.com/news/x"]);
 });
 
-test("guesses platforms from plain words", () => {
-  assert.deepEqual(planLocally("pinterest pin and a reddit post about air fryers").outputs, ["pinterest", "reddit"]);
-  assert.deepEqual(planLocally("write something about sleep").outputs, ["carousel", "pinterest", "thread"]);
-  const yt = planLocally("make a carousel from https://youtu.be/abc");
-  assert.deepEqual(yt.outputs, ["carousel"], "a pasted video is a source, not a request for a YouTube description");
-  assert.equal(yt.findNews, false);
-  assert.ok(planLocally("youtube description for my air fryer video").outputs.includes("youtube"));
-  const fbi = planLocally("Pinterest pin and reddit post about the FBI data hack, calm tone");
-  assert.equal(fbi.topic, "the FBI data hack");
-  assert.match(fbi.tone, /^calm/);
-  assert.equal(planLocally("affiliate pin for budget air fryers").affiliate, true);
+test("guesses outputs, tone, language and affiliate from plain words", () => {
+  assert.deepEqual(guessOptions("pinterest pin and a reddit post about air fryers").outputs, ["pinterest", "reddit"]);
+  assert.deepEqual(guessOptions("write something about sleep").outputs, DEFAULT_OPTIONS.outputs);
+  assert.deepEqual(guessOptions("shorts script about protein").outputs, ["shortScript"]);
+  assert.deepEqual(guessOptions("ad script for my blender").outputs, ["adScript"]);
+  assert.deepEqual(guessOptions("break down this video https://youtu.be/x").outputs, ["breakdown"]);
+  const g = guessOptions("affiliate pin about air fryers, funny tone, in Hinglish");
+  assert.equal(g.tone, "Funny");
+  assert.equal(g.language, "Hinglish");
+  assert.equal(g.affiliate, true);
+  assert.equal(topicFrom("Pinterest pin and reddit post about the FBI data hack, calm tone"), "the FBI data hack");
 });
 
-test("the AI plan can't invent links or drop affiliate disclosure", () => {
+test("dropdowns decide whether news is searched", () => {
+  const withLink = planFromOptions("carousel from https://youtu.be/abc", DEFAULT_OPTIONS);
+  assert.equal(wantsNews(withLink), false, "auto + a link = no news search");
+  assert.equal(wantsNews(planFromOptions("sleep tips", DEFAULT_OPTIONS)), true);
+  assert.equal(wantsNews(planFromOptions("sleep tips", { ...DEFAULT_OPTIONS, sources: "none" })), false);
+  assert.equal(wantsNews(planFromOptions("sleep tips", { ...DEFAULT_OPTIONS, articles: 0 })), false);
+  assert.equal(wantsNews(planFromOptions("x https://bbc.com/a", { ...DEFAULT_OPTIONS, sources: "news" })), true);
+});
+
+test("the AI can't invent links, drop affiliate, or pick unknown values", () => {
   const local = planLocally("affiliate post about https://example.com/review");
-  const merged = mergePlan(local, { topic: "Air fryers", outputs: ["blog", "nonsense"], affiliate: false, findNews: true, youtubeUrls: ["https://evil.example"] });
+  const merged = mergePlan(local, { topic: "Air fryers", outputs: ["blog", "nonsense"], tone: "angry", style: "listicle", affiliate: false, findNews: true, youtubeUrls: ["https://evil.example"] });
   assert.deepEqual(merged.outputs, ["blog"]);
   assert.equal(merged.affiliate, true);
-  assert.equal(merged.findNews, false, "links were given, so no news search");
+  assert.equal(merged.tone, local.tone, "unknown tone ignored");
+  assert.equal(merged.style, "Listicle");
+  assert.equal(merged.sources, local.sources, "links were given, so no news search");
   assert.deepEqual(merged.youtubeUrls, []);
   assert.equal(mergePlan(local, "garbage"), local);
 });
 
-test("only asked-for, well-formed posts come back", () => {
+test("saved options are clamped to allowed values", () => {
+  const o = cleanOptions({ outputs: ["blog", "hack"], articles: 99, daysBack: 5, factCheck: "maybe", length: "huge" });
+  assert.deepEqual(o.outputs, ["blog"]);
+  assert.equal(o.articles, 6);
+  assert.equal(o.daysBack, 7);
+  assert.equal(o.factCheck, "normal");
+  assert.equal(o.length, "medium");
+  assert.deepEqual(cleanOptions(null), DEFAULT_OPTIONS);
+  for (const r of BUILT_IN_RECIPES) assert.deepEqual(cleanOptions(r.options), r.options, r.name);
+});
+
+test("cost hint: no sources is cheap, many articles is not", () => {
+  assert.equal(costHint(planFromOptions("tips", { ...DEFAULT_OPTIONS, sources: "none", outputs: ["pinterest"] })).level, "low");
+  assert.equal(costHint(planFromOptions("tips", { ...DEFAULT_OPTIONS, articles: 6 })).level, "high");
+  const study = BUILT_IN_RECIPES.find((r) => r.id === "study-video")!.options;
+  assert.equal(costHint(planFromOptions("https://youtu.be/x", study)).calls, 1, "breakdown only = one call");
+});
+
+test("only asked-for, well-formed posts and scripts come back", () => {
   const posts = normalizePosts(
     {
       pinterest: { title: "Budget air fryers", description: "d", altText: "a", keywords: ["air fryer", 3] },
       thread: { tweets: ["x".repeat(400), ""] },
       reddit: { title: "r", body: "b", subreddits: ["/r/Cooking"] },
       blog: { title: "Best Air Fryers!", slug: "Best Air Fryers!!", metaDescription: "m", markdown: "## hi" },
+      shortScript: { hook: "Stop!", beats: [{ time: "0-3s", line: "Line", onScreen: "TEXT" }, "bad"], cta: "Follow", caption: "c" },
+      adScript: { hookVariants: ["a", "b"], beats: [], cta: "Buy" },
     },
-    ["pinterest", "thread", "blog"],
+    ["pinterest", "thread", "blog", "shortScript", "adScript"],
   );
   assert.deepEqual(posts.pinterest?.keywords, ["air fryer"]);
-  assert.equal(posts.thread?.tweets.length, 1);
   assert.equal(posts.thread?.tweets[0].length, 280);
   assert.equal(posts.reddit, undefined, "reddit was not asked for");
   assert.equal(posts.blog?.slug, "best-air-fryers");
-  assert.match(posts.checkBefore, /Read every post/);
+  assert.equal(posts.shortScript?.beats.length, 1);
+  assert.equal(posts.adScript, undefined, "an ad script with no beats is dropped");
+});
+
+test("breakdown report is cleaned, and an empty one is an error", () => {
+  const r = normalizeReport({
+    title: "How I edit",
+    hook: { seconds: "0:00-0:05", text: "You're editing wrong", type: "bold claim", why: "challenges the viewer" },
+    structure: [{ time: "0:05-1:00", section: "Problem", purpose: "shows the pain" }, null],
+    keywords: [{ word: "edit", count: "12" }],
+    ctas: ["Subscribe at 8:10"],
+  });
+  assert.equal(r.structure.length, 1);
+  assert.equal(r.keywords[0].word, "edit");
+  assert.throws(() => normalizeReport({ title: "x" }), /couldn't break down/);
 });

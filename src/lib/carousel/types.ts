@@ -51,6 +51,7 @@ export type Brief = {
   competitor: string;
   paletteId: string;
   sources: Article[];
+  factCheck?: FactMode;
 };
 
 export type Source = "device" | "gemini";
@@ -140,27 +141,95 @@ export function formatLabel(id: FormatId): string {
   return FORMATS.find((f) => f.id === id)?.label ?? id;
 }
 
-export type Platform = "carousel" | "pinterest" | "thread" | "reddit" | "blog" | "youtube";
+export type Platform =
+  | "carousel"
+  | "pinterest"
+  | "thread"
+  | "reddit"
+  | "blog"
+  | "youtube"
+  | "ytScript"
+  | "shortScript"
+  | "adScript"
+  | "breakdown";
 
-export const PLATFORMS: { id: Platform; label: string }[] = [
-  { id: "carousel", label: "Instagram carousel" },
-  { id: "pinterest", label: "Pinterest pin" },
-  { id: "thread", label: "X thread" },
-  { id: "reddit", label: "Reddit post" },
-  { id: "blog", label: "Blog draft" },
-  { id: "youtube", label: "YouTube description" },
+export const PLATFORMS: { id: Platform; label: string; group: "post" | "video" }[] = [
+  { id: "carousel", label: "Instagram carousel", group: "post" },
+  { id: "pinterest", label: "Pinterest pin", group: "post" },
+  { id: "thread", label: "X thread", group: "post" },
+  { id: "reddit", label: "Reddit post", group: "post" },
+  { id: "blog", label: "Blog draft", group: "post" },
+  { id: "youtube", label: "YouTube title + description", group: "video" },
+  { id: "ytScript", label: "YouTube video script", group: "video" },
+  { id: "shortScript", label: "Shorts / Reels script", group: "video" },
+  { id: "adScript", label: "Video ad script", group: "video" },
+  { id: "breakdown", label: "Video breakdown report", group: "video" },
 ];
 
-export type Plan = {
+export type FactMode = "strict" | "normal" | "off";
+export type SourceMode = "auto" | "news" | "none";
+
+/** Everything the dropdowns control. A recipe is a saved set of these. */
+export type Options = {
+  outputs: Platform[];
+  sources: SourceMode;
+  articles: number;
+  daysBack: number;
+  factCheck: FactMode;
+  tone: string;
+  style: string;
+  length: "short" | "medium" | "long";
+  language: string;
+  affiliate: boolean;
+};
+
+export const TONES = ["Calm", "Friendly", "Bold", "Funny", "Expert", "Hype", "Storyteller"] as const;
+export const STYLES = ["Explainer", "Listicle", "How-to", "Myth vs fact", "Story", "Review", "Comparison", "News"] as const;
+export const LANGUAGES = ["English", "Hindi", "Hinglish", "Spanish", "French", "German", "Portuguese"] as const;
+
+export const DEFAULT_OPTIONS: Options = {
+  outputs: ["carousel", "pinterest", "thread"],
+  sources: "auto",
+  articles: 3,
+  daysBack: 7,
+  factCheck: "normal",
+  tone: "Calm",
+  style: "Explainer",
+  length: "medium",
+  language: "English",
+  affiliate: false,
+};
+
+export type Plan = Options & {
   topic: string;
   niche: string;
-  tone: string;
-  outputs: Platform[];
-  findNews: boolean;
   youtubeUrls: string[];
   articleUrls: string[];
-  affiliate: boolean;
   understood: string;
+};
+
+export function wantsNews(plan: Plan): boolean {
+  if (plan.sources === "none" || plan.articles === 0) return false;
+  if (plan.sources === "news") return true;
+  return plan.youtubeUrls.length === 0 && plan.articleUrls.length === 0;
+}
+
+export type Recipe = { id: string; name: string; note: string; options: Options; builtIn?: boolean };
+
+export type VideoReport = {
+  title: string;
+  channel: string;
+  format: string;
+  hook: { seconds: string; text: string; type: string; why: string };
+  structure: { time: string; section: string; purpose: string }[];
+  tone: string;
+  style: string;
+  pacing: string;
+  keywords: { word: string; count: string }[];
+  ctas: string[];
+  techniques: string[];
+  copyThis: string[];
+  avoid: string[];
 };
 
 export type Posts = {
@@ -169,5 +238,8 @@ export type Posts = {
   reddit?: { title: string; body: string; subreddits: string[] };
   blog?: { title: string; slug: string; metaDescription: string; markdown: string };
   youtube?: { title: string; description: string; tags: string[] };
+  ytScript?: { title: string; hook: string; sections: { heading: string; script: string; visuals: string }[]; cta: string; thumbnailText: string };
+  shortScript?: { hook: string; beats: { time: string; line: string; onScreen: string }[]; cta: string; caption: string };
+  adScript?: { hookVariants: string[]; beats: { time: string; line: string; visual: string }[]; cta: string; disclosure: string };
   checkBefore: string;
 };

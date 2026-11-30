@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { DEFAULT_BRIEF, MAX_SOURCES, type Article, type Brief, type Deck, type Metrics, type Project, type Source } from "@/lib/carousel/types";
+import { cleanOptions } from "@/lib/carousel/brain";
+import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, type Deck, type Options, type Recipe, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
@@ -22,6 +23,8 @@ type Persisted = {
   current: Current | null;
   projects: Project[];
   warmup: Record<string, boolean>;
+  options: Options;
+  recipes: Recipe[];
 };
 
 type DeskState = Persisted & {
@@ -37,6 +40,8 @@ type DeskState = Persisted & {
   setStatus: (id: string, status: Project["status"]) => void;
   setMetrics: (id: string, metrics: Metrics) => void;
   toggleWarmup: (id: string) => void;
+  saveRecipe: (name: string) => void;
+  deleteRecipe: (id: string) => void;
 };
 
 function uid(): string {
@@ -109,6 +114,8 @@ function snapshot(s: DeskState): Persisted {
     current: s.current,
     projects: s.projects.slice(0, MAX_PROJECTS),
     warmup: s.warmup,
+    options: s.options,
+    recipes: s.recipes.slice(0, 40),
   };
 }
 
@@ -123,6 +130,8 @@ export const useDesk = create<DeskState>((set, get) => ({
   current: null,
   projects: [],
   warmup: {},
+  options: DEFAULT_OPTIONS,
+  recipes: [],
   setTab: (tab) => set({ tab }),
   patch: (partial) => set(partial),
   setBrief: (brief) => set({ brief }),
@@ -180,6 +189,12 @@ export const useDesk = create<DeskState>((set, get) => ({
       ),
     });
   },
+  saveRecipe: (name) => {
+    const { options, recipes } = get();
+    const recipe: Recipe = { id: uid(), name: name.trim().slice(0, 40) || "My recipe", note: "Saved by you", options };
+    set({ recipes: [recipe, ...recipes].slice(0, 40) });
+  },
+  deleteRecipe: (id) => set({ recipes: get().recipes.filter((r) => r.id !== id) }),
   toggleWarmup: (id) => {
     const warmup = { ...get().warmup, [id]: !get().warmup[id] };
     set({ warmup });
@@ -223,6 +238,13 @@ export function hydrateDesk() {
               })
           : [],
         warmup: data.warmup && typeof data.warmup === "object" ? data.warmup : {},
+        options: cleanOptions(data.options),
+        recipes: Array.isArray(data.recipes)
+          ? data.recipes
+              .filter((r): r is Recipe => !!r && typeof r === "object" && typeof (r as Recipe).id === "string")
+              .slice(0, 40)
+              .map((r) => ({ id: r.id, name: String(r.name ?? "Recipe").slice(0, 40), note: String(r.note ?? ""), options: cleanOptions(r.options) }))
+          : [],
         hydrated: true,
       });
       return;
