@@ -17,12 +17,23 @@ type GenInput = {
 
 const ALLOWED = new Set<string>(MODELS.map((m) => m.id));
 
-function scrub(message: string, key: string): string {
+export function pickModel(raw: unknown): string {
+  const requested = (typeof raw === "string" ? raw.trim() : "").replace(/^models\//, "");
+  return ALLOWED.has(requested) || /^gemini-[a-z0-9.-]{2,60}$/i.test(requested) ? requested : "gemini-3.5-flash-lite";
+}
+
+export function pickKey(raw: unknown): string {
+  const apiKey = typeof raw === "string" ? raw.trim() : "";
+  if (apiKey.length < 10 || apiKey.length > 200) throw new Error("Paste a Gemini API key first.");
+  return apiKey;
+}
+
+export function scrub(message: string, key: string): string {
   const clean = key ? message.split(key).join("key") : message;
   return clean.replace(/\s+/g, " ").trim().slice(0, 380);
 }
 
-function extractJson(text: string): unknown {
+export function extractJson(text: string): unknown {
   const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
   try {
     return JSON.parse(trimmed);
@@ -53,17 +64,20 @@ function textFromGenerate(data: unknown): string {
     .trim();
 }
 
-async function generateContent(
+export async function generateContent(
   apiKey: string,
   model: string,
   system: string,
   user: string,
   jsonMode: boolean,
   research: boolean,
+  videoUrl?: string,
 ): Promise<string> {
+  const parts: Record<string, unknown>[] = videoUrl ? [{ fileData: { fileUri: videoUrl } }] : [];
+  parts.push({ text: user });
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts: [{ text: user }] }],
+    contents: [{ role: "user", parts }],
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 8192,

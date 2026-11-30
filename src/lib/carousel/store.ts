@@ -4,7 +4,7 @@ import { DEFAULT_BRIEF, MAX_SOURCES, type Article, type Brief, type Deck, type M
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "brief" | "slides" | "queue" | "loop";
+export type TabId = "ask" | "brief" | "slides" | "queue" | "loop";
 
 export type Current = {
   id: string | null;
@@ -114,7 +114,7 @@ function snapshot(s: DeskState): Persisted {
 
 export const useDesk = create<DeskState>((set, get) => ({
   hydrated: false,
-  tab: "brief",
+  tab: "ask",
   apiKey: "",
   model: "gemini-3.5-flash-lite",
   customModel: "",

@@ -1,0 +1,24 @@
+export const field =
+  "w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink outline-none placeholder:text-muted";
+export const primaryBtn =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cobalt px-4 font-medium text-on-cobalt disabled:opacity-50";
+export const quietBtn =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 font-medium text-ink disabled:opacity-50";
+
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}

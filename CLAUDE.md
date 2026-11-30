@@ -1,0 +1,54 @@
+# Paperloop: context for Claude
+
+Read this first, then `STONES.md` (tool decisions) and `DECISIONS.md` (dated log). Keep both updated and committed.
+
+## What this is
+
+A **personal** content engine for the owner's side hustles: YouTube channel, Pinterest, affiliate marketing on
+social media, blogs. Not a product for other people (no multi-user, billing or public sign-up work).
+
+Goal: type a plain request in one chat box → the app works out a plan → runs approved tools ("stones") →
+hands back finished posts for each platform (Instagram carousel, Pinterest pin, X thread, Reddit post, blog draft,
+YouTube description).
+
+## How the owner works
+
+- Office PC: only cloud Claude Code sessions (no local files, no laptop tools).
+- Evening laptop: local Claude Code. Laptop-only work: rtk install, yt-dlp, exiftool, reading local image folders
+  to rewrite file names / tags / metadata for SEO.
+- Prefers plain language, no jargon, simple examples. Decides one step at a time ("lock" = approved).
+- Wants the approved-stones model: the app may *suggest* new repos; it never installs or runs unreviewed code.
+
+## Code map (only the parts that matter)
+
+- `src/components/paperloop/desk.tsx`: whole UI (tabs Ask, Brief, Slides, Queue, Loop).
+- `src/components/paperloop/ask.tsx`: the chat box ("the brain"): plan → run stones → posts.
+- `src/lib/carousel/brain.functions.ts`: plan a request, summarize YouTube, write multi-platform posts (Gemini).
+- `src/lib/carousel/gemini.functions.ts`: Gemini calls + carousel writing. Key is pasted in the UI, kept in
+  localStorage, sent to the server per request.
+- `src/lib/carousel/article.functions.ts`: Readability article reader (blocks private addresses).
+- `src/lib/carousel/news.functions.ts`: GDELT news search → up to 6 articles from different sites.
+- `src/lib/carousel/prompt.ts`: carousel prompt; sources → facts list (agreed / single / conflict).
+- `src/lib/carousel/{compose,draw,store,types,insights}.ts`: no-key drafter, canvas drawing, saved state.
+- Everything else (auth, app-data, multiplayer, `__grok` PWA, scripts) is unused app-builder template code.
+
+## Commands
+
+- `npm install`, `npm run dev` (port 8080), `npx tsc --noEmit`, `npm test`.
+- Carousel tests: `node --experimental-strip-types --test src/lib/carousel/*.test.ts`.
+  Files imported by tests use relative imports with `.ts` endings (Node cannot resolve `@/`).
+- Lint has two old issues (`gemini.functions.ts` useless escape, unused `slide` in desk.tsx); not ours to chase.
+
+## Next up (owner decides)
+
+1. Slide editor (fix a slide by hand before download).
+2. handraw-style layouts/palettes for more slide designs (review the repo first).
+3. Save Ask results with the project (today they vanish on reload; the carousel is saved).
+4. Laptop: rtk, yt-dlp, exiftool, local image folders → SEO metadata.
+
+## Known limits
+
+- Cloud sessions block most of the internet: GDELT and news sites can't be tested there, but the Gemini API is
+  reachable, so a real key works in the cloud.
+- Fact check labels come from Gemini comparing articles: safer, not a guarantee.
+- No slide editor yet. Data lives in browser localStorage only (30 projects max).

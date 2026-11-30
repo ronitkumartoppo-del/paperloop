@@ -17,7 +17,7 @@ export function buildSystemPrompt(): string {
 
 const SOURCE_BUDGET = 30_000;
 
-function articleLines(brief: Brief): string[] {
+export function articleLines(brief: Pick<Brief, "sources">): string[] {
   const list = brief.sources;
   if (list.length === 0) return ["No source articles. Work only from the topic line. Return facts as an empty list."];
   const each = Math.floor(SOURCE_BUDGET / list.length);

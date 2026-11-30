@@ -139,3 +139,35 @@ export const DEFAULT_BRIEF: Brief = {
 export function formatLabel(id: FormatId): string {
   return FORMATS.find((f) => f.id === id)?.label ?? id;
 }
+
+export type Platform = "carousel" | "pinterest" | "thread" | "reddit" | "blog" | "youtube";
+
+export const PLATFORMS: { id: Platform; label: string }[] = [
+  { id: "carousel", label: "Instagram carousel" },
+  { id: "pinterest", label: "Pinterest pin" },
+  { id: "thread", label: "X thread" },
+  { id: "reddit", label: "Reddit post" },
+  { id: "blog", label: "Blog draft" },
+  { id: "youtube", label: "YouTube description" },
+];
+
+export type Plan = {
+  topic: string;
+  niche: string;
+  tone: string;
+  outputs: Platform[];
+  findNews: boolean;
+  youtubeUrls: string[];
+  articleUrls: string[];
+  affiliate: boolean;
+  understood: string;
+};
+
+export type Posts = {
+  pinterest?: { title: string; description: string; altText: string; keywords: string[] };
+  thread?: { tweets: string[] };
+  reddit?: { title: string; body: string; subreddits: string[] };
+  blog?: { title: string; slug: string; metaDescription: string; markdown: string };
+  youtube?: { title: string; description: string; tags: string[] };
+  checkBefore: string;
+};

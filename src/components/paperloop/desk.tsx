@@ -20,7 +20,10 @@ import {
   GalleryHorizontal,
   List,
   PenLine,
+  Sparkles,
 } from "lucide-react";
+import { AskTab } from "@/components/paperloop/ask";
+import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { SlideCanvas } from "@/components/paperloop/slide-canvas";
 import { downloadPack, downloadSlide } from "@/components/paperloop/export-deck";
 import { cleanHandle, composeLocal, deckToPlain } from "@/lib/carousel/compose";
@@ -80,32 +83,9 @@ const WARMUP = [
 
 type Note = { tone: "ok" | "err" | "info"; text: string };
 
-const field =
-  "w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink outline-none placeholder:text-muted";
-const primaryBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cobalt px-4 font-medium text-on-cobalt disabled:opacity-50";
-const quietBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 font-medium text-ink disabled:opacity-50";
-
-async function copyText(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.left = "-9999px";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
-  }
-}
 
 const TABS: { id: TabId; label: string; icon: typeof PenLine }[] = [
+  { id: "ask", label: "Ask", icon: Sparkles },
   { id: "brief", label: "Brief", icon: PenLine },
   { id: "slides", label: "Slides", icon: GalleryHorizontal },
   { id: "queue", label: "Queue", icon: List },
@@ -250,6 +230,7 @@ export function Desk() {
 
         <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-5 pb-28 md:py-8 md:pb-10">
           <Banner note={note} />
+          {tab === "ask" && <AskTab activeModel={activeModel} />}
           {tab === "brief" && (
             <BriefTab
               brief={brief}
@@ -321,7 +302,7 @@ export function Desk() {
         className="dock fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface md:hidden"
         aria-label="Sections"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
