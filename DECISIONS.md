@@ -152,3 +152,16 @@ Newest at the bottom. One line per decision, with the reason.
   the exact platform size, with an SEO filename + alt text; "Draw design (free)" when no NVIDIA key. Groq browser
   search is the live-news fallback when GDELT finds nothing. Gemini web-search toggle labelled "paid keys only".
   Real NVIDIA/Groq calls follow their documented formats but are untested until the owner's keys.
+
+## 2026-12-01
+
+- Learned from Google Antigravity's update video (owner's summary, not watched): proposed for Paperloop (awaiting lock):
+  (1) **Interview-me cards** (/grill-me idea): 3-5 free multiple-choice questions before printing (audience, goal,
+  product/brand, call to action) → better first drafts, fewer regenerations; (2) **Reviewer pass** (independent
+  fact-checker idea): a different engine checks sources, SEO rules, disclosure, platform limits and FIXES issues;
+  adds a "Reviewer" row to Who does what (orchestrator idea); (3) **Batch runs jobs in parallel across the 3 engines**
+  with a live checklist per job (swarm idea); (4) **Scheduled recipes + Telegram as phone remote** on the laptop
+  (automations idea); (5) **mic button** on the topic box (voice idea, browser speech, free).
+  Kept as rules: never add a "Turbo"-style post-without-asking mode; scheduled posting only with explicit opt-in.
+  Mapped to existing plans: browser control → step 5b; MCP Apps → step 6; Chrome extension → optional; local files →
+  step 2. Skipped: Gmail, side chats.
