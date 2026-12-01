@@ -92,6 +92,9 @@ YouTube description).
 5b. Laptop research browser (Playwright): live Google/YouTube/Pinterest/Amazon autocomplete + Reddit mining feeding
    `mergeCandidates`; image SEO writing into files with exiftool.
 6. Claude Code as the brain: expose Paperloop's stones as tools Claude Code can call on the laptop (no API key).
+6b. LOCKED, not built yet (Antigravity lessons): Interview-me cards before printing; Reviewer pass on a different
+   engine with auto-fix (+ "Reviewer" row in Who does what); Batch runs jobs in parallel across the 3 engines with a
+   live checklist; scheduled recipes + Telegram phone remote (laptop); mic button on the topic box.
 7. Later: slide editor, handraw-style designs, Google/Meta analytics, posting schedule, node canvas.
 
 ## Known limits

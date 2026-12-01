@@ -165,3 +165,13 @@ Newest at the bottom. One line per decision, with the reason.
   Kept as rules: never add a "Turbo"-style post-without-asking mode; scheduled posting only with explicit opt-in.
   Mapped to existing plans: browser control → step 5b; MCP Apps → step 6; Chrome extension → optional; local files →
   step 2. Skipped: Gmail, side chats.
+- Owner **locked (do not build yet)** the Antigravity lessons above; queued in CLAUDE.md as step 6b.
+- Learned from Chase AI's "10 design repos" video (owner's summary): proposed for Paperloop (awaiting lock):
+  (1) **Design jury** (/jury idea): free checks (phone readability, contrast, headline length, hierarchy, margins) +
+  optional Gemini vision score 1-10; under 8 → auto-redesign with another layout/colour; (2) **Brand kit** (DESIGN.md
+  idea, owner's OWN brand only, one per channel) applied to all slides, pins, thumbnails; (3) **Study a design**
+  (Site Clone idea, learning not copying): reference pin/carousel → layout/hierarchy/colour breakdown → reusable
+  template; (4) **Carousel → Reel** (Animate idea): animated vertical video from any carousel; needs ffmpeg on the
+  laptop or a browser ffmpeg (new stone, review first). Impeccable / Taste Skill / Hallmark = Claude Code skills for
+  the owner's blog / landing-page sites later (review first), not Paperloop features. Skipped: React Bits, 3D repos,
+  cloning real sites (copyright). Lesson: tools need taste + references → brand kit + study + jury together.
