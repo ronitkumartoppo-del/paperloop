@@ -237,3 +237,16 @@ Newest at the bottom. One line per decision, with the reason.
   → Pinterest library), listing. Shared rooms: Ideas inbox ("Make it →" opens Create with the idea), Planner (all
   workspaces), Library (everything + report). Owner: no sales analytics; reports show work done; account links stay on
   the main dashboard. Not yet: PDF builder (pdf-lib review), live marketplace research (laptop browser).
+- Owner: Paperloop must be able to **build any digital product**, and before building there is a **team meeting**.
+  Proposed (awaiting lock): new "Meeting" stage between Decide and Build on the Products board: AI team (Strategist,
+  Buyer, Designer, Writer, Builder, Critic), ideally on different engines; round 1 views, round 2 responses; output
+  = editable **Build Plan** (format, contents, page list, design, tool, effort, risks, price) the owner approves;
+  minutes saved to notes. Builders per type: PDF printables / planners / journals / workbooks / KDP interiors and
+  hyperlinked digital planners (pdf-lib), EPUB (EPUB tool), Excel/Sheets with formulas (e.g. ExcelJS), Notion
+  templates (Notion connection), Canva templates (Canva connection), prompt packs, mini-courses (pptxgenjs + PDF),
+  template packs (canvas + zip, possible now), wall art (needs an upscaler), presets/websites/apps (Claude Code on the
+  laptop). Each new file type = one reviewed stone.
+- Explained to owner: research = AI memory, not live (fix: laptop research browser, paste competitor links, Claude in
+  Chrome; Etsy/Amazon block bots, light personal use only); work log lives in browser storage (cap, per browser and
+  computer, wiped with site data; fix: folder saving + proposed Backup/Restore buttons, keys excluded); 55 checks test
+  logic with fake AI, not real providers, websites or taste (proposed Self-test button on Home).
