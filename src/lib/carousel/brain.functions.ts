@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { cleanKeywordMap, cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, planFromOptions } from "./brain.ts";
 import { extractJson } from "./gemini.functions.ts";
+import { normalizeDeck } from "./compose.ts";
 import { generate, parseAuth, scrubKeys, type Auth, type EngineId } from "./engines.ts";
 import { articleLines } from "./prompt.ts";
 import { templateFor } from "./templates.ts";
@@ -11,6 +12,7 @@ import {
   STYLES,
   TONES,
   type Article,
+  type Deck,
   type Plan,
   type Platform,
   type Posts,
@@ -47,6 +49,7 @@ export function voiceLines(plan: Plan): string[] {
     `Tone: ${plan.tone}. Style: ${plan.style}. ${LENGTH_HINT[plan.length]}`,
     `Write everything in ${plan.language}.`,
     plan.angle ? `Angle: ${plan.angle}` : "",
+    ...(plan.rules?.length ? ["Owner rules (must follow, they override style choices but never the safety rules):", ...plan.rules.map((r) => `- ${r}`)] : []),
     plan.affiliate
       ? "This promotes affiliate links: every post and script must include a clear disclosure (e.g. 'affiliate link, I may earn a commission'). Reddit: say it openly in the body."
       : "",
@@ -205,6 +208,7 @@ export const writePosts = createServerFn({ method: "POST" })
       ...cleanOptions(raw),
       angle: typeof raw.angle === "string" ? raw.angle.slice(0, 200) : undefined,
       keywords: cleanKeywordMap(raw.keywords),
+      rules: cleanRules(raw.rules),
     };
     const sources = Array.isArray(o.sources) ? (o.sources as Article[]).slice(0, MAX_SOURCES) : [];
     return { auth, plan, sources };
@@ -282,6 +286,68 @@ export const sharpenKeywords = createServerFn({ method: "POST" })
         Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string").map((x) => x.toLowerCase().trim().slice(0, 90)).filter(Boolean))].slice(0, n) : [];
       const known = new Set(data.phrases);
       return { ok: true, engine: out.engine, note: out.note, keep: list(o.keep, 80).filter((p) => known.has(p)), add: list(o.add, 15) };
+    } catch (e) {
+      return fail(e, data.auth);
+    }
+  });
+
+
+/** Owner rule text: short, plain, at most 10. */
+export function cleanRules(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out = raw.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim().slice(0, 300)).slice(0, 10);
+  return out.length ? out : undefined;
+}
+
+// 6. Reshape what was written: Custom AI step, Review & fix, and the SEO gate's fix ----------------------------
+
+const SAFETY = [
+  "Safety rules that always win: keep every affiliate / ad disclosure; never add facts, numbers, prices, quotes or claims that are not in the sources or the original; keep 'reported by' labels; no fake personal stories or fake reviews.",
+  "Return the SAME JSON shape you were given, with every field present. Change only what the instruction asks for.",
+].join(" ");
+
+export const transformContent = createServerFn({ method: "POST" })
+  .validator((input: unknown) => {
+    const { auth, o } = base(input);
+    const mode = o.mode === "review" ? "review" : o.mode === "fix" ? "fix" : "custom";
+    const instruction = typeof o.instruction === "string" ? o.instruction.trim().slice(0, 1500) : "";
+    if (mode === "custom" && instruction.length < 3) throw new Error("This custom step has no instruction.");
+    const kind = o.kind === "deck" ? "deck" : "posts";
+    const content = o.content && typeof o.content === "object" ? o.content : null;
+    if (!content) throw new Error("Nothing to change yet.");
+    const json = JSON.stringify(content);
+    if (json.length > 60_000) throw new Error("Too much content to change in one go.");
+    const sources = Array.isArray(o.sources) ? (o.sources as Article[]).slice(0, MAX_SOURCES) : [];
+    const wanted = Array.isArray(o.wanted) ? (o.wanted as Platform[]) : [];
+    return { auth, mode, instruction, kind, json, sources, wanted, rules: cleanRules(o.rules) ?? [], keywords: cleanKeywordMap(o.keywords) };
+  })
+  .handler(async ({ data }): Promise<({ ok: true; deck?: Deck; posts?: Posts } & Partial<Used>) | Fail> => {
+    try {
+      const task =
+        data.mode === "review"
+          ? "You are an independent reviewer. Check the content against the sources, the keyword SEO rules, the platform limits and the owner rules. Fix every problem you find directly in the content (do not just list them). If it is already right, return it unchanged."
+          : data.mode === "fix"
+            ? `Fix these SEO problems in the content, naturally, without stuffing: ${data.instruction}`
+            : `Apply this instruction from the owner to the content: ${data.instruction}`;
+      const kwLines = data.keywords
+        ? Object.entries(data.keywords).map(([p, k]) => `${p}: primary "${k!.primary}"; rule: ${PLATFORM_SEO_RULES[p as Platform] ?? ""}`)
+        : [];
+      const out = await generate(data.auth, {
+        role: data.mode === "review" ? "understand" : "write",
+        system: `You edit social posts and scripts for a faceless creator. ${SAFETY} Return only JSON.`,
+        user: [
+          task,
+          ...(data.rules.length ? ["Owner rules:", ...data.rules.map((r) => `- ${r}`)] : []),
+          ...(kwLines.length ? ["Keywords:", ...kwLines] : []),
+          ...(data.mode === "review" && data.sources.length ? articleLines({ sources: data.sources }, "normal") : []),
+          "CONTENT (JSON):",
+          data.json,
+        ].join("\n"),
+        json: true,
+      });
+      const raw = extractJson(out.text);
+      const used = { engine: out.engine, note: out.note };
+      return data.kind === "deck" ? { ok: true, deck: normalizeDeck(raw, 7), ...used } : { ok: true, posts: normalizePosts(raw, data.wanted), ...used };
     } catch (e) {
       return fail(e, data.auth);
     }

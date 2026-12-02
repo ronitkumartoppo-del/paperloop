@@ -38,7 +38,11 @@ YouTube description).
 - `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
 - `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the
   credit visible; it is shown in the JSON briefs drawer).
-- `src/components/paperloop/pipeline.ts`: one job end to end (shared by Ask and the future Batch tab).
+- `src/lib/carousel/workflow.ts`: the editable flowchart (boxes: built-in Keywords/Sources/Write/SEO, Rule, Custom
+  AI step, Review & fix, Gate, Pause), editing helpers, warnings, 3 built-in flows. Tested.
+- `src/lib/carousel/run.ts`: runs one job by walking the flow (rules apply below themselves; AI/Review/Gate-fix use
+  `transformContent`; Pause asks the UI). `src/components/paperloop/pipeline.ts` just re-exports it.
+- `src/components/paperloop/flow-editor.tsx`: card 05 Flow (⊕ add, on/off, move, remove, save / save as / delete).
 - `src/components/paperloop/keyword-card.tsx`: card 00 (find / sharpen / per-platform picks / KGR + forum checks).
 - `src/lib/carousel/brain.functions.ts`: optional "set cards from my sentence", YouTube summary, video breakdown,
   writing posts + video scripts (YouTube, Shorts/Reels, ad) following tone/style/length/language/affiliate.
@@ -83,6 +87,8 @@ YouTube description).
 1b. ✅ Default templates per output; "All posts"/"All video"; keyword plate, per-platform keywords, versions,
    JSON briefs with image prompts, SEO check (cloud fallback for research: offline angles + optional AI sharpen).
 1c. ✅ Three keys with jobs: NVIDIA NIM engine (text + FLUX images), Groq live-news fallback, images per brief.
+1d. ✅ Editable flowchart (option A: vertical; option B React Flow canvas view later on the same data).
+   Also delivers the locked Reviewer pass (Review & fix box, runs on the Reading & planning engine).
 2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
    overwrite; write only inside the base folder.
 3. Home dashboard tab (today, batch progress, engine usage, library from folders, accounts, quick actions).

@@ -214,6 +214,8 @@ export type Plan = Options & {
   understood: string;
   /** Batch variations: "angle 3 of 10" so repeated jobs differ. */
   angle?: string;
+  /** Owner rules from Rule boxes above Write in the flowchart. */
+  rules?: string[];
   /** Keywords each platform must target (from the keyword plate). */
   keywords?: Partial<Record<Platform, { primary: string; secondary: string[]; hashtags: string[]; questions: string[] }>>;
 };

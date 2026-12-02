@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { cleanOptions } from "@/lib/carousel/brain";
+import { cleanWorkflow, DEFAULT_FLOW, type Workflow } from "@/lib/carousel/workflow";
 import { cleanRoles, DEFAULT_ROLES, pickGroqModel, pickNimModel, type EngineId, type Prefer, type Role } from "@/lib/carousel/engines";
 import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, type Deck, type Options, type Recipe, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
@@ -38,6 +39,10 @@ type Persisted = {
   warmup: Record<string, boolean>;
   options: Options;
   recipes: Recipe[];
+  /** The owner's saved flowcharts (built-in ones live in workflow.ts). */
+  flows: Workflow[];
+  /** The flow being edited / used for the next run. */
+  flow: Workflow;
 };
 
 type DeskState = Persisted & {
@@ -138,6 +143,8 @@ function snapshot(s: DeskState): Persisted {
     warmup: s.warmup,
     options: s.options,
     recipes: s.recipes.slice(0, 40),
+    flows: s.flows.slice(0, 30),
+    flow: s.flow,
   };
 }
 
@@ -161,6 +168,8 @@ export const useDesk = create<DeskState>((set, get) => ({
   warmup: {},
   options: DEFAULT_OPTIONS,
   recipes: [],
+  flows: [],
+  flow: DEFAULT_FLOW,
   setTab: (tab) => set({ tab }),
   patch: (partial) => set(partial),
   setBrief: (brief) => set({ brief }),
@@ -294,6 +303,8 @@ export function hydrateDesk() {
           : [],
         warmup: data.warmup && typeof data.warmup === "object" ? data.warmup : {},
         options: cleanOptions(data.options),
+        flows: Array.isArray(data.flows) ? data.flows.map(cleanWorkflow).filter((f): f is Workflow => f !== null).slice(0, 30) : [],
+        flow: cleanWorkflow(data.flow) ?? DEFAULT_FLOW,
         recipes: Array.isArray(data.recipes)
           ? data.recipes
               .filter((r): r is Recipe => !!r && typeof r === "object" && typeof (r as Recipe).id === "string")

@@ -185,3 +185,9 @@ Newest at the bottom. One line per decision, with the reason.
   check, Save, Send). Drag to reorder, switch off, save named flows (replace recipes; Batch runs them). Safety boxes
   that can't be removed: affiliate disclosure, fact-check labels, ask-before-posting. Suggested build: (A) vertical
   flowchart with ⊕ between boxes first (phone-friendly, same engine), (B) React Flow canvas view later. Awaiting lock.
+- **Locked option C, built part A: editable flowchart.** Card 05 Flow on the Ask tab: boxes top to bottom with ⊕
+  between each; box types Rule, Custom AI step, Review & fix, Gate (SEO below N → fix up to 3 tries / stop / carry on;
+  no sources → stop / carry on), Pause for me (Continue / Stop on the print tape); built-in steps movable and
+  switchable (Write can't be removed). Built-in flows: Standard, Careful (review + SEO gate), Approve keywords first.
+  Saved flows persist. Rewrites keep the same shape, can't drop a post, and keep safety rules (disclosure, fact
+  labels, no invented facts). The Review & fix box delivers the locked "Reviewer pass" from 6b. Canvas view (B) later.

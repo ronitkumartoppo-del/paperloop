@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy } from "lucide-react";
 import { copyText, field, quietBtn } from "@/components/paperloop/ui";
@@ -6,6 +6,7 @@ import { SendTo, useConnections } from "@/components/paperloop/connections";
 import { label, postsToText, reportToText } from "@/components/paperloop/outputs-text";
 import { briefsFor, runJob, type Calls, type VariationResult } from "@/components/paperloop/pipeline";
 import { KeywordCard } from "@/components/paperloop/keyword-card";
+import { FlowEditor } from "@/components/paperloop/flow-editor";
 import { ImagesPanel } from "@/components/paperloop/images-panel";
 import { webNews } from "@/lib/carousel/media.functions";
 import { pickForPlatform, type Candidate } from "@/lib/carousel/keywords";
@@ -15,7 +16,7 @@ import { TEMPLATES, templateFor } from "@/lib/carousel/templates";
 import type { PublicConnection } from "@/lib/connect/vault.server";
 import { fetchArticle } from "@/lib/carousel/article.functions";
 import { ALL_POSTS, ALL_VIDEO, BUILT_IN_RECIPES, costHint, guessOptions, planFromOptions } from "@/lib/carousel/brain";
-import { analyzeVideo, planRequest, summarizeVideo, writePosts } from "@/lib/carousel/brain.functions";
+import { analyzeVideo, planRequest, summarizeVideo, transformContent, writePosts } from "@/lib/carousel/brain.functions";
 import { runGemini } from "@/lib/carousel/gemini.functions";
 import { fetchCoverage } from "@/lib/carousel/news.functions";
 import { authPayload, hasAnyKey, useDesk } from "@/lib/carousel/store";
@@ -49,6 +50,10 @@ export function AskTab({ activeModel }: { activeModel: string }) {
   const find = useServerFn(fetchCoverage);
   const posts = useServerFn(writePosts);
   const news = useServerFn(webNews);
+  const transform = useServerFn(transformContent);
+  const [pauseMsg, setPauseMsg] = useState<string | null>(null);
+  const pauseResolve = useRef<((go: boolean) => void) | null>(null);
+  const [stoppedAt, setStoppedAt] = useState<string | undefined>(undefined);
   const carousel = useServerFn(runGemini);
 
   const [text, setText] = useState("");
@@ -108,10 +113,17 @@ export function AskTab({ activeModel }: { activeModel: string }) {
     setBusy(true);
     setSteps([]);
     setResult(null);
+    setStoppedAt(undefined);
     const thePlan = planFromOptions(text, options);
     try {
       const out = await runJob(thePlan, {
-        calls: { study, video, read, find, posts, carousel, webNews: news } as unknown as Calls,
+        calls: { study, video, read, find, posts, carousel, webNews: news, transform } as unknown as Calls,
+        flow: desk.flow,
+        pause: (message) =>
+          new Promise<boolean>((resolve) => {
+            pauseResolve.current = resolve;
+            setPauseMsg(message);
+          }),
         auth,
         baseBrief: desk.brief,
         track: desk.track,
@@ -123,6 +135,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
         desk.setCurrent({ id: null, brief: out.brief, deck: out.deck, source: "gemini" });
       }
       setResult({ plan: thePlan, reports: out.reports, variations: out.variations, briefs: out.briefs });
+      setStoppedAt(out.stoppedAt);
     } catch (e) {
       finish("err", e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -327,6 +340,8 @@ export function AskTab({ activeModel }: { activeModel: string }) {
             </fieldset>
           ))}
         </Node>
+        <Arrow />
+        <FlowEditor />
       </div>
 
       <section aria-label="Run" className="flex flex-col gap-4">
@@ -444,9 +459,34 @@ export function AskTab({ activeModel }: { activeModel: string }) {
                 </span>
               </li>
             ))}
+            {pauseMsg ? (
+              <li className="tape-line flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-2">
+                <span className="flex-1">‖ {pauseMsg}</span>
+                <button
+                  type="button"
+                  className="rounded-md border-2 border-ink bg-cobalt px-3 py-1 font-mono text-[0.75rem] uppercase"
+                  onClick={() => {
+                    pauseResolve.current?.(true);
+                    setPauseMsg(null);
+                  }}
+                >
+                  Continue
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md border border-ink px-3 py-1 font-mono text-[0.75rem] uppercase"
+                  onClick={() => {
+                    pauseResolve.current?.(false);
+                    setPauseMsg(null);
+                  }}
+                >
+                  Stop
+                </button>
+              </li>
+            ) : null}
             {done ? (
               <li className="tape-line border-t border-dashed border-line pt-2 text-center text-[0.6875rem] uppercase tracking-[0.2em] text-muted">
-                {steps.some((s) => s.state === "err") ? "Printed with notes" : "Job complete"} · {((Date.now() - t0) / 1000).toFixed(1)}s
+                {stoppedAt ? "Stopped by the flow" : steps.some((s) => s.state === "err") ? "Printed with notes" : "Job complete"} · {((Date.now() - t0) / 1000).toFixed(1)}s
               </li>
             ) : null}
           </ol>
