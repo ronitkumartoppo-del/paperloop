@@ -146,7 +146,7 @@ export function HomeTab({ goTo }: { goTo: (tab: TabId) => void }) {
 
       {/* KPI tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Tile label="Posts made" value={String(projects.length)} sub={`${thisWeek} this week`} bg={C.yellow} fg="#1f1a05" icon={<FileText className="size-4" />} />
+        <Tile label="Posts made" value={String(projects.length)} sub={`${thisWeek} this week`} bg={C.yellow} fg="var(--tile-yellow-fg, #1f1a05)" icon={<FileText className="size-4" />} />
         <Tile label="Posted" value={String(posted.length)} sub={`${projects.length - posted.length} drafts waiting`} bg={C.coral} fg="var(--color-on-cobalt)" icon={<Send className="size-4" />} />
         <Tile label="Total reach" value={reach.toLocaleString()} sub={`${logged.length} results logged`} bg={C.blue} fg="var(--tile-blue-fg, #ffffff)" icon={<Users className="size-4" />} />
         <Tile label="Save rate" value={`${reach ? ((saves / reach) * 100).toFixed(1) : "0"}%`} sub={`${saves.toLocaleString()} saves`} bg={C.navy} fg="#ffffff" icon={<TrendingUp className="size-4" />} />
@@ -244,7 +244,7 @@ export function HomeTab({ goTo }: { goTo: (tab: TabId) => void }) {
                 return (
                   <li key={p.id}>
                     <button type="button" onClick={() => desk.openProject(p.id)} className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-bg">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: [C.yellow, C.coral, C.blue, C.mint, C.violet][i], color: i === 0 ? "#1f1a05" : "#fff" }}>
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: [C.yellow, C.coral, C.blue, C.mint, C.violet][i], color: i === 0 ? "var(--tile-yellow-fg, #1f1a05)" : "#fff" }}>
                         {i + 1}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -363,7 +363,7 @@ export function HomeTab({ goTo }: { goTo: (tab: TabId) => void }) {
                     </span>
                     <span
                       className="rounded-full px-2.5 py-1 text-[0.6875rem] font-bold"
-                      style={p.status === "posted" ? { background: C.mint, color: "#05301f" } : { background: C.yellow, color: "#1f1a05" }}
+                      style={p.status === "posted" ? { background: C.mint, color: "var(--tile-mint-fg, #05301f)" } : { background: C.yellow, color: "var(--tile-yellow-fg, #1f1a05)" }}
                     >
                       {p.status === "posted" ? "Posted" : "Draft"}
                     </span>

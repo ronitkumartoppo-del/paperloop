@@ -35,7 +35,9 @@ import { HomeTab } from "@/components/paperloop/home";
 import { IdeasRoom, LibraryRoom, PlannerRoom, WorkspaceView } from "@/components/paperloop/workspace";
 import { WORKSPACES } from "@/lib/carousel/workspaces";
 import { ThemePicker } from "@/components/paperloop/theme-picker";
-import { applyTheme } from "@/lib/carousel/themes";
+import { applyTheme, isDarkTheme } from "@/lib/carousel/themes";
+import { applyLook } from "@/lib/carousel/looks";
+import { AppearanceButton } from "@/components/paperloop/appearance";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { SlideCanvas } from "@/components/paperloop/slide-canvas";
 import { downloadPack, downloadSlide } from "@/components/paperloop/export-deck";
@@ -127,6 +129,9 @@ export function Desk() {
     applyTheme(desk.theme, !firstTheme.current);
     firstTheme.current = false;
   }, [desk.theme]);
+  useEffect(() => {
+    applyLook(desk.look, isDarkTheme(desk.theme));
+  }, [desk.look, desk.theme]);
 
   const { brief, current, projects, tab } = desk;
   const activeModel = desk.customModel.trim() || desk.model;
@@ -282,6 +287,7 @@ export function Desk() {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-2 pt-6">
+          <AppearanceButton theme={desk.theme} look={desk.look} onTheme={(t) => desk.patch({ theme: t })} onLook={(l) => desk.patch({ look: l })} />
           <p className="label">Theme</p>
           <ThemePicker value={desk.theme} onChange={(t) => desk.patch({ theme: t })} />
           <p className="label leading-relaxed">Keys stay on this computer</p>
@@ -291,7 +297,7 @@ export function Desk() {
       <div className="md:pl-60">
         <header className="shell-header sticky top-0 z-10 flex items-baseline justify-between border-b border-ink bg-bg/95 px-4 py-3 backdrop-blur md:hidden">
           <p className="font-display text-3xl italic leading-none">Paperloop</p>
-          <ThemePicker compact value={desk.theme} onChange={(t) => desk.patch({ theme: t })} />
+          <AppearanceButton compact theme={desk.theme} look={desk.look} onTheme={(t) => desk.patch({ theme: t })} onLook={(l) => desk.patch({ look: l })} />
         </header>
 
         <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "planner", "library"].includes(tab) ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>

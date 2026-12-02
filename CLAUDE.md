@@ -99,6 +99,11 @@ YouTube description).
   cut corners, Orbitron), neon (synthwave glow, Audiowide), cyberpunk (acid yellow, glitch, hazard stripes, Chakra
   Petch), riso. Token names are historical: `cobalt` = the accent; tile text uses `--color-on-cobalt`.
 - New theme = one CSS block of variables + one row in `THEMES`. Check contrast on the KPI tiles.
+- Appearance panel (`appearance.tsx`, button in sidebar + phone header): theme + 28 colour combos from
+  `src/lib/carousel/looks.ts` (`COMBOS`, `paletteVars`, `applyLook`; tested) that sit on top of ANY theme by setting inline
+  CSS variables on <html> (accent, tiles, readable text colours `--tile-*-fg`, `--cobalt-ink` for small text on light
+  themes). Options: gradient buttons (`--accent-grad`, `html[data-grad="on"]`), background wash (`--page-art`), Shuffle,
+  "My colours" (two colour pickers). Saved in the store as `look`. `palettes.ts` is a different thing: slide-image colours.
 - Home (`home.tsx`) works in every theme: KPI tiles, Activity chart (store `history`), setup donut, top performers,
   calendar, engine bars, recent work, flows, accounts card. Charts use recharts.
 - Slide images keep Fraunces/Outfit (canvas export). Reduced motion respected.

@@ -283,3 +283,11 @@ Newest at the bottom. One line per decision, with the reason.
 - ANY digital product, not only KDP: ready makers (text, images) build now; PDF, sheet, ebook, slides makers come after
   their reviews; anything without a maker gets a spec for Claude Code (build-plan.md) to build on the laptop. Never fake files.
 - Next: pdf-lib review, then ExcelJS, EPUB, pptxgenjs; Claude Code link (plan item 6) picks up build-plan.md files.
+
+## 2026-12-02 (late): Appearance colour combos
+
+- Owner asked for 20+ colour combos and gradients usable in any theme (like Cyberpunk's acid yellow). Built 28 combos
+  (own picks, inspired by common palette-site styles; no copied assets) + "My colours" + Shuffle, with gradient buttons
+  and a soft background wash as switches. Themes keep fonts/shapes; combos change colours only.
+- Readability is automatic: text colour on buttons/tiles is chosen per combo (tested for every combo, plain and gradient),
+  and pale accents are darkened for small text on light themes.

@@ -23,6 +23,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, images: 0, switches: 0 });
 
 import { isTheme, type Theme } from "@/lib/carousel/themes";
+import { cleanLook, type Look } from "@/lib/carousel/looks";
 import { EMPTY_NOTES, type ChatMsg, type Notes } from "@/lib/carousel/meeting";
 export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
@@ -55,6 +56,8 @@ type Persisted = {
   /** A topic handed to the Ask box (from Ideas, tools). Read once, then cleared. */
   draftTopic: string;
   theme: Theme;
+  /** Colour combo on top of the theme (Appearance panel). */
+  look: Look;
   /** Activity per day (YYYY-MM-DD), last 60 days, for the dashboard charts. */
   history: Record<string, DayStat>;
   apiKey: string;
@@ -198,6 +201,7 @@ function snapshot(s: DeskState): Persisted {
     amazonTag: s.amazonTag,
     draftTopic: s.draftTopic,
     theme: s.theme,
+    look: s.look,
     history: s.history,
     apiKey: s.apiKey,
     groqKey: s.groqKey,
@@ -232,6 +236,7 @@ export const useDesk = create<DeskState>((set, get) => ({
   amazonTag: "",
   draftTopic: "",
   theme: "studio",
+  look: cleanLook({}),
   history: {},
   apiKey: "",
   groqKey: "",
@@ -359,6 +364,7 @@ export function hydrateDesk() {
       const currentDeck = data.current ? asDeck(data.current.deck) : null;
       useDesk.setState({
         theme: isTheme(data.theme) ? data.theme : "studio",
+        look: cleanLook((data.look && typeof data.look === "object" ? data.look : {}) as Record<string, unknown>),
         work: Array.isArray(data.work) ? data.work.map(cleanWork).filter((w): w is WorkItem => w !== null).slice(0, 400) : [],
         ideas: Array.isArray(data.ideas)
           ? data.ideas

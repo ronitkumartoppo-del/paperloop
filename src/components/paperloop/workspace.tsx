@@ -12,9 +12,9 @@ import { DEFAULT_OPTIONS } from "@/lib/carousel/types";
 import { SECTIONS, WORKSPACES, workReport, workspaceDef, type Section, type WorkItem, type WorkStatus, type WorkspaceId } from "@/lib/carousel/workspaces";
 
 const STATUS_STYLE: Record<WorkStatus, { bg: string; fg: string; label: string }> = {
-  draft: { bg: "var(--studio-yellow, #ffe7a3)", fg: "#1f1a05", label: "Draft" },
-  scheduled: { bg: "var(--studio-blue, #2347d6)", fg: "#ffffff", label: "Scheduled" },
-  posted: { bg: "var(--studio-mint, #9caf88)", fg: "#05301f", label: "Posted" },
+  draft: { bg: "var(--studio-yellow, #ffe7a3)", fg: "var(--tile-yellow-fg, #1f1a05)", label: "Draft" },
+  scheduled: { bg: "var(--studio-blue, #2347d6)", fg: "var(--tile-blue-fg, #ffffff)", label: "Scheduled" },
+  posted: { bg: "var(--studio-mint, #9caf88)", fg: "var(--tile-mint-fg, #05301f)", label: "Posted" },
 };
 
 /** One platform's own room. */

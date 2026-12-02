@@ -825,3 +825,13 @@ html[data-theme="cyberpunk"] .shell-sidebar::after {
 html[data-theme="cyberpunk"] .shell-sidebar > div:last-child {
   margin-bottom: 30px;
 }
+
+/* Appearance: colour combo gradients (any theme). Variables come from src/lib/carousel/looks.ts. */
+html[data-grad="on"] .bg-cobalt:not(:disabled),
+html[data-grad="on"] .press-key:not(:disabled),
+html[data-grad="on"] .nav-item[aria-current="page"] {
+  background-image: var(--accent-grad);
+}
+html[data-palette] .text-cobalt {
+  color: var(--cobalt-ink, var(--color-cobalt));
+}
