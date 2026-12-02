@@ -11,6 +11,10 @@ import {
 import {
   Activity,
   LayoutGrid,
+  Boxes,
+  Lightbulb,
+  CalendarDays,
+  Library,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -28,6 +32,8 @@ import { ConnectionsTab } from "@/components/paperloop/connections";
 import { EnginesPanel } from "@/components/paperloop/engines-panel";
 import { AskTab } from "@/components/paperloop/ask";
 import { HomeTab } from "@/components/paperloop/home";
+import { IdeasRoom, LibraryRoom, PlannerRoom, WorkspaceView } from "@/components/paperloop/workspace";
+import { WORKSPACES } from "@/lib/carousel/workspaces";
 import { ThemePicker } from "@/components/paperloop/theme-picker";
 import { applyTheme } from "@/lib/carousel/themes";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
@@ -93,6 +99,7 @@ type Note = { tone: "ok" | "err" | "info"; text: string };
 
 const TABS: { id: TabId; label: string; icon: typeof PenLine }[] = [
   { id: "home", label: "Home", icon: LayoutGrid },
+  { id: "spaces", label: "Spaces", icon: Boxes },
   { id: "ask", label: "Ask", icon: Sparkles },
   { id: "brief", label: "Brief", icon: PenLine },
   { id: "slides", label: "Slides", icon: GalleryHorizontal },
@@ -226,16 +233,55 @@ export function Desk() {
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
-      <aside className="shell-sidebar fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-ink bg-surface px-5 py-7 md:flex">
+      <aside className="shell-sidebar fixed inset-y-0 left-0 z-20 hidden w-60 flex-col overflow-y-auto border-r border-ink bg-surface px-5 py-7 md:flex">
         <p className="label">Content press · No. 01</p>
         <p className="mt-2 font-display text-[2.75rem] italic leading-[0.9] tracking-tight">Paperloop</p>
         <p className="mt-3 border-t border-line pt-3 text-sm text-muted">Sources in. Posts, scripts and carousels out.</p>
         <nav className="mt-8 flex flex-col gap-0.5" aria-label="Sections">
-          {TABS.map((item) => (
+          {TABS.filter((t) => t.id !== "spaces").map((item) => (
             <TabButton key={item.id} item={item} active={tab === item.id} onClick={() => desk.setTab(item.id)} />
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-2">
+        <p className="label mt-6">Workspaces</p>
+        <nav className="mt-2 flex flex-col gap-0.5" aria-label="Workspaces">
+          {WORKSPACES.map((w) => {
+            const on = tab === "ws" && desk.workspace === w.id;
+            return (
+              <button
+                key={w.id}
+                type="button"
+                aria-current={on ? "page" : undefined}
+                onClick={() => desk.openWorkspace(w.id)}
+                className={`nav-item flex min-h-9 items-center gap-3 rounded-lg px-3 text-left text-[0.8125rem] ${on ? "bg-ink text-bg" : "text-ink hover:bg-bg"}`}
+              >
+                <i className="size-2.5 shrink-0 rounded-full" style={{ background: w.color }} />
+                {w.name}
+              </button>
+            );
+          })}
+        </nav>
+        <p className="label mt-5">Rooms</p>
+        <nav className="mt-2 flex flex-col gap-0.5" aria-label="Rooms">
+          {(
+            [
+              ["ideas", "Ideas inbox", Lightbulb],
+              ["planner", "Planner", CalendarDays],
+              ["library", "Library", Library],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() => desk.setTab(id)}
+              className={`nav-item flex min-h-9 items-center gap-3 rounded-lg px-3 text-left text-[0.8125rem] ${tab === id ? "bg-ink text-bg" : "text-ink hover:bg-bg"}`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="mt-auto flex flex-col gap-2 pt-6">
           <p className="label">Theme</p>
           <ThemePicker value={desk.theme} onChange={(t) => desk.patch({ theme: t })} />
           <p className="label leading-relaxed">Keys stay on this computer</p>
@@ -248,9 +294,14 @@ export function Desk() {
           <ThemePicker compact value={desk.theme} onChange={(t) => desk.patch({ theme: t })} />
         </header>
 
-        <main className={`mx-auto flex w-full ${tab === "home" ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
+        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "planner", "library"].includes(tab) ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
           <Banner note={note} />
           {tab === "home" && <HomeTab goTo={(t) => desk.setTab(t)} />}
+          {tab === "spaces" && <SpacesTab />}
+          {tab === "ws" && <WorkspaceView activeModel={activeModel} />}
+          {tab === "ideas" && <IdeasRoom />}
+          {tab === "planner" && <PlannerRoom />}
+          {tab === "library" && <LibraryRoom />}
           {tab === "ask" && <AskTab activeModel={activeModel} />}
           {tab === "connect" && <ConnectionsTab />}
           {tab === "brief" && (
@@ -325,9 +376,9 @@ export function Desk() {
         aria-label="Sections"
       >
         <ul className="grid grid-cols-7">
-          {TABS.map((item) => {
+          {TABS.filter((t) => t.id !== "queue").map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id;
+            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "planner", "library"].includes(tab));
             return (
               <li key={item.id}>
                 <button
@@ -1298,5 +1349,49 @@ function FactsTable({ facts }: { facts: Fact[] }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Phones (and anyone): pick a workspace or a shared room. */
+function SpacesTab() {
+  const desk = useDesk();
+  const counts = (id: string) => desk.work.filter((w) => w.ws === id).length;
+  return (
+    <div className="flex flex-col gap-5">
+      <header>
+        <p className="text-sm font-medium text-muted">Pick where to work today</p>
+        <h1 className="font-display text-4xl tracking-tight">Workspaces</h1>
+      </header>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {WORKSPACES.map((w) => (
+          <button
+            key={w.id}
+            type="button"
+            onClick={() => desk.openWorkspace(w.id)}
+            className="sheet flex flex-col items-start gap-2 rounded-lg border border-ink/80 bg-surface p-4 text-left"
+          >
+            <span className="grid size-10 place-items-center rounded-md text-lg font-extrabold text-white" style={{ background: w.color }}>
+              {w.name.slice(0, 1)}
+            </span>
+            <span className="font-bold">{w.name}</span>
+            <span className="text-[0.75rem] text-muted">{w.blurb}</span>
+            <span className="text-[0.75rem] font-semibold tabular-nums">{counts(w.id)} made</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        {(
+          [
+            ["ideas", "Ideas inbox"],
+            ["planner", "Planner"],
+            ["library", "Library"],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} type="button" onClick={() => desk.setTab(id)} className="sheet rounded-lg border border-ink/80 bg-surface p-4 text-left text-sm font-bold">
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

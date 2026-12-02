@@ -1,13 +1,14 @@
 import { create } from "zustand";
 import { cleanOptions } from "@/lib/carousel/brain";
 import { cleanWorkflow, DEFAULT_FLOW, type Workflow } from "@/lib/carousel/workflow";
+import { cleanWork, STAGES, WORKSPACES, type ProductStage, type Scores, type Section, type WorkItem, type WorkspaceId } from "@/lib/carousel/workspaces";
 import { cleanRoles, DEFAULT_ROLES, pickGroqModel, pickNimModel, type EngineId, type Prefer, type Role } from "@/lib/carousel/engines";
 import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, type Deck, type Options, type Recipe, type Metrics, type Project, type Source } from "@/lib/carousel/types";
 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "home" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
+export type TabId = "home" | "spaces" | "ws" | "ideas" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;
@@ -25,7 +26,31 @@ import { isTheme, type Theme } from "@/lib/carousel/themes";
 export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
 
+export type Idea = { id: string; text: string; ws?: WorkspaceId; createdAt: number };
+export type Product = {
+  id: string;
+  name: string;
+  type: string;
+  stage: ProductStage;
+  scores: Scores;
+  notes: string;
+  outline: string;
+  listing: string;
+  checks: string[];
+  createdAt: number;
+};
+
 type Persisted = {
+  /** Everything made, per workspace (powers Library, Calendar, Report). */
+  work: WorkItem[];
+  ideas: Idea[];
+  products: Product[];
+  workspace: WorkspaceId;
+  section: Section;
+  /** Amazon Associates tracking tag, for the link tool. */
+  amazonTag: string;
+  /** A topic handed to the Ask box (from Ideas, tools). Read once, then cleared. */
+  draftTopic: string;
   theme: Theme;
   /** Activity per day (YYYY-MM-DD), last 60 days, for the dashboard charts. */
   history: Record<string, DayStat>;
@@ -69,6 +94,14 @@ type DeskState = Persisted & {
   track: (engine: EngineId | undefined, switched: boolean) => void;
   trackImage: () => void;
   trackJob: () => void;
+  addWork: (items: Omit<WorkItem, "id" | "createdAt" | "status">[]) => void;
+  updateWork: (id: string, patch: Partial<WorkItem>) => void;
+  removeWork: (id: string) => void;
+  openWorkspace: (ws: WorkspaceId, section?: Section) => void;
+  addIdea: (text: string, ws?: WorkspaceId) => void;
+  removeIdea: (id: string) => void;
+  saveProduct: (p: Product) => void;
+  removeProduct: (id: string) => void;
   deleteRecipe: (id: string) => void;
 };
 
@@ -154,6 +187,13 @@ function asDeck(value: unknown): Deck | null {
 
 function snapshot(s: DeskState): Persisted {
   return {
+    work: s.work.slice(0, 400),
+    ideas: s.ideas.slice(0, 200),
+    products: s.products.slice(0, 60),
+    workspace: s.workspace,
+    section: s.section,
+    amazonTag: s.amazonTag,
+    draftTopic: s.draftTopic,
     theme: s.theme,
     history: s.history,
     apiKey: s.apiKey,
@@ -181,6 +221,13 @@ function snapshot(s: DeskState): Persisted {
 export const useDesk = create<DeskState>((set, get) => ({
   hydrated: false,
   tab: "home",
+  work: [],
+  ideas: [],
+  products: [],
+  workspace: "youtube",
+  section: "overview",
+  amazonTag: "",
+  draftTopic: "",
   theme: "studio",
   history: {},
   apiKey: "",
@@ -269,6 +316,25 @@ export const useDesk = create<DeskState>((set, get) => ({
     set({ usage: { ...u, nim: u.nim + 1, images: u.images + 1 }, history: bump(bump(get().history, "images"), "calls") });
   },
   trackJob: () => set({ history: bump(get().history, "jobs") }),
+  addWork: (items) => {
+    const now = Date.now();
+    const made: WorkItem[] = items.map((it, i) => ({ ...it, id: `${uid()}${i}`, createdAt: now - i, status: "draft" }));
+    set({ work: [...made, ...get().work].slice(0, 400) });
+  },
+  updateWork: (id, patch) => set({ work: get().work.map((w) => (w.id === id ? { ...w, ...patch, id: w.id } : w)) }),
+  removeWork: (id) => set({ work: get().work.filter((w) => w.id !== id) }),
+  openWorkspace: (ws, section = "overview") => set({ tab: "ws", workspace: ws, section }),
+  addIdea: (text, ws) => {
+    const t = text.trim().slice(0, 500);
+    if (!t) return;
+    set({ ideas: [{ id: uid(), text: t, ws, createdAt: Date.now() }, ...get().ideas].slice(0, 200) });
+  },
+  removeIdea: (id) => set({ ideas: get().ideas.filter((x) => x.id !== id) }),
+  saveProduct: (p) => {
+    const list = get().products;
+    set({ products: list.some((x) => x.id === p.id) ? list.map((x) => (x.id === p.id ? p : x)) : [p, ...list].slice(0, 60) });
+  },
+  removeProduct: (id) => set({ products: get().products.filter((x) => x.id !== id) }),
   saveRecipe: (name) => {
     const { options, recipes } = get();
     const recipe: Recipe = { id: uid(), name: name.trim().slice(0, 40) || "My recipe", note: "Saved by you", options };
@@ -290,6 +356,18 @@ export function hydrateDesk() {
       const currentDeck = data.current ? asDeck(data.current.deck) : null;
       useDesk.setState({
         theme: isTheme(data.theme) ? data.theme : "studio",
+        work: Array.isArray(data.work) ? data.work.map(cleanWork).filter((w): w is WorkItem => w !== null).slice(0, 400) : [],
+        ideas: Array.isArray(data.ideas)
+          ? data.ideas
+              .filter((x): x is Idea => !!x && typeof (x as Idea).text === "string" && typeof (x as Idea).id === "string")
+              .map((x) => ({ id: x.id, text: x.text.slice(0, 500), ws: WORKSPACES.some((w) => w.id === x.ws) ? x.ws : undefined, createdAt: Number(x.createdAt) || Date.now() }))
+              .slice(0, 200)
+          : [],
+        products: Array.isArray(data.products) ? data.products.map(cleanProduct).filter((x): x is Product => x !== null).slice(0, 60) : [],
+        workspace: WORKSPACES.some((w) => w.id === data.workspace) ? (data.workspace as WorkspaceId) : "youtube",
+        section: ["overview", "create", "tools", "calendar", "library", "report"].includes(data.section as string) ? (data.section as Section) : "overview",
+        amazonTag: typeof data.amazonTag === "string" ? data.amazonTag.slice(0, 40) : "",
+        draftTopic: typeof data.draftTopic === "string" ? data.draftTopic.slice(0, 500) : "",
         history: asHistory(data.history),
         apiKey: typeof data.apiKey === "string" ? data.apiKey.slice(0, 200) : "",
         groqKey: typeof data.groqKey === "string" ? data.groqKey.slice(0, 200) : "",
@@ -380,4 +458,25 @@ export function authPayload(
 
 export function hasAnyKey(s: Pick<Persisted, "apiKey" | "groqKey" | "nimKey">): boolean {
   return [s.apiKey, s.groqKey, s.nimKey].some((k) => k.trim().length >= 10);
+}
+
+function cleanProduct(raw: unknown): Product | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof o.id !== "string" || typeof o.name !== "string") return null;
+  const sc = (o.scores && typeof o.scores === "object" ? o.scores : {}) as Record<string, unknown>;
+  const n = (v: unknown) => Math.min(10, Math.max(1, Math.round(Number(v) || 5)));
+  const str = (v: unknown, m: number) => (typeof v === "string" ? v.slice(0, m) : "");
+  return {
+    id: o.id.slice(0, 40),
+    name: o.name.slice(0, 120),
+    type: str(o.type, 60) || "Printable",
+    stage: STAGES.some((x) => x.id === o.stage) ? (o.stage as ProductStage) : "idea",
+    scores: { demand: n(sc.demand), competition: n(sc.competition), effort: n(sc.effort), price: n(sc.price), fit: n(sc.fit) },
+    notes: str(o.notes, 5000),
+    outline: str(o.outline, 10000),
+    listing: str(o.listing, 6000),
+    checks: Array.isArray(o.checks) ? o.checks.filter((x): x is string => typeof x === "string").slice(0, 20) : [],
+    createdAt: Number(o.createdAt) || Date.now(),
+  };
 }

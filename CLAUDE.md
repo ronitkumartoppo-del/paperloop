@@ -22,6 +22,14 @@ YouTube description).
 ## Code map (only the parts that matter)
 
 - `src/components/paperloop/desk.tsx`: main UI (tabs Home, Ask, Brief, Slides, Queue, Loop, Connect).
+- Workspaces: `src/lib/carousel/workspaces.ts` (9 workspaces, output → workspace map, work log type + report,
+  YouTube title score, Pinterest seasons + UTM, Amazon tag links, KDP 7-box keywords, X thread splitter, Reddit
+  check, product stages + go/no-go scorecard; tested). UI: `workspace.tsx` (frame: Overview · Create · Tools ·
+  Calendar · Library · Report; rooms Ideas / Planner / Library), `workspace-tools.tsx` (per-platform tools, poster
+  maker, Products lifecycle board, Amazon KDP / Associates / Merch), `ws-ui.tsx`. AI tools go through
+  `src/lib/carousel/tools.functions.ts` (`runTool`, named prompts). Everything made in Ask is filed to the work log
+  (`desk.work`, 400 max) under its workspace. Reports = work done only (owner: no sales analytics). Account links
+  stay on the Home dashboard, not in workspaces.
 - `src/components/paperloop/home.tsx`: Home dashboard (default tab): setup checklist, recent work, engines today,
   flows, Loop results, accounts. Reads browser data only until laptop folders exist.
 - `src/components/paperloop/connections.tsx`: Connect tab + "Send to…" buttons on posts.
@@ -96,6 +104,8 @@ YouTube description).
 1c. ✅ Three keys with jobs: NVIDIA NIM engine (text + FLUX images), Groq live-news fallback, images per brief.
 1d. ✅ Editable flowchart (option A: vertical; option B React Flow canvas view later on the same data).
    Also delivers the locked Reviewer pass (Review & fix box, runs on the Reading & planning engine).
+1e. ✅ Workspaces (frame + tools for all 9) + shared rooms. Still to come: KDP/products PDF builder (pdf-lib review),
+   live marketplace research (laptop browser), slide editor.
 2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
    overwrite; write only inside the base folder.
 3. ✅ Home dashboard (cloud part). Still to add on the laptop: library from folders, batch progress.

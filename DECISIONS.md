@@ -225,3 +225,15 @@ Newest at the bottom. One line per decision, with the reason.
   copy, product images, launch posts via Repurpose) → Learn (sales, conversion). Gumroad has an open API (a Gumroad
   connector is attached to Claude here); Etsy API needs approval; Payhip mostly manual. Tests show interest, not
   guaranteed sales.
+- **Locked and built: workspaces.** Frame for YouTube, Pinterest, Instagram, X, Facebook, Reddit, Blog, Amazon (KDP /
+  Associates / Merch) and Products: Overview · Create (pre-set outputs/templates, work filed here) · Tools · Calendar ·
+  Library (search, filter, status, plan date, copy, export .md/.txt, delete) · Report (work done only: made, this
+  week, scheduled, posted, avg SEO, per-day chart, by kind). Tools: YouTube title lab (10 AI titles scored),
+  thumbnail maker, upload checklist; Pinterest 5 pins per keyword (free), season planner (45-day lead), board planner,
+  UTM link builder; Instagram grid preview, hashtag sets, Reels and carousel covers; X thread splitter + post image;
+  Facebook thread tool + group post check + image; Reddit removal check; Blog featured image + .md export; Amazon KDP
+  listing + 7 backend keyword boxes, Associates tag links + roundup preset, Merch listing; Products 8-stage board with
+  AI ideas, research (labelled estimate), go/no-go scorecard, outline, review checklist, test plan (fake-door posts
+  → Pinterest library), listing. Shared rooms: Ideas inbox ("Make it →" opens Create with the idea), Planner (all
+  workspaces), Library (everything + report). Owner: no sales analytics; reports show work done; account links stay on
+  the main dashboard. Not yet: PDF builder (pdf-lib review), live marketplace research (laptop browser).

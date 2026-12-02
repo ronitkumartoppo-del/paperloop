@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy } from "lucide-react";
 import { copyText, field, quietBtn } from "@/components/paperloop/ui";
@@ -6,6 +6,8 @@ import { SendTo, useConnections } from "@/components/paperloop/connections";
 import { label, postsToText, reportToText } from "@/components/paperloop/outputs-text";
 import { briefsFor, runJob, type Calls, type VariationResult } from "@/components/paperloop/pipeline";
 import { KeywordCard } from "@/components/paperloop/keyword-card";
+import { OUTPUT_HOME, type WorkspaceId } from "@/lib/carousel/workspaces";
+import { deckToPlain } from "@/lib/carousel/compose";
 import { FlowEditor } from "@/components/paperloop/flow-editor";
 import { ImagesPanel } from "@/components/paperloop/images-panel";
 import { webNews } from "@/lib/carousel/media.functions";
@@ -41,7 +43,7 @@ type Result = { plan: Plan; reports: VideoReport[]; variations: VariationResult[
 
 const select = `${field} py-2 font-mono text-sm`;
 
-export function AskTab({ activeModel }: { activeModel: string }) {
+export function AskTab({ activeModel, ws }: { activeModel: string; ws?: WorkspaceId }) {
   const desk = useDesk();
   const plan = useServerFn(planRequest);
   const video = useServerFn(summarizeVideo);
@@ -56,7 +58,10 @@ export function AskTab({ activeModel }: { activeModel: string }) {
   const [stoppedAt, setStoppedAt] = useState<string | undefined>(undefined);
   const carousel = useServerFn(runGemini);
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => desk.draftTopic || "");
+  useEffect(() => {
+    if (desk.draftTopic) desk.patch({ draftTopic: "" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [filling, setFilling] = useState(false);
   const [steps, setSteps] = useState<Step[]>([]);
@@ -137,6 +142,34 @@ export function AskTab({ activeModel }: { activeModel: string }) {
       setResult({ plan: thePlan, reports: out.reports, variations: out.variations, briefs: out.briefs });
       setStoppedAt(out.stoppedAt);
       desk.trackJob();
+      // Save everything made to the work log, filed under its workspace (or the one we're in).
+      const items: Parameters<typeof desk.addWork>[0] = [];
+      for (const v of out.variations) {
+        const tag = out.variations.length > 1 ? ` (v${v.n})` : "";
+        for (const t of v.posts ? postsToText(v.posts) : []) {
+          const kw = v.keywords[t.id];
+          items.push({
+            ws: ws ?? OUTPUT_HOME[t.id as keyof typeof OUTPUT_HOME] ?? "blog",
+            kind: label(t.id),
+            title: `${t.text.split("\n")[0].replace(/^#\s*|^TITLE:\s*|^HOOK:\s*/i, "").slice(0, 120)}${tag}`,
+            body: t.text,
+            keyword: kw?.primary,
+            seo: v.seo.find((r) => r.platform === t.id)?.score,
+          });
+        }
+        if (v.deck) {
+          items.push({
+            ws: ws ?? "instagram",
+            kind: "Instagram carousel",
+            title: `${v.deck.slides[0]?.title ?? thePlan.topic}${tag}`,
+            body: `${deckToPlain(v.deck)}\n\nCAPTION:\n${v.deck.caption}\n${v.deck.hashtags.join(" ")}`,
+            keyword: v.keywords.carousel?.primary,
+            seo: v.seo.find((r) => r.platform === "carousel")?.score,
+          });
+        }
+      }
+      for (const r of out.reports) items.push({ ws: ws ?? "youtube", kind: "Video breakdown", title: r.title, body: reportToText(r) });
+      if (items.length) desk.addWork(items);
     } catch (e) {
       finish("err", e instanceof Error ? e.message : "Something went wrong.");
     } finally {
