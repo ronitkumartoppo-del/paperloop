@@ -250,3 +250,14 @@ Newest at the bottom. One line per decision, with the reason.
   Chrome; Etsy/Amazon block bots, light personal use only); work log lives in browser storage (cap, per browser and
   computer, wiped with site data; fix: folder saving + proposed Backup/Restore buttons, keys excluded); 55 checks test
   logic with fake AI, not real providers, websites or taste (proposed Self-test button on Home).
+- Research via **tools first, browser last** (owner agrees tools beat self-browsing). Couldn't open the Semrush
+  article from the cloud (host blocked); typical tools reviewed: Exploding Topics, Semrush/Ahrefs, Glimpse,
+  AnswerThePublic, Treendly (useful but data access paid), Pinterest Trends + TikTok Creative Center (free sites, no
+  public API → upload export/screenshot), YouTube suggestions + Data API, Reddit, Google Keyword Planner (free/approval).
+  Proposed: "Research connections" slots: free APIs first, paid keys optional, exports/screenshots third, laptop
+  browser last. Re-check the article's exact list on the laptop.
+- Proposed (awaiting lock): **whiteboard** (paste images, sticky notes, arrows, per product/project) using
+  **Excalidraw** (MIT, embeddable; stone to review; tldraw needs a paid licence, Figma can't be embedded for free);
+  the team can see pasted images (Gemini vision). **Meeting as group chat**: max ~25 words per message, members reply
+  to each other and to the owner with @mentions and react to board items, owner can jump in any time, different
+  engines per member where possible, "Wrap up" → Build Plan for approval.
