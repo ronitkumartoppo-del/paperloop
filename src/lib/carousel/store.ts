@@ -7,7 +7,7 @@ import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
+export type TabId = "home" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;
@@ -150,7 +150,7 @@ function snapshot(s: DeskState): Persisted {
 
 export const useDesk = create<DeskState>((set, get) => ({
   hydrated: false,
-  tab: "ask",
+  tab: "home",
   apiKey: "",
   groqKey: "",
   groqModel: pickGroqModel(""),

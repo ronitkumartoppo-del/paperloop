@@ -191,3 +191,7 @@ Newest at the bottom. One line per decision, with the reason.
   switchable (Write can't be removed). Built-in flows: Standard, Careful (review + SEO gate), Approve keywords first.
   Saved flows persist. Rewrites keep the same shape, can't drop a post, and keep safety rules (disclosure, fact
   labels, no invented facts). The Review & fix box delivers the locked "Reviewer pass" from 6b. Canvas view (B) later.
+- **Built: Home dashboard** (default tab): greeting + counts, New job + quick links, "Ready to print?" setup checklist
+  (3 keys, saved flow, account, first job, Loop results) with Fix links, Recent work, Engines today + who does what,
+  Your flows (Use → loads the flow), What's working (Loop totals + advice), Accounts. Free "Draw design" images
+  redesigned as typographic posters (label, centred headline, support line, footer with handle + platform CTA).

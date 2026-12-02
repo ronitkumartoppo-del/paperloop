@@ -56,7 +56,7 @@ function ImageCard({ brief }: { brief: PostBrief }) {
     setBusy("draw");
     setErr("");
     try {
-      setSrc(await composeImage(img));
+      setSrc(await composeImage(img, undefined, { handle: desk.brief.handle }));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not draw.");
     }

@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import {
   Activity,
+  LayoutGrid,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -26,6 +27,7 @@ import {
 import { ConnectionsTab } from "@/components/paperloop/connections";
 import { EnginesPanel } from "@/components/paperloop/engines-panel";
 import { AskTab } from "@/components/paperloop/ask";
+import { HomeTab } from "@/components/paperloop/home";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { SlideCanvas } from "@/components/paperloop/slide-canvas";
 import { downloadPack, downloadSlide } from "@/components/paperloop/export-deck";
@@ -88,6 +90,7 @@ type Note = { tone: "ok" | "err" | "info"; text: string };
 
 
 const TABS: { id: TabId; label: string; icon: typeof PenLine }[] = [
+  { id: "home", label: "Home", icon: LayoutGrid },
   { id: "ask", label: "Ask", icon: Sparkles },
   { id: "brief", label: "Brief", icon: PenLine },
   { id: "slides", label: "Slides", icon: GalleryHorizontal },
@@ -237,8 +240,9 @@ export function Desk() {
           <p className="label">Content press</p>
         </header>
 
-        <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16">
+        <main className={`mx-auto flex w-full ${tab === "home" ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
           <Banner note={note} />
+          {tab === "home" && <HomeTab goTo={(t) => desk.setTab(t)} />}
           {tab === "ask" && <AskTab activeModel={activeModel} />}
           {tab === "connect" && <ConnectionsTab />}
           {tab === "brief" && (
@@ -312,7 +316,7 @@ export function Desk() {
         className="dock fixed inset-x-0 bottom-0 z-20 border-t border-ink bg-surface md:hidden"
         aria-label="Sections"
       >
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-7">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

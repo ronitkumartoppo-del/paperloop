@@ -21,7 +21,9 @@ YouTube description).
 
 ## Code map (only the parts that matter)
 
-- `src/components/paperloop/desk.tsx`: main UI (tabs Ask, Brief, Slides, Queue, Loop, Connect).
+- `src/components/paperloop/desk.tsx`: main UI (tabs Home, Ask, Brief, Slides, Queue, Loop, Connect).
+- `src/components/paperloop/home.tsx`: Home dashboard (default tab): setup checklist, recent work, engines today,
+  flows, Loop results, accounts. Reads browser data only until laptop folders exist.
 - `src/components/paperloop/connections.tsx`: Connect tab + "Send to…" buttons on posts.
 - `src/lib/connect/registry.ts`: every platform as a slot (status, setup steps, fields). New platform = new row.
 - `src/lib/connect/connectors.server.ts`: platforms that can post today: Telegram, Bluesky, Discord.
@@ -91,7 +93,7 @@ YouTube description).
    Also delivers the locked Reviewer pass (Review & fix box, runs on the Reading & planning engine).
 2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
    overwrite; write only inside the base folder.
-3. Home dashboard tab (today, batch progress, engine usage, library from folders, accounts, quick actions).
+3. ✅ Home dashboard (cloud part). Still to add on the laptop: library from folders, batch progress.
 4. Batch tab: homework sheet (Excel / CSV) → many jobs, paced for free limits, zip + results sheet.
 5. KDP book as a 5th option plate (owner supplies images): interior PDF + cover PDF + preflight. Stone: pdf-lib
    (review first). Check sizes against KDP's official calculator.
