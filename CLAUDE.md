@@ -64,17 +64,17 @@ YouTube description).
 - `src/lib/carousel/{compose,draw,store,types,insights}.ts`: no-key drafter, canvas drawing, saved state.
 - Everything else (auth, app-data, multiplayer, `__grok` PWA, scripts) is unused app-builder template code.
 
-## Design system ("Riso print shop")
+## Design system: two themes (switch at the bottom of the sidebar; saved in the store as `theme`)
 
-- Tokens in `src/styles.css` (token names are historical: `cobalt` = the accent). Paper `#efeae0`, card stock
-  `#f8f5ee`, ink `#16140f`, muted `#5a5449`, rules `#d6cdbd`, accent fluoro orange `#ff4f1f` used ONLY for the
-  primary action and active states (ink text on it), errors `#b3261e`.
-- Fonts: Instrument Serif (italic display), IBM Plex Mono (buttons, labels, inputs, numbers), IBM Plex Sans
-  (reading text). Slide images keep Fraunces/Outfit (canvas export).
-- Pieces: `.label` (mono small caps), `.sheet` (card lift), `.regmark` (registration crosshair), `.press-key`
-  (the PRINT key), `.slot` + `.tape` (print log as receipt tape), `.reveal` (results slide in). Reduced motion
-  respected. No emoji headings, no gradients.
-- Liquid glass / node canvas is still a later option; the owner can swap the aesthetic by mood.
+- **Studio (default)**: modern dashboard. `html[data-theme="studio"]` overrides the tokens in `src/styles.css`: canvas
+  `#eef0f5`, white cards with soft shadows (`.sheet`), dark navy sidebar `#0f172a` (`.shell-sidebar`, pill `.nav-item`),
+  coral accent `#ff5a36`, tile colours yellow `#ffd23f` / blue `#3b82f6` / mint `#34d399` / violet `#8b5cf6`,
+  Plus Jakarta Sans everywhere, sentence case. Studio rules are unlayered CSS so they beat Tailwind utilities.
+- **Riso**: the print-shop look (paper `#efeae0`, ink, fluoro orange `#ff4f1f`, Instrument Serif + IBM Plex,
+  `.regmark`, `.press-key`, `.slot` + `.tape`). Token names are historical: `cobalt` = the accent in both themes.
+- Home (`home.tsx`) is built for Studio: KPI tiles, Activity area chart (store `history`, 60 days), setup donut, top
+  performers, month calendar, engine bars, recent work, flows, accounts promo. Charts use recharts.
+- Slide images keep Fraunces/Outfit (canvas export). Reduced motion respected.
 
 ## Commands
 

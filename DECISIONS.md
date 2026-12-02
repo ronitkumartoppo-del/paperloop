@@ -195,3 +195,8 @@ Newest at the bottom. One line per decision, with the reason.
   (3 keys, saved flow, account, first job, Loop results) with Fix links, Recent work, Engines today + who does what,
   Your flows (Use → loads the flow), What's working (Loop totals + advice), Accounts. Free "Draw design" images
   redesigned as typographic posters (label, centred headline, support line, footer with handle + platform CTA).
+- Owner found the Riso dashboard too plain ("build something like this": Dribbble-style SaaS dashboards). Built the
+  **Studio theme (now default)**: dark sidebar, soft canvas, white rounded cards, coral accent, Plus Jakarta Sans; and a
+  real **dashboard Home**: 4 coloured KPI tiles, 14-day Activity chart (AI calls / jobs / images, new `history` in the
+  store), setup donut, Top performers by saves, month calendar of posted/draft work, engine bars, recent work with
+  search, flows, accounts promo card. Riso kept as a switchable theme.

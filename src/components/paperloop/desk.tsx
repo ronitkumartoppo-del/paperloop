@@ -113,6 +113,10 @@ export function Desk() {
     hydrateDesk();
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = desk.theme;
+  }, [desk.theme]);
+
   const { brief, current, projects, tab } = desk;
   const activeModel = desk.customModel.trim() || desk.model;
   const slide = current?.deck.slides[index];
@@ -218,7 +222,7 @@ export function Desk() {
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-ink bg-surface px-5 py-7 md:flex">
+      <aside className="shell-sidebar fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-ink bg-surface px-5 py-7 md:flex">
         <p className="label">Content press · No. 01</p>
         <p className="mt-2 font-display text-[2.75rem] italic leading-[0.9] tracking-tight">Paperloop</p>
         <p className="mt-3 border-t border-line pt-3 text-sm text-muted">Sources in. Posts, scripts and carousels out.</p>
@@ -227,15 +231,29 @@ export function Desk() {
             <TabButton key={item.id} item={item} active={tab === item.id} onClick={() => desk.setTab(item.id)} />
           ))}
         </nav>
-        <p className="label mt-auto leading-relaxed">
-          Printed on your laptop
-          <br />
-          Keys stay local
-        </p>
+        <div className="mt-auto flex flex-col gap-2">
+          <p className="label">Theme</p>
+          <div role="radiogroup" aria-label="Theme" className="grid grid-cols-2 gap-1 rounded-lg border border-line p-1">
+            {(["studio", "riso"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={desk.theme === t}
+                aria-current={desk.theme === t ? "page" : undefined}
+                onClick={() => desk.patch({ theme: t })}
+                className="nav-item min-h-8 rounded-md text-[0.75rem] capitalize"
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <p className="label leading-relaxed">Keys stay on this computer</p>
+        </div>
       </aside>
 
       <div className="md:pl-60">
-        <header className="sticky top-0 z-10 flex items-baseline justify-between border-b border-ink bg-bg/95 px-4 py-3 backdrop-blur md:hidden">
+        <header className="shell-header sticky top-0 z-10 flex items-baseline justify-between border-b border-ink bg-bg/95 px-4 py-3 backdrop-blur md:hidden">
           <p className="font-display text-3xl italic leading-none">Paperloop</p>
           <p className="label">Content press</p>
         </header>
@@ -356,11 +374,11 @@ function TabButton({
       type="button"
       aria-current={active ? "page" : undefined}
       onClick={onClick}
-      className={`group flex min-h-11 items-center gap-3 rounded-lg px-3 text-left font-mono text-[0.8125rem] uppercase tracking-[0.08em] transition-colors ${active ? "bg-ink text-bg" : "text-ink hover:bg-bg"}`}
+      className={`nav-item group flex min-h-11 items-center gap-3 rounded-lg px-3 text-left font-mono text-[0.8125rem] uppercase tracking-[0.08em] transition-colors ${active ? "bg-ink text-bg" : "text-ink hover:bg-bg"}`}
     >
       <Icon className="size-4" strokeWidth={active ? 2.2 : 1.6} aria-hidden="true" />
       {item.label}
-      {active ? <span aria-hidden="true" className="ml-auto size-2 rounded-full bg-cobalt" /> : null}
+      {active ? <span aria-hidden="true" className="nav-dot ml-auto size-2 rounded-full bg-cobalt" /> : null}
     </button>
   );
 }

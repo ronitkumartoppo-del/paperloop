@@ -136,6 +136,7 @@ export function AskTab({ activeModel }: { activeModel: string }) {
       }
       setResult({ plan: thePlan, reports: out.reports, variations: out.variations, briefs: out.briefs });
       setStoppedAt(out.stoppedAt);
+      desk.trackJob();
     } catch (e) {
       finish("err", e instanceof Error ? e.message : "Something went wrong.");
     } finally {

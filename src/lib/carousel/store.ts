@@ -21,7 +21,13 @@ export type Usage = { day: string; gemini: number; groq: number; nim: number; im
 const today = () => new Date().toISOString().slice(0, 10);
 const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, images: 0, switches: 0 });
 
+export type Theme = "studio" | "riso";
+export type DayStat = { calls: number; images: number; jobs: number };
+
 type Persisted = {
+  theme: Theme;
+  /** Activity per day (YYYY-MM-DD), last 60 days, for the dashboard charts. */
+  history: Record<string, DayStat>;
   apiKey: string;
   groqKey: string;
   groqModel: string;
@@ -61,8 +67,29 @@ type DeskState = Persisted & {
   saveRecipe: (name: string) => void;
   track: (engine: EngineId | undefined, switched: boolean) => void;
   trackImage: () => void;
+  trackJob: () => void;
   deleteRecipe: (id: string) => void;
 };
+
+function bump(h: Record<string, DayStat>, k: keyof DayStat): Record<string, DayStat> {
+  const d = today();
+  const cur = h[d] ?? { calls: 0, images: 0, jobs: 0 };
+  const next = { ...h, [d]: { ...cur, [k]: cur[k] + 1 } };
+  const keys = Object.keys(next).sort();
+  for (const old of keys.slice(0, Math.max(0, keys.length - 60))) delete next[old];
+  return next;
+}
+
+function asHistory(v: unknown): Record<string, DayStat> {
+  if (!v || typeof v !== "object") return {};
+  const out: Record<string, DayStat> = {};
+  for (const [k, raw] of Object.entries(v as Record<string, unknown>)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !raw || typeof raw !== "object") continue;
+    const o = raw as Record<string, unknown>;
+    out[k] = { calls: Number(o.calls) || 0, images: Number(o.images) || 0, jobs: Number(o.jobs) || 0 };
+  }
+  return out;
+}
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -126,6 +153,8 @@ function asDeck(value: unknown): Deck | null {
 
 function snapshot(s: DeskState): Persisted {
   return {
+    theme: s.theme,
+    history: s.history,
     apiKey: s.apiKey,
     groqKey: s.groqKey,
     groqModel: s.groqModel,
@@ -151,6 +180,8 @@ function snapshot(s: DeskState): Persisted {
 export const useDesk = create<DeskState>((set, get) => ({
   hydrated: false,
   tab: "home",
+  theme: "studio",
+  history: {},
   apiKey: "",
   groqKey: "",
   groqModel: pickGroqModel(""),
@@ -230,12 +261,13 @@ export const useDesk = create<DeskState>((set, get) => ({
   track: (engine, switched) => {
     if (!engine) return;
     const u = get().usage.day === today() ? get().usage : freshUsage();
-    set({ usage: { ...u, [engine]: u[engine] + 1, switches: u.switches + (switched ? 1 : 0) } });
+    set({ usage: { ...u, [engine]: u[engine] + 1, switches: u.switches + (switched ? 1 : 0) }, history: bump(get().history, "calls") });
   },
   trackImage: () => {
     const u = get().usage.day === today() ? get().usage : freshUsage();
-    set({ usage: { ...u, nim: u.nim + 1, images: u.images + 1 } });
+    set({ usage: { ...u, nim: u.nim + 1, images: u.images + 1 }, history: bump(bump(get().history, "images"), "calls") });
   },
+  trackJob: () => set({ history: bump(get().history, "jobs") }),
   saveRecipe: (name) => {
     const { options, recipes } = get();
     const recipe: Recipe = { id: uid(), name: name.trim().slice(0, 40) || "My recipe", note: "Saved by you", options };
@@ -256,6 +288,8 @@ export function hydrateDesk() {
       const data = JSON.parse(raw) as Partial<Persisted>;
       const currentDeck = data.current ? asDeck(data.current.deck) : null;
       useDesk.setState({
+        theme: data.theme === "riso" ? "riso" : "studio",
+        history: asHistory(data.history),
         apiKey: typeof data.apiKey === "string" ? data.apiKey.slice(0, 200) : "",
         groqKey: typeof data.groqKey === "string" ? data.groqKey.slice(0, 200) : "",
         groqModel: pickGroqModel(data.groqModel),

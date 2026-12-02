@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { primaryBtn, quietBtn } from "@/components/paperloop/ui";
+import { useMemo, useState, type ReactNode } from "react";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ArrowUpRight, CalendarDays, FileText, Search, Send, Sparkles, TrendingUp, Trophy, Users } from "lucide-react";
 import { useConnections } from "@/components/paperloop/connections";
 import { platformInfo } from "@/lib/connect/registry";
 import { NAME, ROLES } from "@/lib/carousel/engines";
@@ -9,247 +10,410 @@ import { formatLabel } from "@/lib/carousel/types";
 import { BUILT_IN_FLOWS } from "@/lib/carousel/workflow";
 
 const ok = (k: string) => k.trim().length >= 10;
+const DAY = 86_400_000;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+const C = {
+  yellow: "var(--studio-yellow, #ffe7a3)",
+  coral: "var(--color-cobalt)",
+  blue: "var(--studio-blue, #2347d6)",
+  navy: "var(--studio-navy, #16140f)",
+  mint: "var(--studio-mint, #9caf88)",
+  violet: "var(--studio-violet, #a98fd6)",
+};
 
 function greeting(d: Date): string {
   const h = d.getHours();
   return h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-function Card({ title, label, children, className = "" }: { title: string; label: string; children: ReactNode; className?: string }) {
+function Panel({ title, icon, action, children, className = "" }: { title: string; icon?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`sheet flex flex-col gap-4 rounded-lg border border-ink/80 bg-surface p-5 ${className}`} aria-label={title}>
-      <div>
-        <p className="label">{label}</p>
-        <h2 className="mt-1 font-display text-3xl italic leading-none">{title}</h2>
+    <section className={`sheet flex min-w-0 flex-col gap-4 rounded-lg border border-ink/80 bg-surface p-5 ${className}`} aria-label={title}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-bold">
+          {icon}
+          {title}
+        </h2>
+        {action}
       </div>
       {children}
     </section>
   );
 }
 
-/** The press room: what's ready, what was made, what's running, where to go next. */
+function Tile({ label, value, sub, bg, fg, icon }: { label: string; value: string; sub: string; bg: string; fg: string; icon: ReactNode }) {
+  return (
+    <div className="relative overflow-hidden rounded-lg p-5" style={{ background: bg, color: fg }}>
+      <span aria-hidden="true" className="absolute -right-6 -top-6 size-24 rounded-full opacity-20" style={{ background: fg }} />
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold opacity-90">{label}</p>
+        <span className="grid size-9 place-items-center rounded-full" style={{ background: "rgb(255 255 255 / 0.25)" }}>
+          {icon}
+        </span>
+      </div>
+      <p className="mt-3 text-4xl font-extrabold tabular-nums tracking-tight">{value}</p>
+      <p className="mt-1 text-[0.8125rem] font-medium opacity-80">{sub}</p>
+    </div>
+  );
+}
+
+/** The dashboard: numbers, activity, setup, top posts, calendar, engines, flows, accounts. */
 export function HomeTab({ goTo }: { goTo: (tab: TabId) => void }) {
   const desk = useDesk();
   const { list: accounts } = useConnections();
+  const [q, setQ] = useState("");
+  const [series, setSeries] = useState<"calls" | "jobs" | "images">("calls");
   const now = new Date();
-  const today = now.toISOString().slice(0, 10);
+  const today = iso(now);
   const u = desk.usage.day === today ? desk.usage : { gemini: 0, groq: 0, nim: 0, images: 0, switches: 0 };
   const projects = desk.projects;
-  const drafts = projects.filter((p) => p.status === "draft").length;
-  const posted = projects.filter((p) => p.status === "posted").length;
+  const posted = projects.filter((p) => p.status === "posted");
   const logged = loggedProjects(projects);
   const reach = logged.reduce((a, p) => a + (p.metrics?.reach ?? 0), 0);
   const saves = logged.reduce((a, p) => a + (p.metrics?.saves ?? 0), 0);
-  const notes = deskNotes(projects).slice(0, 2);
+  const thisWeek = projects.filter((p) => now.getTime() - p.createdAt < 7 * DAY).length;
   const best = nextFormat(projects);
+  const tip = deskNotes(projects)[0];
   const flows = desk.flows.length ? desk.flows : BUILT_IN_FLOWS;
   const ready = accounts.filter((a) => platformInfo(a.platform)?.status === "ready");
 
-  const checks: { label: string; done: boolean; tab: TabId; fix: string }[] = [
-    { label: "Gemini key (videos, reading)", done: ok(desk.apiKey), tab: "brief", fix: "Add" },
-    { label: "Groq key (posts, live news)", done: ok(desk.groqKey), tab: "brief", fix: "Add" },
-    { label: "NVIDIA key (long writing, images)", done: ok(desk.nimKey), tab: "brief", fix: "Add" },
-    { label: "Your own flow saved", done: desk.flows.length > 0, tab: "ask", fix: "Build" },
-    { label: "An account connected (Telegram is easiest)", done: ready.length > 0, tab: "connect", fix: "Connect" },
-    { label: "First job printed", done: projects.length > 0 || Boolean(desk.current), tab: "ask", fix: "Print" },
-    { label: "Results logged in Loop", done: logged.length > 0, tab: "loop", fix: "Log" },
+  const activity = useMemo(() => {
+    return Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(now.getTime() - (13 - i) * DAY);
+      const k = iso(d);
+      const h = desk.history[k] ?? { calls: 0, images: 0, jobs: 0 };
+      return { day: d.toLocaleDateString(undefined, { day: "numeric", month: "short" }), ...h };
+    });
+  }, [desk.history, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const total14 = activity.reduce((a, d) => a + d[series], 0);
+
+  const checks: { label: string; done: boolean; tab: TabId }[] = [
+    { label: "Gemini key", done: ok(desk.apiKey), tab: "brief" },
+    { label: "Groq key", done: ok(desk.groqKey), tab: "brief" },
+    { label: "NVIDIA key", done: ok(desk.nimKey), tab: "brief" },
+    { label: "Your own flow", done: desk.flows.length > 0, tab: "ask" },
+    { label: "An account connected", done: ready.length > 0, tab: "connect" },
+    { label: "First job printed", done: projects.length > 0 || Boolean(desk.current), tab: "ask" },
+    { label: "Results logged", done: logged.length > 0, tab: "loop" },
   ];
   const doneCount = checks.filter((c) => c.done).length;
+  const pct = Math.round((doneCount / checks.length) * 100);
+
+  const top = [...logged].sort((a, b) => (b.metrics?.saves ?? 0) - (a.metrics?.saves ?? 0)).slice(0, 5);
+  const filtered = q.trim() ? projects.filter((p) => p.brief.topic.toLowerCase().includes(q.trim().toLowerCase())) : projects;
+
+  // Calendar for this month: which days had work, and was it posted.
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  const daysIn = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7; // Monday first
+  const byDay = new Map<number, { posted: number; drafts: number }>();
+  for (const p of projects) {
+    const d = new Date(p.createdAt);
+    if (d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear()) continue;
+    const cur = byDay.get(d.getDate()) ?? { posted: 0, drafts: 0 };
+    if (p.status === "posted") cur.posted++;
+    else cur.drafts++;
+    byDay.set(d.getDate(), cur);
+  }
+
+  const engineBars = [
+    { name: "Gemini", calls: u.gemini, on: ok(desk.apiKey), fill: C.blue },
+    { name: "Groq", calls: u.groq, on: ok(desk.groqKey), fill: C.coral },
+    { name: "NVIDIA", calls: u.nim, on: ok(desk.nimKey), fill: C.mint },
+  ];
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="grid gap-6 border-b-2 border-ink pb-6 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div className="flex flex-col gap-5">
+      {/* Top bar */}
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="label">
-            Press room · {now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
-          </p>
-          <h1 className="mt-2 font-display text-[3.5rem] italic leading-[0.9] tracking-tight md:text-8xl">{greeting(now)}.</h1>
-          <p className="mt-3 font-mono text-[0.8125rem] tabular-nums text-muted">
-            {drafts} draft{drafts === 1 ? "" : "s"} · {posted} posted · {desk.flows.length} saved flow{desk.flows.length === 1 ? "" : "s"} ·{" "}
-            {u.gemini + u.groq + u.nim} AI call{u.gemini + u.groq + u.nim === 1 ? "" : "s"} today
-          </p>
+          <p className="text-sm font-medium text-muted">{now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="font-display text-4xl leading-tight tracking-tight md:text-5xl">{greeting(now)}.</h1>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row lg:flex-col lg:items-stretch">
-          <button type="button" className={`${primaryBtn} min-h-14 px-6 text-base`} onClick={() => goTo("ask")}>
-            New job →
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 sm:w-72 sm:flex-none">
+            <Search className="size-4 text-muted" aria-hidden="true" />
+            <span className="sr-only">Search your posts</span>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your posts…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
+          </label>
+          <button type="button" onClick={() => goTo("ask")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-cobalt px-5 font-semibold text-on-cobalt shadow-[0_12px_24px_-12px_var(--color-cobalt)] transition-transform hover:-translate-y-px active:translate-y-px">
+            <Sparkles className="size-4" aria-hidden="true" /> New job
           </button>
-          <div className="grid grid-cols-3 gap-2">
-            <button type="button" className={`${quietBtn} min-h-10 text-[0.6875rem]`} onClick={() => goTo("brief")}>
-              Keys
-            </button>
-            <button type="button" className={`${quietBtn} min-h-10 text-[0.6875rem]`} onClick={() => goTo("connect")}>
-              Accounts
-            </button>
-            <button type="button" className={`${quietBtn} min-h-10 text-[0.6875rem]`} onClick={() => goTo("loop")}>
-              Results
-            </button>
-          </div>
         </div>
       </header>
 
+      {/* KPI tiles */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Tile label="Posts made" value={String(projects.length)} sub={`${thisWeek} this week`} bg={C.yellow} fg="#1f1a05" icon={<FileText className="size-4" />} />
+        <Tile label="Posted" value={String(posted.length)} sub={`${projects.length - posted.length} drafts waiting`} bg={C.coral} fg="#ffffff" icon={<Send className="size-4" />} />
+        <Tile label="Total reach" value={reach.toLocaleString()} sub={`${logged.length} results logged`} bg={C.blue} fg="#ffffff" icon={<Users className="size-4" />} />
+        <Tile label="Save rate" value={`${reach ? ((saves / reach) * 100).toFixed(1) : "0"}%`} sub={`${saves.toLocaleString()} saves`} bg={C.navy} fg="#ffffff" icon={<TrendingUp className="size-4" />} />
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-7">
-          <Card title="Ready to print?" label={`Setup · ${doneCount} of ${checks.length} done`}>
-            <div className="h-2 overflow-hidden rounded-full border border-ink bg-bg" aria-hidden="true">
-              <div className="h-full bg-cobalt transition-[width] duration-500" style={{ width: `${(doneCount / checks.length) * 100}%` }} />
-            </div>
-            <ul className="flex flex-col divide-y divide-dashed divide-line">
-              {checks.map((c) => (
-                <li key={c.label} className="flex items-center gap-3 py-2.5">
-                  <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full border font-mono text-xs ${c.done ? "border-ink bg-ink text-bg" : "border-line text-muted"}`}>
-                    {c.done ? "✓" : ""}
-                  </span>
-                  <span className={`flex-1 text-sm ${c.done ? "text-muted line-through decoration-line" : ""}`}>{c.label}</span>
-                  {!c.done ? (
-                    <button type="button" className="font-mono text-[0.75rem] uppercase tracking-[0.08em] underline-offset-4 hover:underline" onClick={() => goTo(c.tab)}>
-                      {c.fix} →
-                    </button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card title="Recent work" label={`Library · ${projects.length} saved`}>
-            {projects.length === 0 && !desk.current ? (
-              <div className="rounded-lg border border-dashed border-line bg-bg p-6 text-center">
-                <p className="font-display text-2xl italic">Nothing printed yet.</p>
-                <p className="mt-1 text-sm text-muted">Type a topic like “oven 2026”, tick a few platforms, press Print. About a minute.</p>
-                <button type="button" className={`${quietBtn} mt-4`} onClick={() => goTo("ask")}>
-                  Start a job
+        {/* Activity */}
+        <Panel
+          title="Activity"
+          icon={<TrendingUp className="size-4 text-muted" aria-hidden="true" />}
+          className="lg:col-span-8"
+          action={
+            <div role="radiogroup" aria-label="Activity series" className="flex gap-1 rounded-lg bg-bg p-1">
+              {(["calls", "jobs", "images"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={series === s}
+                  onClick={() => setSeries(s)}
+                  className={`rounded-md px-3 py-1 text-[0.8125rem] font-semibold capitalize ${series === s ? "bg-surface shadow-sm" : "text-muted"}`}
+                >
+                  {s === "calls" ? "AI calls" : s}
                 </button>
-              </div>
-            ) : (
-              <ul className="flex flex-col divide-y divide-dashed divide-line">
-                {desk.current && !desk.current.id ? (
-                  <li className="flex items-center gap-3 py-3">
-                    <span className="rounded border border-cobalt px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.1em]">On the press</span>
-                    <span className="flex-1 truncate">{desk.current.brief.topic || "Untitled"}</span>
-                    <button type="button" className="font-mono text-[0.75rem] uppercase underline-offset-4 hover:underline" onClick={() => goTo("slides")}>
-                      Open →
-                    </button>
-                  </li>
-                ) : null}
-                {projects.slice(0, 6).map((p) => (
-                  <li key={p.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 py-3">
-                    <button type="button" className="truncate text-left hover:underline" onClick={() => desk.openProject(p.id)}>
-                      {p.brief.topic || "Untitled"}
-                    </button>
-                    <span className={`font-mono text-[0.625rem] uppercase tracking-[0.1em] ${p.status === "posted" ? "text-ink" : "text-muted"}`}>{p.status}</span>
-                    <span className="font-mono text-[0.6875rem] tabular-nums text-muted">
-                      {formatLabel(p.brief.format)} · {new Date(p.createdAt).toLocaleDateString()}
-                      {p.metrics ? ` · ${p.metrics.reach.toLocaleString()} reach · ${p.metrics.saves} saves` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="text-[0.75rem] text-muted">On the laptop, this will also list everything saved in your Paperloop folders.</p>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <Card title="Engines today" label="Three keys · each with a job">
-            <dl className="grid grid-cols-5 divide-x divide-line rounded-lg border border-ink bg-bg font-mono">
-              {[
-                ["Gemini", u.gemini, ok(desk.apiKey)],
-                ["Groq", u.groq, ok(desk.groqKey)],
-                ["NVIDIA", u.nim, ok(desk.nimKey)],
-                ["Images", u.images, ok(desk.nimKey)],
-                ["Swaps", u.switches, true],
-              ].map(([label, n, on]) => (
-                <div key={label as string} className="px-2 py-2.5">
-                  <dt className="text-[0.5625rem] uppercase tracking-[0.12em] text-muted">{label as string}</dt>
-                  <dd className={`mt-1 text-2xl tabular-nums ${on ? "" : "text-muted"}`}>{on ? (n as number) : "—"}</dd>
-                </div>
               ))}
-            </dl>
-            <ul className="flex flex-col gap-1 text-sm">
-              {ROLES.map((r) => (
-                <li key={r.id} className="flex justify-between gap-2">
-                  <span className="text-muted">{r.label}</span>
-                  <span className="font-mono text-[0.8125rem]">{NAME[desk.roles[r.id]]}</span>
+            </div>
+          }
+        >
+          <p className="-mt-2 text-sm text-muted">
+            <span className="text-2xl font-extrabold tabular-nums text-ink">{total14}</span> in the last 14 days
+          </p>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={activity} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="act" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-cobalt)" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="var(--color-cobalt)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                <XAxis dataKey="day" tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} interval={1} />
+                <YAxis allowDecimals={false} tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--color-line)", fontSize: 12 }} />
+                <Area type="monotone" dataKey={series} stroke="var(--color-cobalt)" strokeWidth={3} fill="url(#act)" dot={false} activeDot={{ r: 5 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          {total14 === 0 ? <p className="text-[0.8125rem] text-muted">Your activity shows up here as you print.</p> : null}
+        </Panel>
+
+        {/* Setup donut */}
+        <Panel title="Ready to print" icon={<Sparkles className="size-4 text-muted" aria-hidden="true" />} className="lg:col-span-4">
+          <div className="flex items-center gap-4">
+            <div className="relative size-32 shrink-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={[{ v: doneCount }, { v: checks.length - doneCount }]} dataKey="v" innerRadius="72%" outerRadius="100%" startAngle={90} endAngle={-270} stroke="none">
+                    <Cell fill="var(--color-cobalt)" />
+                    <Cell fill="var(--color-line)" />
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+              <p className="absolute inset-0 grid place-items-center text-2xl font-extrabold tabular-nums">{pct}%</p>
+            </div>
+            <p className="text-sm text-muted">
+              <span className="font-bold text-ink">
+                {doneCount} of {checks.length}
+              </span>{" "}
+              set up. Finish the rest and every job runs on all three engines.
+            </p>
+          </div>
+          <ul className="flex flex-col gap-1.5">
+            {checks
+              .filter((c) => !c.done)
+              .slice(0, 4)
+              .map((c) => (
+                <li key={c.label}>
+                  <button type="button" onClick={() => goTo(c.tab)} className="flex w-full items-center justify-between rounded-md bg-bg px-3 py-2 text-left text-sm hover:bg-line/60">
+                    {c.label}
+                    <ArrowUpRight className="size-4 text-muted" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            {doneCount === checks.length ? <li className="text-sm font-semibold">All set. Go make something.</li> : null}
+          </ul>
+        </Panel>
+
+        {/* Top performers */}
+        <Panel title="Top performers" icon={<Trophy className="size-4 text-muted" aria-hidden="true" />} className="lg:col-span-5" action={<button type="button" onClick={() => goTo("loop")} className="text-[0.8125rem] font-semibold text-cobalt">Log results</button>}>
+          {top.length ? (
+            <ol className="flex flex-col gap-2">
+              {top.map((p, i) => {
+                const rate = p.metrics!.reach ? (p.metrics!.saves / p.metrics!.reach) * 100 : 0;
+                return (
+                  <li key={p.id}>
+                    <button type="button" onClick={() => desk.openProject(p.id)} className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-bg">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: [C.yellow, C.coral, C.blue, C.mint, C.violet][i], color: i === 0 ? "#1f1a05" : "#fff" }}>
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{p.brief.topic}</span>
+                        <span className="text-[0.75rem] text-muted">
+                          {formatLabel(p.brief.format)} · {p.metrics!.reach.toLocaleString()} reach
+                        </span>
+                      </span>
+                      <span className="rounded-full bg-bg px-2.5 py-1 text-[0.75rem] font-bold tabular-nums">{p.metrics!.saves} saves</span>
+                      <span className="w-12 text-right text-[0.75rem] font-semibold tabular-nums text-muted">{rate.toFixed(1)}%</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="rounded-md bg-bg p-4 text-sm text-muted">Log reach and saves on the Loop tab a day after posting; your best posts rank here.</p>
+          )}
+          {best ? (
+            <p className="rounded-md bg-bg p-3 text-sm">
+              <span className="font-bold">Make more {formatLabel(best)}.</span> {tip?.body ?? ""}
+            </p>
+          ) : null}
+        </Panel>
+
+        {/* Calendar */}
+        <Panel title={now.toLocaleDateString(undefined, { month: "long", year: "numeric" })} icon={<CalendarDays className="size-4 text-muted" aria-hidden="true" />} className="lg:col-span-4">
+          <div className="grid grid-cols-7 gap-1 text-center text-[0.6875rem] font-semibold text-muted">
+            {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+              <span key={i}>{d}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {Array.from({ length: lead }, (_, i) => (
+              <span key={`b${i}`} />
+            ))}
+            {Array.from({ length: daysIn }, (_, i) => {
+              const day = i + 1;
+              const w = byDay.get(day);
+              const isToday = day === now.getDate();
+              return (
+                <span
+                  key={day}
+                  title={w ? `${w.posted} posted, ${w.drafts} draft(s)` : undefined}
+                  className={`relative grid aspect-square place-items-center rounded-md text-[0.8125rem] tabular-nums ${isToday ? "bg-ink font-bold text-surface" : w ? "bg-bg font-semibold" : "text-muted"}`}
+                >
+                  {day}
+                  {w ? (
+                    <span className="absolute bottom-1 flex gap-0.5">
+                      {w.posted ? <i className="size-1.5 rounded-full" style={{ background: C.coral }} /> : null}
+                      {w.drafts ? <i className="size-1.5 rounded-full" style={{ background: C.yellow }} /> : null}
+                    </span>
+                  ) : null}
+                </span>
+              );
+            })}
+          </div>
+          <p className="flex gap-4 text-[0.75rem] text-muted">
+            <span className="flex items-center gap-1.5">
+              <i className="size-2 rounded-full" style={{ background: C.coral }} /> posted
+            </span>
+            <span className="flex items-center gap-1.5">
+              <i className="size-2 rounded-full" style={{ background: C.yellow }} /> draft
+            </span>
+          </p>
+        </Panel>
+
+        {/* Engines */}
+        <Panel title="Engines today" className="lg:col-span-3">
+          <div className="h-32">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={engineBars} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
+                <XAxis dataKey="name" tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip cursor={{ fill: "var(--color-bg)" }} contentStyle={{ borderRadius: 12, border: "1px solid var(--color-line)", fontSize: 12 }} />
+                <Bar dataKey="calls" radius={[8, 8, 8, 8]} barSize={22}>
+                  {engineBars.map((e) => (
+                    <Cell key={e.name} fill={e.on ? e.fill : "var(--color-line)"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="flex flex-col gap-1 text-[0.8125rem]">
+            {ROLES.map((r) => (
+              <li key={r.id} className="flex justify-between gap-2">
+                <span className="text-muted">{r.label}</span>
+                <span className="font-semibold">{NAME[desk.roles[r.id]]}</span>
+              </li>
+            ))}
+            <li className="flex justify-between gap-2">
+              <span className="text-muted">Images today</span>
+              <span className="font-semibold tabular-nums">{u.images}</span>
+            </li>
+          </ul>
+        </Panel>
+
+        {/* Recent work */}
+        <Panel title="Recent work" icon={<FileText className="size-4 text-muted" aria-hidden="true" />} className="lg:col-span-7">
+          {filtered.length ? (
+            <ul className="flex flex-col divide-y divide-line">
+              {filtered.slice(0, 6).map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => desk.openProject(p.id)} className="flex w-full items-center gap-3 py-2.5 text-left hover:opacity-80">
+                    <span
+                      className="grid size-10 shrink-0 place-items-center rounded-md text-sm font-bold"
+                      style={{ background: [C.yellow, C.coral, C.blue, C.mint, C.violet][(p.brief.topic.charCodeAt(0) || 0) % 5], color: "#fff" }}
+                    >
+                      {(p.brief.topic.trim()[0] ?? "?").toUpperCase()}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{p.brief.topic || "Untitled"}</span>
+                      <span className="text-[0.75rem] text-muted">
+                        {formatLabel(p.brief.format)} · {new Date(p.createdAt).toLocaleDateString()}
+                      </span>
+                    </span>
+                    <span
+                      className="rounded-full px-2.5 py-1 text-[0.6875rem] font-bold"
+                      style={p.status === "posted" ? { background: C.mint, color: "#05301f" } : { background: C.yellow, color: "#1f1a05" }}
+                    >
+                      {p.status === "posted" ? "Posted" : "Draft"}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
-          </Card>
+          ) : (
+            <p className="rounded-md bg-bg p-4 text-sm text-muted">{q ? "Nothing matches that search." : "Nothing printed yet. Type a topic like “oven 2026” and press Print."}</p>
+          )}
+        </Panel>
 
-          <Card title="Your flows" label={desk.flows.length ? "Saved" : "Built-in (save your own on Ask)"}>
-            <ul className="flex flex-col gap-2">
-              {flows.slice(0, 5).map((f) => {
+        {/* Flows + promo */}
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <Panel title="Your flows" action={<button type="button" onClick={() => goTo("ask")} className="text-[0.8125rem] font-semibold text-cobalt">Edit</button>}>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {flows.slice(0, 4).map((f) => {
                 const active = desk.flow.id === f.id;
                 return (
-                  <li key={f.id} className="flex items-center gap-3 rounded-md border border-line bg-bg px-3 py-2">
-                    <span className="flex-1">
-                      <span className="block text-sm">{f.name}</span>
-                      <span className="font-mono text-[0.6875rem] text-muted">{f.boxes.filter((b) => b.enabled).length} steps</span>
-                    </span>
-                    {active ? (
-                      <span className="font-mono text-[0.625rem] uppercase tracking-[0.1em]">● In use</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="font-mono text-[0.75rem] uppercase underline-offset-4 hover:underline"
-                        onClick={() => {
-                          desk.patch({ flow: structuredClone(f) });
-                          goTo("ask");
-                        }}
-                      >
-                        Use →
-                      </button>
-                    )}
+                  <li key={f.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        desk.patch({ flow: structuredClone(f) });
+                        goTo("ask");
+                      }}
+                      className={`flex w-full flex-col gap-1 rounded-md border p-3 text-left transition-colors ${active ? "border-cobalt bg-bg" : "border-line hover:border-muted"}`}
+                    >
+                      <span className="truncate text-sm font-semibold">{f.name}</span>
+                      <span className="text-[0.75rem] text-muted">
+                        {f.boxes.filter((b) => b.enabled).length} steps{active ? " · in use" : ""}
+                      </span>
+                    </button>
                   </li>
                 );
               })}
             </ul>
-          </Card>
-
-          <Card title="What's working" label={`Loop · ${logged.length} result${logged.length === 1 ? "" : "s"} logged`}>
-            {logged.length ? (
-              <>
-                <dl className="grid grid-cols-3 gap-2 font-mono">
-                  <div>
-                    <dt className="text-[0.625rem] uppercase tracking-[0.12em] text-muted">Reach</dt>
-                    <dd className="text-2xl tabular-nums">{reach.toLocaleString()}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[0.625rem] uppercase tracking-[0.12em] text-muted">Saves</dt>
-                    <dd className="text-2xl tabular-nums">{saves.toLocaleString()}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[0.625rem] uppercase tracking-[0.12em] text-muted">Save rate</dt>
-                    <dd className="text-2xl tabular-nums">{reach ? ((saves / reach) * 100).toFixed(1) : "0"}%</dd>
-                  </div>
-                </dl>
-                {best ? <p className="text-sm">Next, make another <span className="font-medium">{formatLabel(best)}</span>.</p> : null}
-              </>
-            ) : null}
-            <ul className="flex flex-col gap-2">
-              {notes.map((n) => (
-                <li key={n.title} className="border-l-2 border-ink pl-3">
-                  <p className="text-sm font-medium">{n.title}</p>
-                  <p className="text-[0.8125rem] text-muted">{n.body}</p>
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card title="Accounts" label={`${ready.length} connected`}>
-            {ready.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {ready.map((a) => (
-                  <li key={a.id} className="rounded-md border border-ink/70 bg-bg px-2.5 py-1 font-mono text-[0.75rem]">
-                    {platformInfo(a.platform)?.name.split(" ")[0]} · {a.name}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">None yet. Telegram takes about 2 minutes and needs no approval.</p>
-            )}
-            <button type="button" className={`${quietBtn} self-start`} onClick={() => goTo("connect")}>
-              Manage accounts
-            </button>
-          </Card>
+          </Panel>
+          <section className="relative overflow-hidden rounded-lg p-5 text-white" style={{ background: C.navy }} aria-label="Accounts">
+            <span aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full" style={{ background: C.coral, opacity: 0.9 }} />
+            <span aria-hidden="true" className="absolute -bottom-12 right-16 size-28 rounded-full" style={{ background: C.yellow, opacity: 0.85 }} />
+            <div className="relative max-w-[70%]">
+              <p className="text-lg font-bold">{ready.length ? `${ready.length} account${ready.length === 1 ? "" : "s"} connected` : "Post from Paperloop"}</p>
+              <p className="mt-1 text-sm text-white/75">
+                {ready.length ? ready.map((a) => a.name).join(", ") : "Connect Telegram in 2 minutes. No approval needed, and it becomes your phone remote later."}
+              </p>
+              <button type="button" onClick={() => goTo("connect")} className="mt-4 rounded-md bg-white px-4 py-2 text-sm font-bold text-[#0f172a]">
+                {ready.length ? "Manage" : "Connect"}
+              </button>
+            </div>
+          </section>
         </div>
       </div>
     </div>
