@@ -120,6 +120,17 @@ YouTube description).
    live checklist; scheduled recipes + Telegram phone remote (laptop); mic button on the topic box.
 7. Later: slide editor, handraw-style designs, Google/Meta analytics, posting schedule, node canvas.
 
+## What the cloud can't do (waits for the owner's laptop)
+
+Cloud sessions (owner's office PC) cannot:
+- Reach most websites: news search (GDELT), article reading, semrush.com, Google search pages, Etsy and Amazon pages,
+  Telegram / Bluesky / Discord posting. (The Gemini API is reachable.)
+- Make real calls to NVIDIA and Groq. Gemini works from the cloud.
+- Touch the owner's files: folder saving, reading image folders, writing tags into images.
+- Run laptop tools: yt-dlp, exiftool, the research browser, Claude in Chrome.
+
+So in the cloud: build + test with stand-ins; real checks happen on the laptop. Say clearly which is which.
+
 ## Known limits
 
 - Cloud sessions block most of the internet: GDELT, news sites, Telegram, Bluesky and Discord can't be tested
