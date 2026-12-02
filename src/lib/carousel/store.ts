@@ -480,3 +480,35 @@ function cleanProduct(raw: unknown): Product | null {
     createdAt: Number(o.createdAt) || Date.now(),
   };
 }
+
+// --- Backup / Restore --------------------------------------------------------------
+
+const SECRET_FIELDS = ["apiKey", "groqKey", "nimKey"] as const;
+
+/** Everything saved, minus API keys, as a downloadable JSON string. */
+export function backupJson(): string {
+  const snap = snapshot(useDesk.getState()) as Record<string, unknown>;
+  for (const k of SECRET_FIELDS) delete snap[k];
+  return JSON.stringify({ paperloopBackup: 1, savedAt: new Date().toISOString(), data: snap }, null, 2);
+}
+
+/** Load a backup file. Keeps this computer's keys. Returns a short summary, or throws a plain-English error. */
+export function restoreBackup(text: string): string {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't a Paperloop backup (not readable).");
+  }
+  const o = parsed as { paperloopBackup?: number; data?: Record<string, unknown> };
+  if (o?.paperloopBackup !== 1 || !o.data || typeof o.data !== "object") throw new Error("That file isn't a Paperloop backup.");
+  const data = { ...o.data };
+  for (const k of SECRET_FIELDS) delete data[k];
+  const cur = useDesk.getState();
+  const keep = { apiKey: cur.apiKey, groqKey: cur.groqKey, nimKey: cur.nimKey };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, ...keep }));
+  useDesk.setState({ hydrated: false });
+  hydrateDesk();
+  const s = useDesk.getState();
+  return `Restored ${s.work.length} work items, ${s.projects.length} carousels, ${s.flows.length} flows, ${s.ideas.length} ideas, ${s.products.length} products.`;
+}

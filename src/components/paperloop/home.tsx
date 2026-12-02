@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowUpRight, CalendarDays, FileText, Search, Send, Sparkles, TrendingUp, Trophy, Users } from "lucide-react";
 import { useConnections } from "@/components/paperloop/connections";
+import { SystemCard } from "@/components/paperloop/system-card";
 import { platformInfo } from "@/lib/connect/registry";
 import { NAME, ROLES } from "@/lib/carousel/engines";
 import { deskNotes, loggedProjects, nextFormat } from "@/lib/carousel/insights";
@@ -415,6 +416,7 @@ export function HomeTab({ goTo }: { goTo: (tab: TabId) => void }) {
             </div>
           </section>
         </div>
+        <SystemCard className="lg:col-span-12" />
       </div>
     </div>
   );
