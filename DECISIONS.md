@@ -200,3 +200,7 @@ Newest at the bottom. One line per decision, with the reason.
   real **dashboard Home**: 4 coloured KPI tiles, 14-day Activity chart (AI calls / jobs / images, new `history` in the
   store), setup donut, Top performers by saves, month calendar of posted/draft work, engine bars, recent work with
   search, flows, accounts promo card. Riso kept as a switchable theme.
+- **Built: 10 switchable themes** for the owner's moods: Studio (1st reference), Peach (2nd reference, Apple-smooth),
+  Glass, Midnight, Swiss, Retro, Future, Neon, Cyberpunk (original take on the genre, no game branding), Riso. Smooth
+  colour fade when switching; swatch picker in the sidebar + compact picker in the phone header. Previews in
+  preview/themes (all-themes.png).

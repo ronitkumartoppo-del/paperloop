@@ -146,8 +146,8 @@ export function HomeTab({ goTo }: { goTo: (tab: TabId) => void }) {
       {/* KPI tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Tile label="Posts made" value={String(projects.length)} sub={`${thisWeek} this week`} bg={C.yellow} fg="#1f1a05" icon={<FileText className="size-4" />} />
-        <Tile label="Posted" value={String(posted.length)} sub={`${projects.length - posted.length} drafts waiting`} bg={C.coral} fg="#ffffff" icon={<Send className="size-4" />} />
-        <Tile label="Total reach" value={reach.toLocaleString()} sub={`${logged.length} results logged`} bg={C.blue} fg="#ffffff" icon={<Users className="size-4" />} />
+        <Tile label="Posted" value={String(posted.length)} sub={`${projects.length - posted.length} drafts waiting`} bg={C.coral} fg="var(--color-on-cobalt)" icon={<Send className="size-4" />} />
+        <Tile label="Total reach" value={reach.toLocaleString()} sub={`${logged.length} results logged`} bg={C.blue} fg="var(--tile-blue-fg, #ffffff)" icon={<Users className="size-4" />} />
         <Tile label="Save rate" value={`${reach ? ((saves / reach) * 100).toFixed(1) : "0"}%`} sub={`${saves.toLocaleString()} saves`} bg={C.navy} fg="#ffffff" icon={<TrendingUp className="size-4" />} />
       </div>
 

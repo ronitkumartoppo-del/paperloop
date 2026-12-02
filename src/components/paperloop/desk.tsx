@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Bar,
@@ -28,6 +28,8 @@ import { ConnectionsTab } from "@/components/paperloop/connections";
 import { EnginesPanel } from "@/components/paperloop/engines-panel";
 import { AskTab } from "@/components/paperloop/ask";
 import { HomeTab } from "@/components/paperloop/home";
+import { ThemePicker } from "@/components/paperloop/theme-picker";
+import { applyTheme } from "@/lib/carousel/themes";
 import { copyText, field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { SlideCanvas } from "@/components/paperloop/slide-canvas";
 import { downloadPack, downloadSlide } from "@/components/paperloop/export-deck";
@@ -113,8 +115,10 @@ export function Desk() {
     hydrateDesk();
   }, []);
 
+  const firstTheme = useRef(true);
   useEffect(() => {
-    document.documentElement.dataset.theme = desk.theme;
+    applyTheme(desk.theme, !firstTheme.current);
+    firstTheme.current = false;
   }, [desk.theme]);
 
   const { brief, current, projects, tab } = desk;
@@ -233,21 +237,7 @@ export function Desk() {
         </nav>
         <div className="mt-auto flex flex-col gap-2">
           <p className="label">Theme</p>
-          <div role="radiogroup" aria-label="Theme" className="grid grid-cols-2 gap-1 rounded-lg border border-line p-1">
-            {(["studio", "riso"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="radio"
-                aria-checked={desk.theme === t}
-                aria-current={desk.theme === t ? "page" : undefined}
-                onClick={() => desk.patch({ theme: t })}
-                className="nav-item min-h-8 rounded-md text-[0.75rem] capitalize"
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+          <ThemePicker value={desk.theme} onChange={(t) => desk.patch({ theme: t })} />
           <p className="label leading-relaxed">Keys stay on this computer</p>
         </div>
       </aside>
@@ -255,7 +245,7 @@ export function Desk() {
       <div className="md:pl-60">
         <header className="shell-header sticky top-0 z-10 flex items-baseline justify-between border-b border-ink bg-bg/95 px-4 py-3 backdrop-blur md:hidden">
           <p className="font-display text-3xl italic leading-none">Paperloop</p>
-          <p className="label">Content press</p>
+          <ThemePicker compact value={desk.theme} onChange={(t) => desk.patch({ theme: t })} />
         </header>
 
         <main className={`mx-auto flex w-full ${tab === "home" ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>

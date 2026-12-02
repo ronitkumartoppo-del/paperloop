@@ -281,10 +281,186 @@
 }
 
 /* ===========================================================================
-   STUDIO theme (default): modern dashboard look. Dark sidebar, soft canvas,
-   white rounded cards with soft shadows, one coral accent, Plus Jakarta Sans.
-   The Riso theme above stays available (html[data-theme="riso"]).
+   MODERN THEMES. Every theme except "riso" shares this structure; each theme
+   below only sets variables (colours, fonts, radius, card + sidebar style).
+   Rules are unlayered so they beat Tailwind utilities.
    ========================================================================= */
+html:not([data-theme="riso"]) {
+  --radius-card: 1.125rem;
+  --radius-sm: 0.75rem;
+  --card-bg: var(--color-surface);
+  --card-border: transparent;
+  --card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 30px -14px rgb(16 24 40 / 0.18);
+  --card-blur: none;
+  --display-weight: 700;
+  --display-spacing: -0.025em;
+  --display-transform: none;
+  --display-shadow: none;
+  --press-shadow: 0 14px 30px -12px color-mix(in srgb, var(--color-cobalt) 70%, transparent);
+  --side-bg: #0f172a;
+  --side-fg: #e2e8f0;
+  --side-muted: #94a3b8;
+  --side-hover: #1e293b;
+  --side-line: #1e293b;
+  --font-mono: var(--font-sans);
+}
+html:not([data-theme="riso"]) body {
+  background-image: var(--page-art, none);
+  background-color: var(--color-bg);
+  background-attachment: fixed;
+}
+html:not([data-theme="riso"]) .font-display {
+  font-style: normal;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-spacing);
+  text-transform: var(--display-transform);
+  text-shadow: var(--display-shadow);
+}
+html:not([data-theme="riso"]) .label {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+}
+html:not([data-theme="riso"]) button,
+html:not([data-theme="riso"]) input,
+html:not([data-theme="riso"]) select {
+  font-family: var(--font-sans);
+}
+html:not([data-theme="riso"]) .uppercase:not(.label) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+html:not([data-theme="riso"]) .rounded-lg {
+  border-radius: var(--radius-card);
+}
+html:not([data-theme="riso"]) .rounded-md {
+  border-radius: var(--radius-sm);
+}
+html:not([data-theme="riso"]) .border-ink,
+html:not([data-theme="riso"]) .border-ink\/80,
+html:not([data-theme="riso"]) .border-ink\/70,
+html:not([data-theme="riso"]) .border-ink\/50 {
+  border-color: var(--color-line);
+}
+html:not([data-theme="riso"]) .sheet {
+  background: var(--card-bg);
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease;
+}
+html:not([data-theme="riso"]) .regmark::before,
+html:not([data-theme="riso"]) .regmark::after {
+  display: none;
+}
+html:not([data-theme="riso"]) :focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  box-shadow: none;
+}
+html:not([data-theme="riso"]) .press-key {
+  border: 0;
+  border-radius: calc(var(--radius-card) + 0.125rem);
+  color: var(--color-on-cobalt);
+  background: var(--color-cobalt);
+  box-shadow: var(--press-shadow);
+}
+html:not([data-theme="riso"]) .press-key .key-word {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 1.75rem;
+  text-transform: var(--display-transform);
+}
+html:not([data-theme="riso"]) .press-key .key-led {
+  background: var(--color-on-cobalt);
+}
+html:not([data-theme="riso"]) .press-key:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+html:not([data-theme="riso"]) .press-key:not(:disabled):active,
+html:not([data-theme="riso"]) .press-key[data-busy="true"] {
+  transform: translateY(1px) scale(0.995);
+}
+html:not([data-theme="riso"]) .press-key:disabled:not([data-busy="true"]) {
+  background: var(--color-line);
+  color: var(--color-muted);
+  box-shadow: none;
+}
+html:not([data-theme="riso"]) .slot {
+  background: var(--side-bg);
+  box-shadow: none;
+}
+html:not([data-theme="riso"]) .tape {
+  background: var(--card-bg);
+  border-color: var(--color-line);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  box-shadow: var(--card-shadow);
+}
+html:not([data-theme="riso"]) .tape[data-done="true"]::after {
+  display: none;
+}
+html:not([data-theme="riso"]) .shell-sidebar {
+  background: var(--side-bg);
+  color: var(--side-fg);
+  border-right: 1px solid var(--side-line);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+}
+html:not([data-theme="riso"]) .shell-sidebar .label,
+html:not([data-theme="riso"]) .shell-sidebar .text-muted {
+  color: var(--side-muted);
+}
+html:not([data-theme="riso"]) .shell-sidebar .border-line {
+  border-color: var(--side-line);
+}
+html:not([data-theme="riso"]) .shell-sidebar .font-display {
+  font-size: 2.1rem;
+  line-height: 1.05;
+}
+html:not([data-theme="riso"]) .nav-item {
+  color: var(--side-muted);
+  border-radius: var(--radius-sm);
+}
+html:not([data-theme="riso"]) .nav-item:hover {
+  background: var(--side-hover);
+  color: var(--side-fg);
+}
+html:not([data-theme="riso"]) .nav-item[aria-current="page"] {
+  background: var(--color-cobalt);
+  color: var(--color-on-cobalt);
+  box-shadow: var(--press-shadow);
+}
+html:not([data-theme="riso"]) .nav-item[aria-current="page"] .nav-dot {
+  display: none;
+}
+html:not([data-theme="riso"]) .dock {
+  background: var(--card-bg);
+  border-top: 1px solid var(--color-line);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+}
+html:not([data-theme="riso"]) .shell-header {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Smooth theme switch: colours fade instead of snapping (added briefly by JS). */
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    fill 0.45s ease,
+    stroke 0.45s ease !important;
+}
+
+/* ---- Studio: dashboard, dark navy sidebar, coral ---------------------------- */
 html[data-theme="studio"] {
   --color-bg: #eef0f5;
   --color-surface: #ffffff;
@@ -298,145 +474,354 @@ html[data-theme="studio"] {
   --color-clay: #dc2626;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --studio-navy: #0f172a;
-  --studio-navy-2: #1e293b;
   --studio-yellow: #ffd23f;
   --studio-blue: #3b82f6;
   --studio-mint: #34d399;
   --studio-violet: #8b5cf6;
+  --studio-navy: #0f172a;
 }
-html[data-theme="studio"] body {
-  background-image: none;
-  background-color: var(--color-bg);
+
+/* ---- Peach: warm, soft, Apple-smooth (owner's 2nd reference) ------------------ */
+html[data-theme="peach"] {
+  --color-bg: #f2c9b3;
+  --color-surface: #fff8f1;
+  --color-ink: #2b211c;
+  --color-muted: #8a7468;
+  --color-line: #f0e1d4;
+  --color-cobalt: #f0a500;
+  --color-on-cobalt: #2b211c;
+  --color-mustard: #fff0c8;
+  --color-on-mustard: #2b211c;
+  --color-clay: #c2410c;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Manrope", ui-sans-serif, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Manrope", ui-sans-serif, sans-serif;
+  --page-art: radial-gradient(1200px 700px at 85% -10%, #f9dccb 0%, transparent 60%), radial-gradient(900px 600px at -10% 110%, #eaa98d 0%, transparent 60%);
+  --radius-card: 1.75rem;
+  --radius-sm: 1rem;
+  --card-shadow: 0 1px 1px rgb(120 60 30 / 0.04), 0 24px 48px -28px rgb(120 60 30 / 0.35);
+  --side-bg: #fff8f1;
+  --side-fg: #2b211c;
+  --side-muted: #8a7468;
+  --side-hover: #f7ebe0;
+  --side-line: #f0e1d4;
+  --studio-yellow: #ffcf5a;
+  --studio-blue: #6c8cff;
+  --studio-mint: #6fcf97;
+  --studio-violet: #c39bff;
+  --studio-navy: #2b211c;
 }
-html[data-theme="studio"] .font-display {
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+
+/* ---- Glass: Apple visionOS-style frosted cards over a soft colour wash -------- */
+html[data-theme="glass"] {
+  --color-bg: #dfe8f1;
+  --color-surface: rgb(255 255 255 / 0.62);
+  --color-ink: #0b1220;
+  --color-muted: #4f5d70;
+  --color-line: rgb(255 255 255 / 0.7);
+  --color-cobalt: #0a84ff;
+  --color-on-cobalt: #ffffff;
+  --color-mustard: rgb(255 244 214 / 0.8);
+  --color-on-mustard: #3b2f0a;
+  --color-clay: #e5484d;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Manrope", ui-sans-serif, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Manrope", ui-sans-serif, sans-serif;
+  --page-art: radial-gradient(900px 600px at 10% 10%, #7dd3fc 0%, transparent 55%), radial-gradient(800px 600px at 90% 20%, #fcd34d 0%, transparent 50%), radial-gradient(900px 700px at 60% 100%, #5eead4 0%, transparent 55%), linear-gradient(#e2eaf3, #e2eaf3);
+  --radius-card: 1.75rem;
+  --radius-sm: 1rem;
+  --card-bg: rgb(255 255 255 / 0.5);
+  --card-border: rgb(255 255 255 / 0.75);
+  --card-blur: blur(24px) saturate(170%);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 20px 50px -24px rgb(15 40 80 / 0.35);
+  --side-bg: rgb(255 255 255 / 0.4);
+  --side-fg: #0b1220;
+  --side-muted: #4f5d70;
+  --side-hover: rgb(255 255 255 / 0.6);
+  --side-line: rgb(255 255 255 / 0.7);
+  --studio-yellow: #ffcc4d;
+  --studio-blue: #0a84ff;
+  --studio-mint: #30d158;
+  --studio-violet: #5e5ce6;
+  --studio-navy: #1c2433;
 }
-html[data-theme="studio"] .label {
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  font-size: 0.6875rem;
+html[data-theme="glass"] .sheet {
+  border-width: 1px;
+  border-style: solid;
 }
-html[data-theme="studio"] button,
-html[data-theme="studio"] input,
-html[data-theme="studio"] select {
-  font-family: var(--font-sans);
+
+/* ---- Midnight: calm black, one electric lime ---------------------------------- */
+html[data-theme="midnight"] {
+  --color-bg: #07090d;
+  --color-surface: #10141b;
+  --color-ink: #e8edf5;
+  --color-muted: #8a94a6;
+  --color-line: #1f2633;
+  --color-cobalt: #c6ff3d;
+  --color-on-cobalt: #0a0c10;
+  --color-mustard: #1a2010;
+  --color-on-mustard: #d9f99d;
+  --color-clay: #f87171;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --card-border: #1f2633;
+  --card-shadow: 0 0 0 1px #161b24, 0 20px 40px -24px #000;
+  --side-bg: #040507;
+  --side-fg: #e8edf5;
+  --side-muted: #6b7486;
+  --side-hover: #10141b;
+  --side-line: #141922;
+  --studio-yellow: #c6ff3d;
+  --studio-blue: #38bdf8;
+  --studio-mint: #2dd4bf;
+  --studio-violet: #a78bfa;
+  --studio-navy: #1a1f2a;
 }
-html[data-theme="studio"] .uppercase {
-  text-transform: none;
-  letter-spacing: 0;
+html[data-theme="midnight"] .sheet {
+  border-width: 1px;
+  border-style: solid;
 }
-html[data-theme="studio"] .label.uppercase,
-html[data-theme="studio"] .label {
-  text-transform: uppercase;
+
+/* ---- Swiss: newspaper grid, black and white, one red, square corners ---------- */
+html[data-theme="swiss"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-ink: #0a0a0a;
+  --color-muted: #555555;
+  --color-line: #0a0a0a;
+  --color-cobalt: #e10600;
+  --color-on-cobalt: #ffffff;
+  --color-mustard: #fff1f0;
+  --color-on-mustard: #0a0a0a;
+  --color-clay: #e10600;
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --display-weight: 900;
+  --display-spacing: -0.04em;
+  --radius-card: 0;
+  --radius-sm: 0;
+  --card-border: #0a0a0a;
+  --card-shadow: none;
+  --press-shadow: none;
+  --side-bg: #ffffff;
+  --side-fg: #0a0a0a;
+  --side-muted: #555555;
+  --side-hover: #f2f2f2;
+  --side-line: #0a0a0a;
+  --studio-yellow: #ffe600;
+  --studio-blue: #0047ff;
+  --studio-mint: #00a86b;
+  --studio-violet: #6d28d9;
+  --studio-navy: #0a0a0a;
 }
-/* Soft cards instead of inked borders. */
-html[data-theme="studio"] .rounded-lg {
-  border-radius: 1.125rem;
+html[data-theme="swiss"] .sheet {
+  border-width: 2px;
+  border-style: solid;
 }
-html[data-theme="studio"] .rounded-md {
-  border-radius: 0.75rem;
+html[data-theme="swiss"] .shell-sidebar {
+  border-right-width: 2px;
 }
-html[data-theme="studio"] .border-ink,
-html[data-theme="studio"] .border-ink\/80,
-html[data-theme="studio"] .border-ink\/70,
-html[data-theme="studio"] .border-ink\/50 {
-  border-color: var(--color-line);
+html[data-theme="swiss"] .rounded-full:not(.size-1\.5):not(.size-2) {
+  border-radius: 0;
 }
-html[data-theme="studio"] .sheet {
-  border-color: transparent;
-  box-shadow:
-    0 1px 2px rgb(16 24 40 / 0.04),
-    0 10px 30px -14px rgb(16 24 40 / 0.18);
+
+/* ---- Retro: 70s cream, orange, mustard, brown, chunky offset shadows ---------- */
+html[data-theme="retro"] {
+  --color-bg: #f5e6c8;
+  --color-surface: #fff6e4;
+  --color-ink: #3b2416;
+  --color-muted: #7a5a43;
+  --color-line: #e7cfa5;
+  --color-cobalt: #e8642c;
+  --color-on-cobalt: #fff6e4;
+  --color-mustard: #f8e1a6;
+  --color-on-mustard: #3b2416;
+  --color-clay: #b3261e;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Righteous", "Manrope", ui-sans-serif, sans-serif;
+  --display-weight: 400;
+  --display-spacing: 0;
+  --radius-card: 1.5rem;
+  --radius-sm: 0.875rem;
+  --card-border: #3b2416;
+  --card-shadow: 6px 6px 0 #3b2416;
+  --press-shadow: 5px 5px 0 #3b2416;
+  --side-bg: #3b2416;
+  --side-fg: #fff6e4;
+  --side-muted: #e7cfa5;
+  --side-hover: #55352a;
+  --side-line: #55352a;
+  --page-art: repeating-linear-gradient(135deg, transparent 0 22px, rgb(232 100 44 / 0.05) 22px 24px);
+  --studio-yellow: #f2b632;
+  --studio-blue: #2a7f8a;
+  --studio-mint: #8aa64a;
+  --studio-violet: #b8573d;
+  --studio-navy: #3b2416;
 }
-html[data-theme="studio"] .regmark::before,
-html[data-theme="studio"] .regmark::after {
-  display: none;
+html[data-theme="retro"] .sheet {
+  border-width: 2px;
+  border-style: solid;
 }
-html[data-theme="studio"] :focus-visible {
-  outline: 2px solid var(--color-cobalt);
-  box-shadow: none;
+html[data-theme="retro"] .shell-sidebar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 70px;
+  background: linear-gradient(#f2b632 0 25%, #e8642c 25% 50%, #b8573d 50% 75%, #6b3a24 75% 100%);
+  pointer-events: none;
 }
-html[data-theme="studio"] .press-key {
-  border: 0;
-  border-radius: 1.25rem;
-  color: #fff;
-  background: var(--color-cobalt);
-  box-shadow: 0 14px 30px -12px rgb(255 90 54 / 0.7);
+html[data-theme="retro"] .shell-sidebar > div:last-child {
+  margin-bottom: 70px;
 }
-html[data-theme="studio"] .press-key .key-word {
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-weight: 800;
-  font-size: 1.75rem;
+
+/* ---- Future: sci-fi HUD, cyan lines, cut corners, faint grid ----------------- */
+html[data-theme="future"] {
+  --tile-blue-fg: #ffffff;
+  --color-bg: #040a14;
+  --color-surface: #081526;
+  --color-ink: #d7f6ff;
+  --color-muted: #6f93ad;
+  --color-line: #12324a;
+  --color-cobalt: #22d3ee;
+  --color-on-cobalt: #00121a;
+  --color-mustard: #06283a;
+  --color-on-mustard: #a5f3fc;
+  --color-clay: #fb7185;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Orbitron", "Space Grotesk", ui-sans-serif, sans-serif;
+  --display-weight: 700;
+  --display-spacing: 0.04em;
+  --display-transform: uppercase;
+  --radius-card: 0;
+  --radius-sm: 0;
+  --card-bg: linear-gradient(180deg, rgb(10 30 55 / 0.92), rgb(6 18 34 / 0.92));
+  --card-border: rgb(34 211 238 / 0.35);
+  --card-shadow: inset 0 0 24px rgb(34 211 238 / 0.06), 0 0 30px -12px rgb(34 211 238 / 0.45);
+  --press-shadow: 0 0 24px -4px rgb(34 211 238 / 0.8);
+  --side-bg: #020711;
+  --side-fg: #d7f6ff;
+  --side-muted: #5f86a3;
+  --side-hover: #0a1b30;
+  --side-line: #0f2a42;
+  --page-art: linear-gradient(rgb(34 211 238 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(34 211 238 / 0.05) 1px, transparent 1px);
+  --studio-yellow: #facc15;
+  --studio-blue: #0ea5e9;
+  --studio-mint: #2dd4bf;
+  --studio-violet: #818cf8;
+  --studio-navy: #0b2340;
 }
-html[data-theme="studio"] .press-key .key-led {
-  background: #fff;
+html[data-theme="future"] body {
+  background-size: 40px 40px, 40px 40px;
 }
-html[data-theme="studio"] .press-key:not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow: 0 18px 34px -12px rgb(255 90 54 / 0.75);
+html[data-theme="future"] .sheet,
+html[data-theme="future"] .press-key,
+html[data-theme="future"] .nav-item[aria-current="page"] {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
-html[data-theme="studio"] .press-key:not(:disabled):active,
-html[data-theme="studio"] .press-key[data-busy="true"] {
-  transform: translateY(1px);
-  box-shadow: 0 6px 16px -10px rgb(255 90 54 / 0.7);
+html[data-theme="future"] .sheet {
+  border-width: 1px;
+  border-style: solid;
 }
-html[data-theme="studio"] .press-key:disabled:not([data-busy="true"]) {
-  background: #e5e7eb;
-  color: #9ca3af;
-  box-shadow: none;
+
+/* ---- Neon: synthwave night, hot pink + cyan glow ------------------------------ */
+html[data-theme="neon"] {
+  --tile-blue-fg: #0d0218;
+  --color-bg: #0d0218;
+  --color-surface: #180727;
+  --color-ink: #fdf2ff;
+  --color-muted: #b59cc7;
+  --color-line: #3a1458;
+  --color-cobalt: #ff2bd6;
+  --color-on-cobalt: #12001f;
+  --color-mustard: #2a0b3d;
+  --color-on-mustard: #ffd6f6;
+  --color-clay: #ff6b6b;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Audiowide", "Space Grotesk", ui-sans-serif, sans-serif;
+  --display-weight: 400;
+  --display-spacing: 0.01em;
+  --display-shadow: 0 0 18px rgb(255 43 214 / 0.55), 0 0 2px rgb(255 255 255 / 0.6);
+  --card-bg: rgb(24 7 39 / 0.86);
+  --card-border: rgb(255 43 214 / 0.35);
+  --card-shadow: 0 0 0 1px rgb(34 211 238 / 0.12), 0 0 34px -10px rgb(255 43 214 / 0.55);
+  --press-shadow: 0 0 28px -2px rgb(255 43 214 / 0.85);
+  --side-bg: #08010f;
+  --side-fg: #fdf2ff;
+  --side-muted: #a487b8;
+  --side-hover: #1d0830;
+  --side-line: #240a3a;
+  --page-art: radial-gradient(700px 400px at 100% 0%, rgb(255 43 214 / 0.22), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgb(34 211 238 / 0.18), transparent 60%);
+  --studio-yellow: #ffe66d;
+  --studio-blue: #22d3ee;
+  --studio-mint: #39ff88;
+  --studio-violet: #9b5cff;
+  --studio-navy: #26093f;
 }
-html[data-theme="studio"] .slot {
-  background: var(--studio-navy);
-  box-shadow: none;
+html[data-theme="neon"] .sheet {
+  border-width: 1px;
+  border-style: solid;
 }
-html[data-theme="studio"] .tape {
-  border-color: var(--color-line);
-  border-radius: 0 0 1rem 1rem;
-  box-shadow: 0 10px 30px -14px rgb(16 24 40 / 0.18);
+
+/* ---- Cyberpunk: acid yellow on black, red alerts, glitch headlines, hazard stripes */
+html[data-theme="cyberpunk"] {
+  --tile-blue-fg: #0b0b0d;
+  --color-bg: #0b0b0d;
+  --color-surface: #141416;
+  --color-ink: #f4f1e8;
+  --color-muted: #9a978c;
+  --color-line: #2a2a2e;
+  --color-cobalt: #f5e50a;
+  --color-on-cobalt: #0b0b0d;
+  --color-mustard: #2a2706;
+  --color-on-mustard: #f5e50a;
+  --color-clay: #ff3b3b;
+  --font-sans: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-display: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
+  --display-weight: 700;
+  --display-spacing: 0.01em;
+  --display-transform: uppercase;
+  --display-shadow: 2px 0 0 rgb(255 59 59 / 0.85), -2px 0 0 rgb(0 240 255 / 0.7);
+  --radius-card: 0;
+  --radius-sm: 0;
+  --card-bg: #141416;
+  --card-border: #2a2a2e;
+  --card-shadow: 4px 4px 0 #f5e50a;
+  --press-shadow: 6px 6px 0 #ff3b3b;
+  --side-bg: #f5e50a;
+  --side-fg: #0b0b0d;
+  --side-muted: #3a3600;
+  --side-hover: #ffff4d;
+  --side-line: #0b0b0d;
+  --page-art: repeating-linear-gradient(-45deg, transparent 0 60px, rgb(245 229 10 / 0.025) 60px 62px);
+  --studio-yellow: #f5e50a;
+  --studio-blue: #00f0ff;
+  --studio-mint: #3dff9a;
+  --studio-violet: #ff3b3b;
+  --studio-navy: #1c1c20;
 }
-/* Shell: dark sidebar with pill navigation. */
-html[data-theme="studio"] .shell-sidebar {
-  background: var(--studio-navy);
-  color: #e2e8f0;
-  border-right: 0;
+html[data-theme="cyberpunk"] .sheet {
+  border-width: 1px;
+  border-style: solid;
 }
-html[data-theme="studio"] .shell-sidebar .label,
-html[data-theme="studio"] .shell-sidebar .text-muted {
-  color: #94a3b8;
+html[data-theme="cyberpunk"] .sheet,
+html[data-theme="cyberpunk"] .press-key {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
-html[data-theme="studio"] .shell-sidebar .border-line {
-  border-color: #1e293b;
+html[data-theme="cyberpunk"] .nav-item[aria-current="page"] {
+  background: #0b0b0d;
+  color: #f5e50a;
+  box-shadow: 4px 4px 0 #ff3b3b;
 }
-html[data-theme="studio"] .nav-item {
-  color: #94a3b8;
-  border-radius: 0.875rem;
+html[data-theme="cyberpunk"] .shell-sidebar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  background: repeating-linear-gradient(-45deg, #0b0b0d 0 14px, #f5e50a 14px 28px);
+  pointer-events: none;
 }
-html[data-theme="studio"] .nav-item:hover {
-  background: var(--studio-navy-2);
-  color: #fff;
-}
-html[data-theme="studio"] .nav-item[aria-current="page"] {
-  background: var(--color-cobalt);
-  color: #fff;
-  box-shadow: 0 10px 24px -12px rgb(255 90 54 / 0.8);
-}
-html[data-theme="studio"] .nav-item[aria-current="page"] .nav-dot {
-  display: none;
-}
-html[data-theme="studio"] .dock {
-  border-top: 0;
-  box-shadow: 0 -8px 30px -12px rgb(16 24 40 / 0.2);
-}
-html[data-theme="studio"] .shell-header {
-  border-bottom: 0;
-  box-shadow: 0 8px 24px -16px rgb(16 24 40 / 0.25);
-}
-html[data-theme="studio"] .shell-sidebar .font-display {
-  font-size: 2.25rem;
-  line-height: 1;
+html[data-theme="cyberpunk"] .shell-sidebar > div:last-child {
+  margin-bottom: 30px;
 }

@@ -21,7 +21,8 @@ export type Usage = { day: string; gemini: number; groq: number; nim: number; im
 const today = () => new Date().toISOString().slice(0, 10);
 const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, images: 0, switches: 0 });
 
-export type Theme = "studio" | "riso";
+import { isTheme, type Theme } from "@/lib/carousel/themes";
+export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
 
 type Persisted = {
@@ -288,7 +289,7 @@ export function hydrateDesk() {
       const data = JSON.parse(raw) as Partial<Persisted>;
       const currentDeck = data.current ? asDeck(data.current.deck) : null;
       useDesk.setState({
-        theme: data.theme === "riso" ? "riso" : "studio",
+        theme: isTheme(data.theme) ? data.theme : "studio",
         history: asHistory(data.history),
         apiKey: typeof data.apiKey === "string" ? data.apiKey.slice(0, 200) : "",
         groqKey: typeof data.groqKey === "string" ? data.groqKey.slice(0, 200) : "",

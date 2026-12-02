@@ -64,16 +64,21 @@ YouTube description).
 - `src/lib/carousel/{compose,draw,store,types,insights}.ts`: no-key drafter, canvas drawing, saved state.
 - Everything else (auth, app-data, multiplayer, `__grok` PWA, scripts) is unused app-builder template code.
 
-## Design system: two themes (switch at the bottom of the sidebar; saved in the store as `theme`)
+## Design system: 10 themes (picker in the sidebar and phone header; saved in the store as `theme`)
 
-- **Studio (default)**: modern dashboard. `html[data-theme="studio"]` overrides the tokens in `src/styles.css`: canvas
-  `#eef0f5`, white cards with soft shadows (`.sheet`), dark navy sidebar `#0f172a` (`.shell-sidebar`, pill `.nav-item`),
-  coral accent `#ff5a36`, tile colours yellow `#ffd23f` / blue `#3b82f6` / mint `#34d399` / violet `#8b5cf6`,
-  Plus Jakarta Sans everywhere, sentence case. Studio rules are unlayered CSS so they beat Tailwind utilities.
-- **Riso**: the print-shop look (paper `#efeae0`, ink, fluoro orange `#ff4f1f`, Instrument Serif + IBM Plex,
-  `.regmark`, `.press-key`, `.slot` + `.tape`). Token names are historical: `cobalt` = the accent in both themes.
-- Home (`home.tsx`) is built for Studio: KPI tiles, Activity area chart (store `history`, 60 days), setup donut, top
-  performers, month calendar, engine bars, recent work, flows, accounts promo. Charts use recharts.
+- List + switch helper: `src/lib/carousel/themes.ts` (`THEMES`, `applyTheme` fades colours on switch).
+  Picker: `src/components/paperloop/theme-picker.tsx`.
+- `src/styles.css`: Riso is the base (`:root` tokens, paper + ink, `.regmark`, `.press-key`, `.slot` + `.tape`).
+  Every other theme shares one "modern" layer (`html:not([data-theme="riso"])`) driven by variables:
+  `--radius-card`, `--card-bg/-border/-shadow/-blur`, `--display-*`, `--press-shadow`, `--side-*` (sidebar),
+  `--page-art` (background), tile colours `--studio-yellow/-blue/-mint/-violet/-navy`, `--tile-blue-fg`.
+  Themes: studio (navy + coral, default), peach (owner's 2nd reference, warm, system font), glass (frosted),
+  midnight (black + lime), swiss (black/white/red, square), retro (70s, offset shadows, stripes), future (cyan HUD,
+  cut corners, Orbitron), neon (synthwave glow, Audiowide), cyberpunk (acid yellow, glitch, hazard stripes, Chakra
+  Petch), riso. Token names are historical: `cobalt` = the accent; tile text uses `--color-on-cobalt`.
+- New theme = one CSS block of variables + one row in `THEMES`. Check contrast on the KPI tiles.
+- Home (`home.tsx`) works in every theme: KPI tiles, Activity chart (store `history`), setup donut, top performers,
+  calendar, engine bars, recent work, flows, accounts card. Charts use recharts.
 - Slide images keep Fraunces/Outfit (canvas export). Reduced motion respected.
 
 ## Commands
