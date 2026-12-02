@@ -49,6 +49,15 @@ YouTube description).
   Shown as "Live research" in the keyword card. Paid sources are listed as optional later slots. Laptop only (cloud
   blocks these sites). `selftest.functions.ts` + `system-card.tsx`: Home "Health & backup" (self-test, backup without
   keys, restore).
+- Team meeting (product stage 4 "Meeting", between Decide and Build): `src/lib/carousel/meeting.ts` (members, makers list,
+  prompts, notes merge, notes/build-plan markdown; tested), `meeting.functions.ts` (`meetingTurn`: one team round on the
+  write engine, then the Critic tests any sample on the reading engine and may fix it; Gemini sees the board picture),
+  `src/components/paperloop/meeting.tsx` (chat + live Notetaker + samples; owner says "go" in plain words → notes,
+  build-plan.md and board saved, then "Go to Build"). Any product kind: ready makers build it, otherwise the Builder writes a
+  spec for Claude Code (build-plan.md). Whiteboard: `whiteboard.tsx` (Excalidraw, lazy, saves a new version each time).
+- Laptop folder: `src/lib/files/` (`paths.ts` pure + tested: safe names, time-stamped names, never overwrite;
+  `folder.server.ts` writes only inside `$PAPERLOOP_FILES` or `~/Documents/Paperloop`; `files.functions.ts`: saveBoard,
+  loadBoard, saveProductText). Layout: `Products/<name>/{board,meetings,build}/`.
 - `src/lib/carousel/brief.ts`: JSON creative brief per post per version + sized image prompt (handraw layouts/colours).
 - `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
 - `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the
@@ -111,7 +120,7 @@ YouTube description).
    Also delivers the locked Reviewer pass (Review & fix box, runs on the Reading & planning engine).
 1e. ✅ Workspaces (frame + tools for all 9) + shared rooms. Still to come: KDP/products PDF builder (pdf-lib review),
    live marketplace research (laptop browser), slide editor.
-2. Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
+2. (Started: boards, meeting notes and build plans already save there.) Save finished products to folders on the laptop (`~/Documents/Paperloop/...`, see DECISIONS.md). Never delete or
    overwrite; write only inside the base folder.
 3. ✅ Home dashboard (cloud part). Still to add on the laptop: library from folders, batch progress.
 4. Batch tab: homework sheet (Excel / CSV) → many jobs, paced for free limits, zip + results sheet.

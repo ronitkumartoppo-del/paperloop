@@ -10,6 +10,8 @@ New tools are only *suggested* by the app; a person reviews them before they are
 | --- | --- | --- |
 | [mozilla/readability](https://github.com/mozilla/readability) | Strips menus, ads and pop-ups from an article page, keeps the text, author and date | `src/lib/carousel/article.functions.ts` |
 | [GDELT](https://www.gdeltproject.org/) (free service, no key) | Finds news coverage from the last 7 days for a headline | `src/lib/carousel/news.functions.ts` |
+| [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) 0.18.1 (MIT) | Whiteboard per product (paste images, notes, arrows). Reviewed 2026-12-02: MIT, React 19 OK, maintained; loads only when a board opens. Credit shown under the board | `src/components/paperloop/whiteboard.tsx` |
+| Google / YouTube / Amazon autocomplete + Reddit search (free, no key) | Live keyword research: what people actually type and ask | `src/lib/carousel/research.functions.ts` |
 | Gemini (Google AI Studio) | Main brain: compares sources, builds the fact check, writes the posts | `src/lib/carousel/gemini.functions.ts` |
 
 ## AI engines (keys pasted on the Brief tab)

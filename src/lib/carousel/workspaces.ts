@@ -285,11 +285,12 @@ export function packKdpKeywords(phrases: string[], title: string, perBox = 50, b
 
 // --- Products: go / no-go scorecard -------------------------------------------
 
-export type ProductStage = "idea" | "research" | "decide" | "build" | "review" | "test" | "launch" | "done";
+export type ProductStage = "idea" | "research" | "decide" | "meet" | "build" | "review" | "test" | "launch" | "done";
 export const STAGES: { id: ProductStage; label: string; hint: string }[] = [
   { id: "idea", label: "Idea", hint: "Write it down; where did it come from?" },
   { id: "research", label: "Research", hint: "Demand, what already sells, buyer complaints" },
   { id: "decide", label: "Decide", hint: "Score it: build, change the angle, or skip" },
+  { id: "meet", label: "Meeting", hint: "Board + team chat: agree how to make it; say 'go' in plain words" },
   { id: "build", label: "Build", hint: "Outline, content, file, mockups" },
   { id: "review", label: "Review", hint: "Quality checklist, typos, trademark warning" },
   { id: "test", label: "Test", hint: "Fake-door posts, price test, beta testers" },

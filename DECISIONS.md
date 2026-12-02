@@ -271,3 +271,15 @@ Newest at the bottom. One line per decision, with the reason.
 - Paid tools (Exploding Topics, Glimpse, Semrush / Ahrefs, AnswerThePublic) are listed as optional slots only.
 - Tested with fake answers in the cloud; real results need the laptop (cloud blocks these sites).
 - `npm test` also runs old template script tests that already failed before this work (16); our suite is 58/58.
+
+## 2026-12-02 (evening): whiteboard + team meeting (locked and built)
+
+- Boards live on the laptop: `~/Documents/Paperloop/Products/<product>/board/`, a new time-stamped file per save
+  (never overwrite). Meeting notes → `meetings/`, build plan → `build/`.
+- No plan form to approve: the owner talks in plain words; "go" starts the build.
+- Meeting = short group chat (Strategist, Buyer, Designer, Writer, Builder, Critic; max 25 words), with live building
+  (Builder posts real samples), live testing (Critic checks each sample on a different engine and fixes small things) and a
+  live Notetaker (Decided / Still open / Your instructions / To do).
+- ANY digital product, not only KDP: ready makers (text, images) build now; PDF, sheet, ebook, slides makers come after
+  their reviews; anything without a maker gets a spec for Claude Code (build-plan.md) to build on the laptop. Never fake files.
+- Next: pdf-lib review, then ExcelJS, EPUB, pptxgenjs; Claude Code link (plan item 6) picks up build-plan.md files.

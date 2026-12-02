@@ -23,6 +23,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, images: 0, switches: 0 });
 
 import { isTheme, type Theme } from "@/lib/carousel/themes";
+import { EMPTY_NOTES, type ChatMsg, type Notes } from "@/lib/carousel/meeting";
 export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
 
@@ -38,6 +39,8 @@ export type Product = {
   listing: string;
   checks: string[];
   createdAt: number;
+  /** Team meeting (chat kept short here; the full notes are saved to the laptop folder). */
+  meeting?: { chat: ChatMsg[]; notes: Notes; went?: boolean };
 };
 
 type Persisted = {
@@ -478,7 +481,31 @@ function cleanProduct(raw: unknown): Product | null {
     listing: str(o.listing, 6000),
     checks: Array.isArray(o.checks) ? o.checks.filter((x): x is string => typeof x === "string").slice(0, 20) : [],
     createdAt: Number(o.createdAt) || Date.now(),
+    ...(o.meeting && typeof o.meeting === "object" ? { meeting: cleanMeeting(o.meeting as Record<string, unknown>) } : {}),
   };
+}
+
+const WHO = new Set(["strategist", "buyer", "designer", "writer", "builder", "critic", "owner", "notes"]);
+function cleanMeeting(m: Record<string, unknown>): { chat: ChatMsg[]; notes: Notes; went?: boolean } {
+  const chat: ChatMsg[] = (Array.isArray(m.chat) ? m.chat : []).slice(-120).flatMap((x) => {
+    if (!x || typeof x !== "object") return [];
+    const o = x as Record<string, unknown>;
+    if (!WHO.has(String(o.who))) return [];
+    const s = o.sample && typeof o.sample === "object" ? (o.sample as Record<string, unknown>) : null;
+    const check = ["pass", "fix", "fail"].includes(String(o.check)) ? (String(o.check) as ChatMsg["check"]) : undefined;
+    return [
+      {
+        who: String(o.who) as ChatMsg["who"],
+        text: String(o.text ?? "").slice(0, 1000),
+        at: Number(o.at) || 0,
+        ...(check ? { check } : {}),
+        ...(s ? { sample: { kind: (["text", "image", "handoff"].includes(String(s.kind)) ? s.kind : "text") as "text", title: String(s.title ?? "").slice(0, 120), content: String(s.content ?? "").slice(0, 8000) } } : {}),
+      },
+    ];
+  });
+  const n = (m.notes && typeof m.notes === "object" ? m.notes : {}) as Record<string, unknown>;
+  const l = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 200)).slice(0, 30) : []);
+  return { chat, notes: { ...EMPTY_NOTES, decided: l(n.decided), open: l(n.open), instructions: l(n.instructions), todo: l(n.todo) }, ...(m.went === true ? { went: true } : {}) };
 }
 
 // --- Backup / Restore --------------------------------------------------------------

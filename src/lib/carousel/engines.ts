@@ -152,8 +152,10 @@ export async function geminiGenerate(
   jsonMode: boolean,
   research: boolean,
   videoUrl?: string,
+  image?: { mime: string; data: string },
 ): Promise<string> {
   const parts: Record<string, unknown>[] = videoUrl ? [{ fileData: { fileUri: videoUrl } }] : [];
+  if (image) parts.push({ inlineData: { mimeType: image.mime, data: image.data } });
   parts.push({ text: user });
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: system }] },
@@ -247,7 +249,7 @@ export const NAME: Record<EngineId, string> = { gemini: "Gemini", groq: "Groq", 
 /** Try engines in order; on any failure move to the next one. */
 export async function generate(
   auth: Auth,
-  req: { system: string; user: string; json: boolean; research?: boolean; videoUrl?: string; role?: Role },
+  req: { system: string; user: string; json: boolean; research?: boolean; videoUrl?: string; role?: Role; /** Picture for Gemini only; other engines get the text alone. */ image?: { mime: string; data: string } },
 ): Promise<GenResult> {
   const needsGemini = Boolean(req.research || req.videoUrl);
   const order = engineOrder(auth, needsGemini, req.role);
@@ -264,7 +266,7 @@ export async function generate(
     try {
       const text =
         engine === "gemini"
-          ? await geminiGenerate(auth.gemini!.key, auth.gemini!.model, req.system, req.user, req.json, Boolean(req.research), req.videoUrl)
+          ? await geminiGenerate(auth.gemini!.key, auth.gemini!.model, req.system, req.user, req.json, Boolean(req.research), req.videoUrl, req.image)
           : engine === "groq"
             ? await groqGenerate(auth.groq!.key, auth.groq!.model, req.system, req.user, req.json)
             : await nimGenerate(auth.nim!.key, auth.nim!.model, req.system, req.user, req.json);

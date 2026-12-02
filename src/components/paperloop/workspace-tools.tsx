@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { Meeting } from "./meeting";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Download } from "lucide-react";
 import { Panel, Stat } from "@/components/paperloop/ws-ui";
@@ -755,7 +756,7 @@ function ProductsTools() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      <div className="grid grid-cols-4 gap-2 lg:col-span-12 lg:grid-cols-8">
+      <div className="grid grid-cols-4 gap-2 lg:col-span-12 lg:grid-cols-9">
         {STAGES.map((s, i) => (
           <div key={s.id} className="rounded-lg bg-surface p-3 text-center shadow-sm">
             <p className="text-2xl font-extrabold tabular-nums">{counts[i]}</p>
@@ -925,6 +926,8 @@ function ProductsTools() {
               </div>
             ) : null}
 
+            {p.stage === "meet" ? <Meeting p={p} save={save} /> : null}
+
             {p.stage === "build" ? (
               <div className="flex flex-col gap-2">
                 <button
@@ -942,7 +945,7 @@ function ProductsTools() {
                   {tool.busy ? "Outlining…" : "Write the outline"}
                 </button>
                 <textarea className={`${field} min-h-64 text-sm`} value={p.outline} onChange={(e) => save({ outline: e.target.value })} placeholder="Outline: sections / pages in order" aria-label="Outline" />
-                <p className="rounded-md bg-bg p-3 text-[0.8125rem] text-muted">Making the PDF file comes with the book builder (pdf-lib review first). Notion/Canva products: build from this outline.</p>
+                <p className="rounded-md bg-bg p-3 text-[0.8125rem] text-muted">Files are made by the matching maker (PDF, sheet, ebook and slides makers come after their reviews) or by Claude Code on the laptop from the meeting&apos;s build-plan.md in Products/{p.name}/build/.</p>
               </div>
             ) : null}
 
