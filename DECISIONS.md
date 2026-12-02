@@ -214,3 +214,14 @@ Newest at the bottom. One line per decision, with the reason.
   WordPress/Markdown export), KDP (book builder, Amazon keywords/categories, title builder, description, preflight).
   "Repurpose" moves work between workspaces. Shared rooms: Ideas inbox, Planner, Library, Research, Brand kits.
   Suggested order: workspace frame + YouTube, Pinterest, Instagram → Blog, KDP → X, Facebook, Reddit → shared rooms.
+- **Amazon is the parent workspace; KDP lives inside it** with Associates (affiliate roundups, link tracking) and Merch
+  (print on demand, optional). One Amazon keyword search feeds all three.
+- Proposed (awaiting lock): **Products workspace** for digital products (printables, planners, Notion/Canva templates,
+  ebooks, prompt packs, spreadsheets, mini-courses, stock/presets) with the full lifecycle: Idea (from keywords, best
+  posts, Reddit pain points) → Research (demand, competitor listings + prices, review complaints) → Decide (go/no-go
+  scorecard 1-10: demand, competition, effort, price, fit) → Build (outline, content, PDF via the KDP engine, mockups,
+  cover) → Review (checklist, AI reviewer, trademark/copyright WARNING not legal advice) → Test (fake-door pins/posts
+  with waitlist, price test, title/thumbnail test, beta testers + feedback form) → Launch (Gumroad/Etsy/Payhip listing
+  copy, product images, launch posts via Repurpose) → Learn (sales, conversion). Gumroad has an open API (a Gumroad
+  connector is attached to Claude here); Etsy API needs approval; Payhip mostly manual. Tests show interest, not
+  guaranteed sales.
