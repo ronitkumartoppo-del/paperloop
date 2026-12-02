@@ -2,8 +2,12 @@ import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { field, quietBtn } from "@/components/paperloop/ui";
 import { sharpenKeywords } from "@/lib/carousel/brain.functions";
+import { liveResearch } from "@/lib/carousel/research.functions";
+import { PAID_SOURCES, RESEARCH_SOURCES, type RedditQuestion, type SourceId } from "@/lib/carousel/research";
+import { useDesk } from "@/lib/carousel/store";
 import {
   allintitleLink,
+  addLive,
   applySharpen,
   expandKeywords,
   forumLinks,
@@ -37,6 +41,13 @@ export function KeywordCard({
   track: (engine: EngineId | undefined, switched: boolean) => void;
 }) {
   const sharpen = useServerFn(sharpenKeywords);
+  const live = useServerFn(liveResearch);
+  const desk = useDesk();
+  const [sources, setSources] = useState<SourceId[]>(["google", "youtube", "reddit"]);
+  const [depth, setDepth] = useState<"quick" | "deep">("quick");
+  const [liveBusy, setLiveBusy] = useState(false);
+  const [liveReport, setLiveReport] = useState<{ source: SourceId; found: number; error?: string }[]>([]);
+  const [questions, setQuestions] = useState<RedditQuestion[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [kgrPhrase, setKgrPhrase] = useState("");
@@ -144,6 +155,88 @@ export function KeywordCard({
           </ul>
         </details>
       ) : null}
+
+      <details className="rounded-lg border border-line bg-bg px-3 py-2">
+        <summary className="font-mono text-[0.75rem] uppercase tracking-[0.08em]">Live research (real searches)</summary>
+        <div className="mt-3 flex flex-col gap-3 text-sm">
+          <p className="text-muted">
+            What people actually type into Google, YouTube and Amazon, plus real Reddit questions. Free, no key. Runs on your
+            laptop; the cloud can't reach these sites.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {RESEARCH_SOURCES.map((r) => (
+              <label key={r.id} className="flex items-center gap-2" title={r.what}>
+                <input
+                  type="checkbox"
+                  className="size-4"
+                  checked={sources.includes(r.id)}
+                  onChange={(e) => setSources(e.target.checked ? [...sources, r.id] : sources.filter((x) => x !== r.id))}
+                />
+                {r.name}
+              </label>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select className={`${field} w-auto py-2 text-sm`} value={depth} onChange={(e) => setDepth(e.target.value as "quick" | "deep")} aria-label="Depth">
+              <option value="quick">Quick (8 searches per source)</option>
+              <option value="deep">Deep (+ a–z alphabet soup, ~34 per source)</option>
+            </select>
+            <button
+              type="button"
+              className={quietBtn}
+              disabled={!ok || liveBusy || sources.length === 0}
+              onClick={async () => {
+                setLiveBusy(true);
+                const r = await live({ data: { seed, sources, depth } }).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "Failed." }));
+                setLiveBusy(false);
+                if (!r.ok) return setMsg(r.error);
+                setLiveReport(r.report);
+                setQuestions(r.questions);
+                const phrases = [...r.phrases.map((x) => x.phrase), ...r.questions.map((q) => q.title)];
+                if (phrases.length) {
+                  const next = addLive(cands ?? expandKeywords(seed, { affiliate }), phrases, seed, affiliate);
+                  setCands(next);
+                  setMsg(`Live research added ${phrases.length} real searches/questions → ${next.length} keywords.`);
+                } else setMsg("Live research found nothing new (see why below).");
+              }}
+            >
+              {liveBusy ? "Searching slowly…" : "Get live suggestions"}
+            </button>
+          </div>
+          {liveReport.length ? (
+            <ul className="flex flex-col gap-1 font-mono text-[0.75rem]">
+              {liveReport.map((r) => (
+                <li key={r.source} className={r.error ? "text-clay" : ""}>
+                  {r.error ? "✗" : "✓"} {RESEARCH_SOURCES.find((x) => x.id === r.source)?.name}: {r.error ?? `${r.found} found`}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {questions.length ? (
+            <div>
+              <p className="label">Reddit questions (most discussed first)</p>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {questions.map((q) => (
+                  <li key={q.url || q.title} className="flex items-center gap-2">
+                    <a className="min-w-0 flex-1 truncate underline-offset-2 hover:underline" href={q.url} target="_blank" rel="noreferrer">
+                      {q.title}
+                    </a>
+                    <span className="shrink-0 text-[0.75rem] text-muted">
+                      r/{q.sub} · {q.comments}
+                    </span>
+                    <button type="button" className="shrink-0 text-[0.75rem] font-semibold text-cobalt" onClick={() => desk.addIdea(`Answer: ${q.title}`)}>
+                      + Idea
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <p className="text-[0.75rem] text-muted">
+            Paid tools with real volumes ({PAID_SOURCES.map((p) => p.name).join(", ")}) can be added as slots if you ever subscribe.
+          </p>
+        </div>
+      </details>
 
       <details className="rounded-lg border border-line bg-bg px-3 py-2">
         <summary className="font-mono text-[0.75rem] uppercase tracking-[0.08em]">Check competition (KGR + forums)</summary>

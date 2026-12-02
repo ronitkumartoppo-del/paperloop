@@ -305,3 +305,15 @@ export function applySharpen(cands: Candidate[], keep: string[], add: string[], 
   const added = add.map((p) => make(p, "ai", sw, affiliate, year));
   return mergeCandidates(kept, added);
 }
+
+/** Turn live suggestions (Google / YouTube / Amazon / Reddit) into scored candidates and merge them in. */
+export function addLive(cands: Candidate[], phrases: string[], seed: string, affiliate = false): Candidate[] {
+  const sw = new Set(words(normalizePhrase(seed).replace(YEAR_RE, "")));
+  const year = normalizePhrase(seed).match(YEAR_RE)?.[0];
+  // Real searches get a small bonus over generated guesses.
+  const live = phrases.map((p) => {
+    const c = make(p, "live", sw, affiliate, year);
+    return { ...c, score: Math.min(100, c.score + 6) };
+  });
+  return mergeCandidates(cands, live);
+}

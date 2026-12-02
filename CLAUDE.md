@@ -44,6 +44,11 @@ YouTube description).
 - `src/lib/carousel/keywords.ts`: keyword engine from `docs/keyword-research.md`: expand a seed by every angle,
   intent/type/score/cluster, best keywords per platform (variations lead with different keywords), KGR, forum links,
   `PLATFORM_SEO_RULES` sent to the writer. `applySharpen` merges the optional AI sharpen call.
+- `src/lib/carousel/research.ts` + `research.functions.ts`: free live research (Google / YouTube / Amazon suggestions,
+  Reddit questions; quick or deep a–z), slow polite fetches, per-source report; merged into keywords via `addLive`.
+  Shown as "Live research" in the keyword card. Paid sources are listed as optional later slots. Laptop only (cloud
+  blocks these sites). `selftest.functions.ts` + `system-card.tsx`: Home "Health & backup" (self-test, backup without
+  keys, restore).
 - `src/lib/carousel/brief.ts`: JSON creative brief per post per version + sized image prompt (handraw layouts/colours).
 - `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
 - `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the

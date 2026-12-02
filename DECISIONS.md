@@ -261,3 +261,13 @@ Newest at the bottom. One line per decision, with the reason.
   the team can see pasted images (Gemini vision). **Meeting as group chat**: max ~25 words per message, members reply
   to each other and to the owner with @mentions and react to board items, owner can jump in any time, different
   engines per member where possible, "Wrap up" → Build Plan for approval.
+
+## 2026-12-02 (later): research connections
+
+- Locked order for research: free tools first, paid keys optional, exports/screenshots third, laptop browser last.
+- Built the free layer: Google, YouTube and Amazon autocomplete plus Reddit questions (no key, no browser). Searches go
+  one at a time with a short pause and a plain "personal use" label. Results join the keyword list as "live" picks
+  (scored a little higher than offline guesses); Reddit questions can be sent to Ideas with one click.
+- Paid tools (Exploding Topics, Glimpse, Semrush / Ahrefs, AnswerThePublic) are listed as optional slots only.
+- Tested with fake answers in the cloud; real results need the laptop (cloud blocks these sites).
+- `npm test` also runs old template script tests that already failed before this work (16); our suite is 58/58.
