@@ -175,3 +175,13 @@ Newest at the bottom. One line per decision, with the reason.
   laptop or a browser ffmpeg (new stone, review first). Impeccable / Taste Skill / Hallmark = Claude Code skills for
   the owner's blog / landing-page sites later (review first), not Paperloop features. Skipped: React Bits, 3D repos,
   cloning real sites (copyright). Lesson: tools need taste + references → brand kit + study + jury together.
+
+## 2026-12-02
+
+- Owner wants an **editable workflow (flowchart)**: the job flows through boxes; owner can insert boxes anywhere.
+  Box types proposed: Rule (plain-English rule for every later step), Custom AI step (owner instruction reshaping
+  content), Gate (if/then: e.g. SEO < 70 → rewrite, max 2 tries; no sources → stop), Pause for me (approval), Split by
+  platform, and the existing built-in steps made movable (Keywords, Sources, Fact check, Write, Review, Images, SEO
+  check, Save, Send). Drag to reorder, switch off, save named flows (replace recipes; Batch runs them). Safety boxes
+  that can't be removed: affiliate disclosure, fact-check labels, ask-before-posting. Suggested build: (A) vertical
+  flowchart with ⊕ between boxes first (phone-friendly, same engine), (B) React Flow canvas view later. Awaiting lock.
