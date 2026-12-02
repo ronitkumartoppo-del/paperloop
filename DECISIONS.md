@@ -204,3 +204,13 @@ Newest at the bottom. One line per decision, with the reason.
   Glass, Midnight, Swiss, Retro, Future, Neon, Cyberpunk (original take on the genre, no game branding), Riso. Smooth
   colour fade when switching; swatch picker in the sidebar + compact picker in the phone header. Previews in
   preview/themes (all-themes.png).
+- Proposed (owner discussing, not locked): **platform workspaces**. Home stays the command centre; each platform gets
+  a workspace with Overview · Create (Ask pre-set: outputs, templates, flow, rules) · Calendar · Library · Analytics ·
+  Settings (accounts, brand kit, defaults) + its own special tools: YouTube (title ideas scored, thumbnail maker,
+  description/chapters/tags, long + Shorts script, competitor breakdown, upload checklist), Pinterest (5 designs per
+  keyword, board planner, seasonal planner ~45 days ahead, link + UTM), Instagram (slide editor, Reels script + cover,
+  9-grid preview, hashtag sets, DM script), X (thread builder, post bank, replies, counter), Facebook (page, group,
+  Reels), Reddit (subreddit rules checker, self-promo warning), Blog (SEO editor, FAQ, internal links, affiliate table,
+  WordPress/Markdown export), KDP (book builder, Amazon keywords/categories, title builder, description, preflight).
+  "Repurpose" moves work between workspaces. Shared rooms: Ideas inbox, Planner, Library, Research, Brand kits.
+  Suggested order: workspace frame + YouTube, Pinterest, Instagram → Blog, KDP → X, Facebook, Reddit → shared rooms.
