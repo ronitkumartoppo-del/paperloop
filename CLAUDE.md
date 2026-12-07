@@ -74,6 +74,9 @@ YouTube description).
   keywords → Groq, understand → Gemini (editable). `generate()` tries the job's engine, then the others; video +
   Gemini search stay on Gemini. Also `nimImage` (FLUX.1-schnell, sizes in multiples of 64) and `groqWebSearch`
   (gpt-oss browser_search). Tested with fake services; real NVIDIA/Groq formats unverified until the owner's keys.
+- Subscription hand-off for images (no API): `src/lib/files/handoff.ts` (sites, prompt, newest-download pick; tested),
+  `inbox.functions.ts` (`checkDownloads` reads ~/Downloads, `saveImageFile` → Paperloop/Images/<platform>/). Buttons
+  "Make in ChatGPT / Grok / Gemini" + "Pick file" on every image card in `images-panel.tsx`.
 - `src/lib/carousel/media.functions.ts`: makeImage (NVIDIA) + webNews (Groq live search, used when GDELT fails).
 - `src/components/paperloop/engines-panel.tsx`: Groq + NVIDIA keys/models, "Who does what" table, 5-number meter.
 - `src/components/paperloop/images-panel.tsx` + `compose-image.ts`: per-brief image cards. AI picture has NO text;

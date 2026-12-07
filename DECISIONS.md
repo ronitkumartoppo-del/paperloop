@@ -291,3 +291,11 @@ Newest at the bottom. One line per decision, with the reason.
   and a soft background wash as switches. Themes keep fonts/shapes; combos change colours only.
 - Readability is automatic: text colour on buttons/tiles is chosen per combo (tested for every combo, plain and gradient),
   and pale accents are darkened for small text on light themes.
+
+## 2026-12-07: images with the owner's subscriptions (no API)
+
+- Owner has ChatGPT / Grok / Gemini subscriptions, no image API. Locked option 1: Paperloop writes the prompt (no text in the
+  picture, right shape), "Make in ChatGPT / Grok / Gemini" copies it and opens the site; the owner downloads the picture;
+  Paperloop watches ~/Downloads (read-only, `$PAPERLOOP_DOWNLOADS`), crops it to the platform size, draws the headline and
+  saves to Paperloop/Images/<platform>/ (never overwrite). "Pick file" works anywhere. No browser robots (against those
+  sites' rules). Option 3 (free Gemini key image model) is the backup, not built yet.
