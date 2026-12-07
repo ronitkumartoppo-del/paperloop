@@ -5,6 +5,8 @@ import { sharpenKeywords } from "@/lib/carousel/brain.functions";
 import { liveResearch } from "@/lib/carousel/research.functions";
 import { PAID_SOURCES, RESEARCH_SOURCES, type RedditQuestion, type SourceId } from "@/lib/carousel/research";
 import { useDesk } from "@/lib/carousel/store";
+import { copyText } from "./ui";
+import { HANDOFF_SITES, parseResearchAnswer, researchPrompt, roomiest, useToday } from "@/lib/files/handoff";
 import {
   allintitleLink,
   addLive,
@@ -48,6 +50,9 @@ export function KeywordCard({
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveReport, setLiveReport] = useState<{ source: SourceId; found: number; error?: string }[]>([]);
   const [questions, setQuestions] = useState<RedditQuestion[]>([]);
+  const [answer, setAnswer] = useState("");
+  const [asked, setAsked] = useState("");
+  const [trends, setTrends] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [kgrPhrase, setKgrPhrase] = useState("");
@@ -235,6 +240,69 @@ export function KeywordCard({
           <p className="text-[0.75rem] text-muted">
             Paid tools with real volumes ({PAID_SOURCES.map((p) => p.name).join(", ")}) can be added as slots if you ever subscribe.
           </p>
+        </div>
+      </details>
+
+      <details className="rounded-lg border border-line bg-bg px-3 py-2">
+        <summary className="font-mono text-[0.75rem] uppercase tracking-[0.08em]">Ask your AI apps (no key)</summary>
+        <div className="mt-3 flex flex-col gap-3 text-sm">
+          <p className="text-muted">
+            Use your ChatGPT, Grok or Gemini subscription: they search the web live. Paperloop copies a research question and opens the app; paste the
+            answer back here.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {HANDOFF_SITES.map((site) => {
+              const used = useToday(desk.handoffUse)[site.id];
+              const best = roomiest(desk.handoffUse, desk.handoffLimit) === site.id;
+              return (
+                <button
+                  key={site.id}
+                  type="button"
+                  className={`${quietBtn} ${best ? "ring-2 ring-cobalt" : ""}`}
+                  disabled={!ok || used >= desk.handoffLimit}
+                  title={best ? "Most room left today" : undefined}
+                  onClick={async () => {
+                    await copyText(researchPrompt(seed, platforms.map((x) => PLATFORMS.find((q) => q.id === x)?.label ?? String(x))));
+                    desk.useHandoff(site.id);
+                    window.open(site.url, "_blank", "noopener");
+                    setAsked(site.name);
+                  }}
+                >
+                  Ask {site.name} · {used}/{desk.handoffLimit}
+                </button>
+              );
+            })}
+          </div>
+          {asked ? <p className="text-[0.75rem]">Question copied. In {asked}: paste (Ctrl+V), send, then copy the whole answer and paste it below.</p> : null}
+          <textarea className={`${field} min-h-28 text-sm`} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Paste the AI's answer here" aria-label="Pasted AI answer" />
+          <button
+            type="button"
+            className={`${quietBtn} self-start`}
+            disabled={!answer.trim()}
+            onClick={() => {
+              const r = parseResearchAnswer(answer);
+              const phrases = [...r.keywords, ...r.questions];
+              if (!phrases.length) return setMsg("Couldn't find a list in that answer. Paste the whole reply, including the KEYWORDS: part.");
+              const next = addLive(cands ?? expandKeywords(seed, { affiliate }), phrases, seed, affiliate);
+              setCands(next);
+              setTrends(r.trends);
+              for (const q of r.questions.slice(0, 10)) desk.addIdea(`Answer: ${q}`);
+              setMsg(`Added ${r.keywords.length} keywords and ${r.questions.length} questions from ${asked || "your AI"} → ${next.length} keywords. Questions are also on the table as ideas.`);
+              setAnswer("");
+            }}
+          >
+            Use this answer
+          </button>
+          {trends.length ? (
+            <div>
+              <p className="label">Trends right now (check the sources)</p>
+              <ul className="mt-1 list-disc pl-5 text-[0.8125rem]">
+                {trends.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </details>
 

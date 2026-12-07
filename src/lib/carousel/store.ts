@@ -24,6 +24,7 @@ const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, ima
 
 import { isTheme, type Theme } from "@/lib/carousel/themes";
 import { cleanLook, type Look } from "@/lib/carousel/looks";
+import { bump as bumpHandoff, DEFAULT_DAILY_LIMIT, type HandoffUse, type SiteId } from "@/lib/files/handoff";
 import { cleanLinks, cleanPlans, type PlanLink, type PlanNote } from "@/lib/carousel/planboard";
 import { EMPTY_NOTES, type ChatMsg, type Notes } from "@/lib/carousel/meeting";
 export type { Theme };
@@ -51,6 +52,9 @@ type Persisted = {
   ideas: Idea[];
   /** Planning board (future ideas): sticky notes + red strings. */
   plans: PlanNote[];
+  /** Uses of your ChatGPT / Grok / Gemini subscriptions today, and the daily cap per app. */
+  handoffUse?: HandoffUse;
+  handoffLimit: number;
   planLinks: PlanLink[];
   products: Product[];
   workspace: WorkspaceId;
@@ -103,6 +107,7 @@ type DeskState = Persisted & {
   saveRecipe: (name: string) => void;
   track: (engine: EngineId | undefined, switched: boolean) => void;
   trackImage: () => void;
+  useHandoff: (site: SiteId) => void;
   trackJob: () => void;
   addWork: (items: Omit<WorkItem, "id" | "createdAt" | "status">[]) => void;
   updateWork: (id: string, patch: Partial<WorkItem>) => void;
@@ -200,6 +205,8 @@ function snapshot(s: DeskState): Persisted {
     work: s.work.slice(0, 400),
     ideas: s.ideas.slice(0, 200),
     plans: s.plans.slice(0, 150),
+    handoffUse: s.handoffUse,
+    handoffLimit: s.handoffLimit,
     planLinks: s.planLinks.slice(0, 400),
     products: s.products.slice(0, 60),
     workspace: s.workspace,
@@ -237,6 +244,7 @@ export const useDesk = create<DeskState>((set, get) => ({
   work: [],
   ideas: [],
   plans: [],
+  handoffLimit: DEFAULT_DAILY_LIMIT,
   planLinks: [],
   products: [],
   workspace: "youtube",
@@ -327,6 +335,7 @@ export const useDesk = create<DeskState>((set, get) => ({
     const u = get().usage.day === today() ? get().usage : freshUsage();
     set({ usage: { ...u, [engine]: u[engine] + 1, switches: u.switches + (switched ? 1 : 0) }, history: bump(get().history, "calls") });
   },
+  useHandoff: (site) => set({ handoffUse: bumpHandoff(get().handoffUse, site) }),
   trackImage: () => {
     const u = get().usage.day === today() ? get().usage : freshUsage();
     set({ usage: { ...u, nim: u.nim + 1, images: u.images + 1 }, history: bump(bump(get().history, "images"), "calls") });
@@ -375,6 +384,10 @@ export function hydrateDesk() {
         look: cleanLook((data.look && typeof data.look === "object" ? data.look : {}) as Record<string, unknown>),
         work: Array.isArray(data.work) ? data.work.map(cleanWork).filter((w): w is WorkItem => w !== null).slice(0, 400) : [],
         plans: cleanPlans(data.plans),
+        handoffLimit: Math.max(1, Math.min(500, Math.round(Number(data.handoffLimit) || DEFAULT_DAILY_LIMIT))),
+        ...(data.handoffUse && typeof data.handoffUse === "object" && typeof (data.handoffUse as HandoffUse).day === "string"
+          ? { handoffUse: { day: (data.handoffUse as HandoffUse).day, chatgpt: Number((data.handoffUse as HandoffUse).chatgpt) || 0, grok: Number((data.handoffUse as HandoffUse).grok) || 0, gemini: Number((data.handoffUse as HandoffUse).gemini) || 0 } }
+          : {}),
         planLinks: cleanLinks(data.planLinks, cleanPlans(data.plans)),
         ideas: Array.isArray(data.ideas)
           ? data.ideas

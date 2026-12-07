@@ -81,7 +81,10 @@ YouTube description).
   (gpt-oss browser_search). Tested with fake services; real NVIDIA/Groq formats unverified until the owner's keys.
 - Subscription hand-off for images (no API): `src/lib/files/handoff.ts` (sites, prompt, newest-download pick; tested),
   `inbox.functions.ts` (`checkDownloads` reads ~/Downloads, `saveImageFile` → Paperloop/Images/<platform>/). Buttons
-  "Make in ChatGPT / Grok / Gemini" + "Pick file" on every image card in `images-panel.tsx`.
+  "Make in ChatGPT / Grok / Gemini" + "Pick file" on every image card in `images-panel.tsx`. Daily counter per app
+  (store `handoffUse`, `handoffLimit` default 25; buttons show 3/25 and stop at the cap). Research hand-off: keyword card
+  "Ask your AI apps" (copies `researchPrompt`, opens the app, paste answer → `parseResearchAnswer` → keywords via
+  `addLive`, questions → On the table, trends listed).
 - `src/lib/carousel/media.functions.ts`: makeImage (NVIDIA) + webNews (Groq live search, used when GDELT fails).
 - `src/components/paperloop/engines-panel.tsx`: Groq + NVIDIA keys/models, "Who does what" table, 5-number meter.
 - `src/components/paperloop/images-panel.tsx` + `compose-image.ts`: per-brief image cards. AI picture has NO text;

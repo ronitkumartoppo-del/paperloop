@@ -307,3 +307,11 @@ Newest at the bottom. One line per decision, with the reason.
   (no AI call, free), the owner accepts/changes/skips. Accepted → Planner + Calendar.
 - Locked, not built yet: optional "Let Claude click it" mode on the laptop (Claude in Chrome makes images in the owner's
   logged-in ChatGPT/Grok/Gemini, small batches while watching; off by default; those sites' rules discourage automation).
+
+## 2026-12-07 (later): subscriptions for research + daily caps; "Let Claude click it" plan
+
+- Daily cap 25 per app (ChatGPT / Grok / Gemini), counted in Paperloop; the app with most room left is highlighted.
+- Research via the owner's AI apps: question out (fixed KEYWORDS / QUESTIONS / TRENDS format), answer pasted back in.
+- "Let Claude click it" (laptop, to build there): no Paperloop extension; Claude in Chrome works in one Chrome window with
+  Paperloop + ChatGPT + Gemini + Grok tabs. Honest pacing only (wait for each result, fixed pause, stop at the cap or any
+  check page). Declined: making it imitate a human to get past the sites' bot checks.

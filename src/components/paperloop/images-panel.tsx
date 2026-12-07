@@ -4,7 +4,7 @@ import { copyText, quietBtn } from "@/components/paperloop/ui";
 import { composeImage, downloadDataUrl } from "@/components/paperloop/compose-image";
 import { makeImage } from "@/lib/carousel/media.functions";
 import { checkDownloads, saveImageFile } from "@/lib/files/inbox.functions";
-import { HANDOFF_SITES, handoffPrompt, type SiteId } from "@/lib/files/handoff";
+import { HANDOFF_SITES, handoffPrompt, useToday, type SiteId } from "@/lib/files/handoff";
 import { aiImagePrompt, type PostBrief } from "@/lib/carousel/brief";
 import { useDesk } from "@/lib/carousel/store";
 import { PLATFORMS } from "@/lib/carousel/types";
@@ -58,6 +58,7 @@ function ImageCard({ brief }: { brief: PostBrief }) {
     setErr("");
     setSaved("");
     await copyText(handoffPrompt(aiImagePrompt(img), img.size.width, img.size.height));
+    desk.useHandoff(site.id);
     window.open(site.url, "_blank", "noopener");
     setWaiting({ site: site.id, since: Date.now() - 3000 });
   }
@@ -146,11 +147,22 @@ function ImageCard({ brief }: { brief: PostBrief }) {
       <div className="flex flex-col gap-1.5 rounded-md bg-surface p-2">
         <p className="text-[0.75rem] font-semibold">Make it with your subscription (no key)</p>
         <div className="flex flex-wrap gap-2">
-          {HANDOFF_SITES.map((site) => (
-            <button key={site.id} type="button" className={`${quietBtn} min-h-9 text-[0.6875rem]`} disabled={Boolean(busy)} onClick={() => void handOff(site)} title={site.tip}>
-              Make in {site.name}
-            </button>
-          ))}
+          {HANDOFF_SITES.map((site) => {
+            const used = useToday(desk.handoffUse)[site.id];
+            const full = used >= desk.handoffLimit;
+            return (
+              <button
+                key={site.id}
+                type="button"
+                className={`${quietBtn} min-h-9 text-[0.6875rem]`}
+                disabled={Boolean(busy) || full}
+                onClick={() => void handOff(site)}
+                title={full ? `Today's ${desk.handoffLimit} used in ${site.name}. Try another app or tomorrow.` : site.tip}
+              >
+                Make in {site.name} · {used}/{desk.handoffLimit}
+              </button>
+            );
+          })}
           <label className={`${quietBtn} min-h-9 cursor-pointer text-[0.6875rem]`}>
             Pick file
             <input
