@@ -299,3 +299,11 @@ Newest at the bottom. One line per decision, with the reason.
   Paperloop watches ~/Downloads (read-only, `$PAPERLOOP_DOWNLOADS`), crops it to the platform size, draws the headline and
   saves to Paperloop/Images/<platform>/ (never overwrite). "Pick file" works anywhere. No browser robots (against those
   sites' rules). Option 3 (free Gemini key image model) is the backup, not built yet.
+
+## 2026-12-07: Planning board + "On the table"
+
+- Ideas inbox renamed "On the table" (present: what we discuss now). New room "Planning board" (future): investigation-
+  board look (cork, sticky notes, red pins, red strings pin to pin, START date stamps). Dates are suggested by simple rules
+  (no AI call, free), the owner accepts/changes/skips. Accepted → Planner + Calendar.
+- Locked, not built yet: optional "Let Claude click it" mode on the laptop (Claude in Chrome makes images in the owner's
+  logged-in ChatGPT/Grok/Gemini, small batches while watching; off by default; those sites' rules discourage automation).

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PlanningBoard } from "./planning-board";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Bar,
@@ -12,7 +13,7 @@ import {
   Activity,
   LayoutGrid,
   Boxes,
-  Lightbulb,
+  Lightbulb, Pin,
   CalendarDays,
   Library,
   Check,
@@ -269,7 +270,8 @@ export function Desk() {
         <nav className="mt-2 flex flex-col gap-0.5" aria-label="Rooms">
           {(
             [
-              ["ideas", "Ideas inbox", Lightbulb],
+              ["ideas", "On the table", Lightbulb],
+              ["plan", "Planning board", Pin],
               ["planner", "Planner", CalendarDays],
               ["library", "Library", Library],
             ] as const
@@ -300,12 +302,13 @@ export function Desk() {
           <AppearanceButton compact theme={desk.theme} look={desk.look} onTheme={(t) => desk.patch({ theme: t })} onLook={(l) => desk.patch({ look: l })} />
         </header>
 
-        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "planner", "library"].includes(tab) ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
+        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
           <Banner note={note} />
           {tab === "home" && <HomeTab goTo={(t) => desk.setTab(t)} />}
           {tab === "spaces" && <SpacesTab />}
           {tab === "ws" && <WorkspaceView activeModel={activeModel} />}
           {tab === "ideas" && <IdeasRoom />}
+          {tab === "plan" && <PlanningBoard />}
           {tab === "planner" && <PlannerRoom />}
           {tab === "library" && <LibraryRoom />}
           {tab === "ask" && <AskTab activeModel={activeModel} />}
@@ -384,7 +387,7 @@ export function Desk() {
         <ul className="grid grid-cols-7">
           {TABS.filter((t) => t.id !== "queue").map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "planner", "library"].includes(tab));
+            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "planner", "library"].includes(tab));
             return (
               <li key={item.id}>
                 <button
@@ -1388,7 +1391,8 @@ function SpacesTab() {
       <div className="grid grid-cols-3 gap-3">
         {(
           [
-            ["ideas", "Ideas inbox"],
+            ["ideas", "On the table"],
+            ["plan", "Planning board"],
             ["planner", "Planner"],
             ["library", "Library"],
           ] as const

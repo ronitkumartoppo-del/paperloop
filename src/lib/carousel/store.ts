@@ -8,7 +8,7 @@ import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "home" | "spaces" | "ws" | "ideas" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
+export type TabId = "home" | "spaces" | "ws" | "ideas" | "plan" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;
@@ -24,6 +24,7 @@ const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, ima
 
 import { isTheme, type Theme } from "@/lib/carousel/themes";
 import { cleanLook, type Look } from "@/lib/carousel/looks";
+import { cleanLinks, cleanPlans, type PlanLink, type PlanNote } from "@/lib/carousel/planboard";
 import { EMPTY_NOTES, type ChatMsg, type Notes } from "@/lib/carousel/meeting";
 export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
@@ -48,6 +49,9 @@ type Persisted = {
   /** Everything made, per workspace (powers Library, Calendar, Report). */
   work: WorkItem[];
   ideas: Idea[];
+  /** Planning board (future ideas): sticky notes + red strings. */
+  plans: PlanNote[];
+  planLinks: PlanLink[];
   products: Product[];
   workspace: WorkspaceId;
   section: Section;
@@ -195,6 +199,8 @@ function snapshot(s: DeskState): Persisted {
   return {
     work: s.work.slice(0, 400),
     ideas: s.ideas.slice(0, 200),
+    plans: s.plans.slice(0, 150),
+    planLinks: s.planLinks.slice(0, 400),
     products: s.products.slice(0, 60),
     workspace: s.workspace,
     section: s.section,
@@ -230,6 +236,8 @@ export const useDesk = create<DeskState>((set, get) => ({
   tab: "home",
   work: [],
   ideas: [],
+  plans: [],
+  planLinks: [],
   products: [],
   workspace: "youtube",
   section: "overview",
@@ -366,6 +374,8 @@ export function hydrateDesk() {
         theme: isTheme(data.theme) ? data.theme : "studio",
         look: cleanLook((data.look && typeof data.look === "object" ? data.look : {}) as Record<string, unknown>),
         work: Array.isArray(data.work) ? data.work.map(cleanWork).filter((w): w is WorkItem => w !== null).slice(0, 400) : [],
+        plans: cleanPlans(data.plans),
+        planLinks: cleanLinks(data.planLinks, cleanPlans(data.plans)),
         ideas: Array.isArray(data.ideas)
           ? data.ideas
               .filter((x): x is Idea => !!x && typeof (x as Idea).text === "string" && typeof (x as Idea).id === "string")

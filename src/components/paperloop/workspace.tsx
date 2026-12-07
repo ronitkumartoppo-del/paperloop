@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { somedaySpot } from "@/lib/carousel/planboard";
 import { Panel, Stat } from "@/components/paperloop/ws-ui";
 export { Panel, Stat };
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -411,7 +412,7 @@ export function ReportView({ items, color, name }: { items: WorkItem[]; color: s
   );
 }
 
-/** Shared room: Ideas inbox. */
+/** Shared room: On the table (ideas we are discussing now). */
 export function IdeasRoom() {
   const desk = useDesk();
   const [text, setText] = useState("");
@@ -420,8 +421,8 @@ export function IdeasRoom() {
     <div className="flex flex-col gap-5">
       <header>
         <p className="text-sm font-medium text-muted">Shared room</p>
-        <h1 className="font-display text-4xl tracking-tight">Ideas inbox</h1>
-        <p className="text-sm text-muted">Catch ideas fast. Send one to a workspace when you're ready to make it.</p>
+        <h1 className="font-display text-4xl tracking-tight">On the table</h1>
+        <p className="text-sm text-muted">Ideas we're discussing now. Make one, or send it to the Planning board for later.</p>
       </header>
       <Panel title="New idea">
         <textarea className={`${field} min-h-20`} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Christmas gift guide for small kitchens · printable meal planner · 'oven vs air fryer' Short" aria-label="Idea" />
@@ -470,6 +471,16 @@ export function IdeasRoom() {
                     }}
                   >
                     Make it →
+                  </button>
+                  <button
+                    type="button"
+                    className={`${quietBtn} min-h-9 text-sm`}
+                    onClick={() => {
+                      desk.patch({ plans: [...desk.plans, { id: `n${Date.now().toString(36)}`, text: i.text, color: "yellow", ...somedaySpot(desk.plans), ...(i.ws ? { ws: i.ws } : {}), createdAt: Date.now() }] });
+                      desk.removeIdea(i.id);
+                    }}
+                  >
+                    Later → Planning board
                   </button>
                   <button type="button" className="text-muted hover:text-clay" onClick={() => desk.removeIdea(i.id)} aria-label="Delete idea">
                     <Trash2 className="size-4" />

@@ -55,6 +55,11 @@ YouTube description).
   `src/components/paperloop/meeting.tsx` (chat + live Notetaker + samples; owner says "go" in plain words → notes,
   build-plan.md and board saved, then "Go to Build"). Any product kind: ready makers build it, otherwise the Builder writes a
   spec for Claude Code (build-plan.md). Whiteboard: `whiteboard.tsx` (Excalidraw, lazy, saves a new version each time).
+- Rooms: "On the table" (was Ideas inbox: ideas discussed now, `IdeasRoom`) and "Planning board" (future ideas,
+  `planning-board.tsx` + `src/lib/carousel/planboard.ts`, tested): cork board, sticky notes with pins, drag, red strings
+  (`planLinks`), Someday corner, "Suggest when" (seasonal 45-day lead → same week as string-tied ideas → quietest of next
+  8 weeks), accepted dates become scheduled work items in Planner/Calendar; → On the table / → Product / → Ask.
+  Store: `plans`, `planLinks`. "Save copy to laptop" → Paperloop/Planning board/.
 - Laptop folder: `src/lib/files/` (`paths.ts` pure + tested: safe names, time-stamped names, never overwrite;
   `folder.server.ts` writes only inside `$PAPERLOOP_FILES` or `~/Documents/Paperloop`; `files.functions.ts`: saveBoard,
   loadBoard, saveProductText). Layout: `Products/<name>/{board,meetings,build}/`.

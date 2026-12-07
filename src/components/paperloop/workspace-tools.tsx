@@ -725,7 +725,7 @@ function AmazonTools() {
 
 const PRODUCT_TYPES = ["Printable", "Planner", "Notion template", "Canva template", "Ebook / guide", "Prompt pack", "Spreadsheet", "Mini-course", "Checklist", "Stock / presets"];
 
-function newProduct(name: string, type: string, notes = ""): Product {
+export function newProduct(name: string, type: string, notes = ""): Product {
   return {
     id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     name: name.slice(0, 120),
@@ -1018,7 +1018,7 @@ function ProductsTools() {
                   {tool.busy ? "Writing…" : "Write the listing (Gumroad / Etsy / Payhip)"}
                 </button>
                 <textarea className={`${field} min-h-64 text-sm`} value={p.listing} onChange={(e) => save({ listing: e.target.value })} aria-label="Listing" />
-                <p className="text-[0.8125rem] text-muted">Then make launch posts in Pinterest, Instagram, X or Blog; use "Make it" from the Ideas inbox or each workspace's Create.</p>
+                <p className="text-[0.8125rem] text-muted">Then make launch posts in Pinterest, Instagram, X or Blog; use "Make it" from On the table or each workspace's Create.</p>
               </div>
             ) : null}
 

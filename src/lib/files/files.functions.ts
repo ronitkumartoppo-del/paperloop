@@ -44,3 +44,19 @@ export const saveProductText = createServerFn({ method: "POST" })
       return { ok: false as const, error: `Couldn't save to ${baseFolder()}: ${e instanceof Error ? e.message : "unknown"}` };
     }
   });
+
+/** Save a text file into a top-level Paperloop folder (e.g. "Planning board"), always as a new file. */
+export const saveFolderText = createServerFn({ method: "POST" })
+  .validator((d: { folder: string; name: string; text: string }) => ({
+    folder: String(d.folder ?? "Notes"),
+    name: String(d.name ?? "notes.txt"),
+    text: String(d.text ?? "").slice(0, 2_000_000),
+  }))
+  .handler(async ({ data }) => {
+    try {
+      const file = await saveNew([data.folder], stamped(data.name), data.text);
+      return { ok: true as const, file };
+    } catch (e) {
+      return { ok: false as const, error: `Couldn't save to ${baseFolder()}: ${e instanceof Error ? e.message : "unknown"}` };
+    }
+  });
