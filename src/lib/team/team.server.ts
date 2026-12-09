@@ -207,7 +207,8 @@ async function turn(tableId: TableId, raw: string, o: { via?: "app" | "phone"; a
   const installed = await installedApps();
   for (const id of speakers) {
     const chat = [...history, ...out];
-    const prompt = memberPrompt({ id, tableId, chat, notebook: await readNotebook(id).catch(() => ""), others: speakers });
+    const skill = await import("./improve.server").then((m) => m.readSkill(id)).then((s) => s.text).catch(() => "");
+    const prompt = memberPrompt({ id, tableId, chat, notebook: await readNotebook(id).catch(() => ""), others: speakers, skill });
     const r = await askMember(id, prompt, { auth: o.auth, installed, label: tableId });
     if (r.ok) {
       const reply = cleanReply(r.text, id);

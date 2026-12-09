@@ -221,7 +221,7 @@ export function transcript(chat: ChatMsg[], last = 30): string {
 }
 
 /** The prompt one member gets for one turn. */
-export function memberPrompt(o: { id: MemberId; tableId: TableId; chat: ChatMsg[]; notebook: string; others: MemberId[] }): string {
+export function memberPrompt(o: { id: MemberId; tableId: TableId; chat: ChatMsg[]; notebook: string; others: MemberId[]; skill?: string }): string {
   const m = member(o.id);
   const t = table(o.tableId);
   const others = o.others.filter((x) => x !== o.id).map((x) => member(x).name);
@@ -234,7 +234,8 @@ export function memberPrompt(o: { id: MemberId; tableId: TableId; chat: ChatMsg[
     "Never invent numbers, quotes or sources; say what to check instead. If you can't do something yet, say which tool or skill you'd need (you may suggest open-source tools; never claim you installed anything).",
     "Only legal, public sources. No pirated material, no getting past logins.",
     others.length ? `Others answering this round: ${others.join(", ")}.` : "",
-    o.notebook.trim() ? `YOUR NOTEBOOK (what you've learned, newest last; the OWNER's preferences win):\n${o.notebook.slice(-5000)}` : "",
+    o.skill?.trim() ? `YOUR SKILL (your approved principles; follow them):\n${o.skill.slice(0, 6000)}` : "",
+    o.notebook.trim() ? `YOUR NOTEBOOK (running notes, newest last; lessons marked "to check" are not proven yet; the OWNER's words win):\n${o.notebook.slice(-4000)}` : "",
     `CHAT SO FAR:\n${transcript(o.chat)}`,
     `Now write ${m.name}'s next message only. No name prefix.`,
   ]
@@ -321,7 +322,7 @@ export function notebookHeader(id: MemberId): string {
 }
 
 export function lessonLine(kind: "owner" | "study" | "tryout", text: string, at: number, source?: string): string {
-  const tag = kind === "owner" ? "Owner said" : kind === "study" ? "Learned" : "Try-out";
+  const tag = kind === "owner" ? "Owner said" : kind === "study" ? "Learned (to check)" : "Try-out";
   return `- ${dayOf(at)} · ${tag}: ${text.replace(/\s+/g, " ").trim().slice(0, 600)}${source ? ` (source: ${source})` : ""}\n`;
 }
 
@@ -455,9 +456,15 @@ export type TeamConfig = {
   lastStudy: string;
   limit: number;
   used: { day: string; counts: Partial<Record<AppId, number>> };
+  /** Skill edits waiting for the owner (self-improvement). */
+  proposals: Partial<Record<MemberId, import("./improve.ts").Proposal>>;
+  /** Ideas the owner turned down, per member (so they aren't proposed again). */
+  rejected: Partial<Record<MemberId, string[]>>;
+  improveWeekly: boolean;
+  lastImprove: string;
 };
 
-export const DEFAULT_TEAM: TeamConfig = { apps: {}, pending: {}, tools: [], studyDaily: false, lastStudy: "", limit: 100, used: { day: "", counts: {} } };
+export const DEFAULT_TEAM: TeamConfig = { apps: {}, pending: {}, tools: [], studyDaily: false, lastStudy: "", limit: 100, used: { day: "", counts: {} }, proposals: {}, rejected: {}, improveWeekly: false, lastImprove: "" };
 
 const asApp = (x: unknown): AppId | undefined => (TEAM_APPS.includes(x as AppId) ? (x as AppId) : undefined);
 
@@ -507,6 +514,10 @@ export function cleanTeam(raw: unknown): TeamConfig {
     lastStudy: isDay(String(o.lastStudy ?? "")) ? String(o.lastStudy) : "",
     limit: Math.max(1, Math.min(1000, Math.round(Number(o.limit) || 100))),
     used: { day: isDay(String(u.day ?? "")) ? String(u.day) : "", counts },
+    proposals: cleanProposals(o.proposals),
+    rejected: cleanRejected(o.rejected),
+    improveWeekly: o.improveWeekly === true,
+    lastImprove: isDay(String(o.lastImprove ?? "")) ? String(o.lastImprove) : "",
   };
 }
 
@@ -547,6 +558,10 @@ export type Command =
   | { kind: "tryout"; member: MemberId | null; topic: string }
   | { kind: "approve"; member: MemberId | null; app: AppId | null }
   | { kind: "pair"; code: string }
+  | { kind: "improve"; member: MemberId | null }
+  | { kind: "yes"; member: MemberId | null }
+  | { kind: "no"; member: MemberId | null; reason: string }
+  | { kind: "scores" }
   | { kind: "say"; text: string };
 
 export function findMember(raw: string): MemberId | null {
@@ -589,6 +604,14 @@ export function parseCommand(text: string): Command {
       return { kind: "study", member: findMember(first) };
     case "tryout":
       return { kind: "tryout", member: findMember(first), topic: more.join(" ") };
+    case "improve":
+      return { kind: "improve", member: findMember(first) };
+    case "yes":
+      return { kind: "yes", member: findMember(first) };
+    case "no":
+      return { kind: "no", member: findMember(first), reason: more.join(" ") };
+    case "scores":
+      return { kind: "scores" };
     case "approve":
       return { kind: "approve", member: findMember(first), app: findApp(more.join(" ")) };
     default:
@@ -606,6 +629,10 @@ export const PHONE_HELP = [
   "/tryout writer [topic] · every AI does the same job, blind-judged",
   "/approve writer [app] · OK the try-out pick (or name another app)",
   "/study writer · the member studies its craft online now",
+  "/improve writer · propose one small skill change from your 👍/👎",
+  "/yes writer · accept it   /no writer [why] · turn it down",
+  "/scores · 👍 rate per member this week",
+  "Reply 👍 or 👎 (plus a reason) to any team message to rate it.",
   "",
   "Tip: @writer or @critic to ask one member directly.",
 ].join("\n");
@@ -647,4 +674,30 @@ export function jsonFrom(text: string): unknown {
     }
     return null;
   }
+}
+
+function cleanProposals(raw: unknown): TeamConfig["proposals"] {
+  const out: TeamConfig["proposals"] = {};
+  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, Record<string, unknown>>;
+  for (const id of MEMBER_IDS) {
+    const p = o[id];
+    if (!p || typeof p.skill !== "string" || !p.skill.trim()) continue;
+    out[id] = {
+      member: id,
+      at: Number(p.at) || 0,
+      basedOn: Math.max(0, Math.floor(Number(p.basedOn) || 0)),
+      change: String(p.change ?? "").slice(0, 400),
+      why: String(p.why ?? "").slice(0, 800),
+      evidence: (Array.isArray(p.evidence) ? p.evidence : []).map((e) => String(e).slice(0, 300)).slice(0, 10),
+      skill: p.skill.slice(0, 20000),
+    };
+  }
+  return out;
+}
+
+function cleanRejected(raw: unknown): TeamConfig["rejected"] {
+  const out: TeamConfig["rejected"] = {};
+  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  for (const id of MEMBER_IDS) if (Array.isArray(o[id])) out[id] = (o[id] as unknown[]).map((x) => String(x).slice(0, 300)).slice(-30);
+  return out;
 }
