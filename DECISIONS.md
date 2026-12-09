@@ -330,3 +330,11 @@ Newest at the bottom. One line per decision, with the reason.
 - Video: HyperFrames main, Remotion backup; voice Kokoro/HeadTTS. All to be tested on the laptop before locking.
 - Still waiting on the owner: niche + the 10 accounts, English/Hindi voice, first platform, Nemotron 3 Ultra lock.
 
+
+## 2026-12-09: video making setup locked
+
+- Locked by owner: HyperFrames makes the videos (Remotion for charts/data), Shotcut is the editing desk (Claude writes
+  the project file, melt renders it; owner tweaks when wanted), FFmpeg for sound mix (music ducks under voice,
+  -14 LUFS, SFX on cuts) and checks, beat detection for cuts. Editing/sound skills listed in STONES.md are reviewed
+  before use. CapCut stays manual-only (no control, banned in India since 2020); DaVinci Resolve waits for the new PC.
+- Next (discussing): a full "Video Studio" inside Paperloop covering every step from idea to results.
