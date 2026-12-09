@@ -80,6 +80,20 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | Instagram Business Discovery, YouTube Data API | official, free | Competitor numbers | Laptop step |
 | Nemotron 3 Ultra (NVIDIA key) | open model, free trial endpoint | Long writing / reviewer | Awaiting lock |
 
+## Editing + sound-design skills (found 2026-12-09; to review before installing; skills guide Claude, they don't "train" it)
+
+| Repo | Licence | Why it's on the list |
+| --- | --- | --- |
+| Shotcut + melt (MLT) | GPL | Editing desk: Claude writes the project file, melt renders it without opening the app; owner tweaks in Shotcut |
+| [WyattBlue/auto-editor](https://github.com/WyattBlue/auto-editor) | Unlicense | Cuts silences/dead air automatically; exports Shotcut/Resolve timelines |
+| [iart-ai/motion-skills](https://github.com/iart-ai/motion-skills) | MIT | 56 motion-graphics skills (kinetic type, animation) |
+| [Pranav-Conova/video-reverse-engineer](https://github.com/Pranav-Conova/video-reverse-engineer) | MIT | Breaks a viral edit into cuts, beats, zooms: feeds the Katran video checklist |
+| [6missedcalls/video-editing-skill](https://github.com/6missedcalls/video-editing-skill) | MIT | Trim, jump cuts, caption styles |
+| [vargHQ/skills](https://github.com/vargHQ/skills) | MIT | 83 short-video skills (ads, product videos) |
+| [OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | AGPL-3.0 | Big agent video system (700+ skills); mine it for ideas, probably too heavy to run |
+| [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | list | 180 safety-graded video repos: check here first |
+| FFmpeg filters (loudnorm, sidechaincompress, afade) + librosa/aubio beat detection | LGPL / ISC / GPL | Pro sound: -14 LUFS loudness, music ducks under the voice, cuts on the beat |
+
 ## Decided against
 
 | Idea | Why not |
@@ -93,3 +107,5 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | Cookie-copying image tools (gemini-webapi-mcp, unofficial ChatGPT endpoints) | Copy login cookies; against the sites' rules, account risk |
 | Amazon Ergo | Text-only coding model, paid; no lasting free route |
 | IndicF5 | No licence file; revisit if the licence is clarified |
+| CapCut automation | No way to control it; banned in India since 2020; content terms. Manual use only, owner's choice |
+| DaVinci Resolve (now) | Too heavy for 8 GB + MX150; outside control mostly paid. Revisit on the new PC (it imports timeline files) |
