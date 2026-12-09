@@ -24,10 +24,11 @@ const freshUsage = (): Usage => ({ day: today(), gemini: 0, groq: 0, nim: 0, ima
 
 import { isTheme, type Theme } from "@/lib/carousel/themes";
 import { cleanLook, type Look } from "@/lib/carousel/looks";
-import { bump as bumpHandoff, DEFAULT_DAILY_LIMIT, type HandoffUse, type SiteId } from "@/lib/files/handoff";
+import { bump as bumpHandoff, DEFAULT_DAILY_LIMIT, todayKey, type HandoffUse, type SiteId } from "@/lib/files/handoff";
 import { cleanLinks, cleanPlans, type PlanLink, type PlanNote } from "@/lib/carousel/planboard";
 import { EMPTY_NOTES, type ChatMsg, type Notes } from "@/lib/carousel/meeting";
 import { cleanCompetitors, cleanVideos, type Competitor, type CVideo } from "@/lib/carousel/competitors";
+import { APPS, cleanRoutes, DEFAULT_APP_ROUTES, type AppId, type AppJob } from "@/lib/ai-apps/apps";
 import { cleanPackages, type VideoPackage } from "@/lib/carousel/package";
 export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
@@ -57,6 +58,10 @@ type Persisted = {
   /** Uses of your ChatGPT / Grok / Gemini subscriptions today, and the daily cap per app. */
   handoffUse?: HandoffUse;
   handoffLimit: number;
+  /** "apps" = AI tools run on your subscriptions (Grok / Codex / Gemini CLI on the laptop) first, keys as backup. */
+  toolsVia: "keys" | "apps";
+  /** Which subscription app does which job. */
+  appRoutes: Record<AppJob, AppId>;
   planLinks: PlanLink[];
   /** Competitor tracker (Katran): accounts + their videos with dated looks at the numbers. */
   competitors: Competitor[];
@@ -115,6 +120,10 @@ type DeskState = Persisted & {
   track: (engine: EngineId | undefined, switched: boolean) => void;
   trackImage: () => void;
   useHandoff: (site: SiteId) => void;
+  setToolsVia: (v: "keys" | "apps") => void;
+  /** Count one AI tool run: on the subscription's daily counter if an app made it, else on the engine meter. */
+  trackTool: (r: { engine: string; app?: AppId; note?: string }) => void;
+  setAppRoute: (job: AppJob, app: AppId) => void;
   trackJob: () => void;
   addWork: (items: Omit<WorkItem, "id" | "createdAt" | "status">[]) => void;
   updateWork: (id: string, patch: Partial<WorkItem>) => void;
@@ -214,6 +223,8 @@ function snapshot(s: DeskState): Persisted {
     plans: s.plans.slice(0, 150),
     handoffUse: s.handoffUse,
     handoffLimit: s.handoffLimit,
+    toolsVia: s.toolsVia,
+    appRoutes: s.appRoutes,
     planLinks: s.planLinks.slice(0, 400),
     competitors: s.competitors.slice(0, 50),
     cVideos: s.cVideos.slice(0, 600),
@@ -255,6 +266,8 @@ export const useDesk = create<DeskState>((set, get) => ({
   ideas: [],
   plans: [],
   handoffLimit: DEFAULT_DAILY_LIMIT,
+  toolsVia: "keys",
+  appRoutes: { ...DEFAULT_APP_ROUTES },
   planLinks: [],
   competitors: [],
   cVideos: [],
@@ -349,6 +362,12 @@ export const useDesk = create<DeskState>((set, get) => ({
     set({ usage: { ...u, [engine]: u[engine] + 1, switches: u.switches + (switched ? 1 : 0) }, history: bump(get().history, "calls") });
   },
   useHandoff: (site) => set({ handoffUse: bumpHandoff(get().handoffUse, site) }),
+  setToolsVia: (v) => set({ toolsVia: v }),
+  trackTool: (r) => {
+    if (r.app) get().useHandoff(APPS[r.app].counter);
+    else if (r.engine === "gemini" || r.engine === "groq" || r.engine === "nim") get().track(r.engine, Boolean(r.note));
+  },
+  setAppRoute: (job, app) => set({ appRoutes: { ...get().appRoutes, [job]: app } }),
   trackImage: () => {
     const u = get().usage.day === today() ? get().usage : freshUsage();
     set({ usage: { ...u, nim: u.nim + 1, images: u.images + 1 }, history: bump(bump(get().history, "images"), "calls") });
@@ -401,6 +420,8 @@ export function hydrateDesk() {
         ...(data.handoffUse && typeof data.handoffUse === "object" && typeof (data.handoffUse as HandoffUse).day === "string"
           ? { handoffUse: { day: (data.handoffUse as HandoffUse).day, chatgpt: Number((data.handoffUse as HandoffUse).chatgpt) || 0, grok: Number((data.handoffUse as HandoffUse).grok) || 0, gemini: Number((data.handoffUse as HandoffUse).gemini) || 0 } }
           : {}),
+        toolsVia: data.toolsVia === "apps" ? "apps" : "keys",
+        appRoutes: cleanRoutes(data.appRoutes),
         planLinks: cleanLinks(data.planLinks, cleanPlans(data.plans)),
         competitors: cleanCompetitors(data.competitors),
         cVideos: cleanVideos(data.cVideos, cleanCompetitors(data.competitors)),
@@ -502,6 +523,18 @@ export function authPayload(
     roles: s.roles,
     prefer: s.prefer,
   };
+}
+
+/** Sent with AI tool requests when "use my AI apps" is on: who does what + today's use per subscription. */
+export function appsPayload(s: Pick<Persisted, "toolsVia" | "appRoutes" | "handoffUse" | "handoffLimit">) {
+  if (s.toolsVia !== "apps") return {};
+  const u = s.handoffUse && s.handoffUse.day === todayKey() ? s.handoffUse : undefined;
+  return { apps: { routes: s.appRoutes, used: { chatgpt: u?.chatgpt ?? 0, grok: u?.grok ?? 0, gemini: u?.gemini ?? 0 }, limit: s.handoffLimit } };
+}
+
+/** AI tools can run: a key is set, or your AI apps are switched on. */
+export function canRunTools(s: Pick<Persisted, "apiKey" | "groqKey" | "nimKey" | "toolsVia">): boolean {
+  return s.toolsVia === "apps" || hasAnyKey(s);
 }
 
 export function hasAnyKey(s: Pick<Persisted, "apiKey" | "groqKey" | "nimKey">): boolean {

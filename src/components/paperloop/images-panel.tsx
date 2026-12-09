@@ -4,7 +4,8 @@ import { copyText, quietBtn } from "@/components/paperloop/ui";
 import { composeImage, downloadDataUrl } from "@/components/paperloop/compose-image";
 import { makeImage } from "@/lib/carousel/media.functions";
 import { checkDownloads, saveImageFile } from "@/lib/files/inbox.functions";
-import { HANDOFF_SITES, handoffPrompt, useToday, type SiteId } from "@/lib/files/handoff";
+import { HANDOFF_SITES, handoffPrompt, todayUse, type SiteId } from "@/lib/files/handoff";
+import { appImage, checkAntigravity, saveAntigravityJob } from "@/lib/ai-apps/apps.functions";
 import { aiImagePrompt, type PostBrief } from "@/lib/carousel/brief";
 import { useDesk } from "@/lib/carousel/store";
 import { PLATFORMS } from "@/lib/carousel/types";
@@ -41,8 +42,66 @@ function ImageCard({ brief }: { brief: PostBrief }) {
   const [waiting, setWaiting] = useState<{ site: SiteId; since: number } | null>(null);
   const [saved, setSaved] = useState("");
   const timer = useRef<number | null>(null);
+  const codex = useServerFn(appImage);
+  const leaveJob = useServerFn(saveAntigravityJob);
+  const lookJob = useServerFn(checkAntigravity);
+  const [agJob, setAgJob] = useState<{ fileBase: string; since: number; folder: string } | null>(null);
 
-  async function useBackground(dataUrl: string, from: string) {
+  /** ChatGPT makes it by itself: Codex ($imagegen) on your plan, on the laptop. */
+  async function byCodex() {
+    setBusy("ai");
+    setErr("");
+    setSaved("");
+    const r = await codex({ data: { prompt: aiImagePrompt(img), width: img.size.width, height: img.size.height, name: img.filename } }).catch((e: unknown) => ({
+      ok: false as const,
+      error: e instanceof Error ? e.message : "Failed.",
+    }));
+    setBusy("");
+    if (!r.ok) return setErr(r.error);
+    desk.useHandoff("chatgpt");
+    await applyBackground(r.found.dataUrl, `ChatGPT via Codex (${r.found.name})`);
+  }
+
+  /** Leave a job card for Antigravity, then watch its done/ folder. */
+  async function forAntigravity() {
+    setErr("");
+    setSaved("");
+    const r = await leaveJob({ data: { title: `${label(brief.platform)} image`, prompt: aiImagePrompt(img), width: img.size.width, height: img.size.height, name: img.filename } }).catch(
+      (e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "Failed." }),
+    );
+    if (!r.ok) return setErr(r.error);
+    setAgJob({ fileBase: r.fileBase, since: Date.now(), folder: r.doneFolder });
+  }
+
+  useEffect(() => {
+    if (!agJob) return;
+    let stop = false;
+    let t: number | undefined;
+    const tick = async () => {
+      if (stop) return;
+      const r = await lookJob({ data: { fileBase: agJob.fileBase } }).catch(() => null);
+      if (stop) return;
+      if (r?.ok && r.found) {
+        setAgJob(null);
+        await applyBackground(r.found.dataUrl, `Antigravity (${r.found.name})`);
+        return;
+      }
+      if (Date.now() - agJob.since > 60 * 60 * 1000) {
+        setAgJob(null);
+        setErr("Stopped watching for Antigravity after an hour. The job card is still in the folder; use “Pick file” when it's done.");
+        return;
+      }
+      t = window.setTimeout(tick, 5000);
+    };
+    t = window.setTimeout(tick, 5000);
+    return () => {
+      stop = true;
+      if (t) window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agJob]);
+
+  async function applyBackground(dataUrl: string, from: string) {
     try {
       const out = await composeImage(img, dataUrl);
       setSrc(out);
@@ -75,7 +134,7 @@ function ImageCard({ brief }: { brief: PostBrief }) {
       }
       if (r?.ok && r.found) {
         setWaiting(null);
-        await useBackground(r.found.dataUrl, `${HANDOFF_SITES.find((x) => x.id === waiting.site)?.name} (${r.found.name})`);
+        await applyBackground(r.found.dataUrl, `${HANDOFF_SITES.find((x) => x.id === waiting.site)?.name} (${r.found.name})`);
         return;
       }
       if (Date.now() - started > 15 * 60 * 1000) {
@@ -148,7 +207,7 @@ function ImageCard({ brief }: { brief: PostBrief }) {
         <p className="text-[0.75rem] font-semibold">Make it with your subscription (no key)</p>
         <div className="flex flex-wrap gap-2">
           {HANDOFF_SITES.map((site) => {
-            const used = useToday(desk.handoffUse)[site.id];
+            const used = todayUse(desk.handoffUse)[site.id];
             const full = used >= desk.handoffLimit;
             return (
               <button
@@ -163,6 +222,24 @@ function ImageCard({ brief }: { brief: PostBrief }) {
               </button>
             );
           })}
+          <button
+            type="button"
+            className={`${quietBtn} min-h-9 text-[0.6875rem]`}
+            disabled={Boolean(busy) || todayUse(desk.handoffUse).chatgpt >= desk.handoffLimit}
+            onClick={() => void byCodex()}
+            title="Laptop: ChatGPT makes it through Codex ($imagegen) and Paperloop picks it up by itself"
+          >
+            {busy === "ai" ? "Making…" : "ChatGPT auto (Codex)"}
+          </button>
+          <button
+            type="button"
+            className={`${quietBtn} min-h-9 text-[0.6875rem]`}
+            disabled={Boolean(busy) || Boolean(agJob)}
+            onClick={() => void forAntigravity()}
+            title="Leaves a job card in Paperloop/Jobs/Antigravity/"
+          >
+            Antigravity job
+          </button>
           <label className={`${quietBtn} min-h-9 cursor-pointer text-[0.6875rem]`}>
             Pick file
             <input
@@ -173,13 +250,21 @@ function ImageCard({ brief }: { brief: PostBrief }) {
                 const f = e.target.files?.[0];
                 if (!f) return;
                 const r = new FileReader();
-                r.onload = () => void useBackground(String(r.result), f.name);
+                r.onload = () => void applyBackground(String(r.result), f.name);
                 r.readAsDataURL(f);
                 e.target.value = "";
               }}
             />
           </label>
         </div>
+        {agJob ? (
+          <p className="text-[0.75rem]" role="status">
+            Job card saved. In Antigravity say: “Do every TODO job card in Jobs/Antigravity.” Watching <span className="break-all font-mono">{agJob.folder}</span>…{" "}
+            <button type="button" className="underline" onClick={() => setAgJob(null)}>
+              Stop
+            </button>
+          </p>
+        ) : null}
         {waiting ? (
           <p className="text-[0.75rem]" role="status">
             Prompt copied. In {HANDOFF_SITES.find((x) => x.id === waiting.site)?.name}: paste (Ctrl+V), send, download the picture. Watching your Downloads folder…{" "}

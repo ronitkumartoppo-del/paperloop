@@ -48,19 +48,19 @@ export function todayKey(d = new Date()): string {
 }
 
 /** Counts reset on a new local day. */
-export function useToday(u: HandoffUse | undefined, d = new Date()): HandoffUse {
+export function todayUse(u: HandoffUse | undefined, d = new Date()): HandoffUse {
   const day = todayKey(d);
   return u && u.day === day ? u : { day, chatgpt: 0, grok: 0, gemini: 0 };
 }
 
 export function bump(u: HandoffUse | undefined, site: SiteId, d = new Date()): HandoffUse {
-  const t = useToday(u, d);
+  const t = todayUse(u, d);
   return { ...t, [site]: t[site] + 1 };
 }
 
 /** The app with the most room left today (spreads work across your three subscriptions). */
 export function roomiest(u: HandoffUse | undefined, limit = DEFAULT_DAILY_LIMIT, d = new Date()): SiteId | null {
-  const t = useToday(u, d);
+  const t = todayUse(u, d);
   const left = HANDOFF_SITES.map((s) => ({ id: s.id, left: limit - t[s.id] })).filter((x) => x.left > 0);
   left.sort((a, b) => b.left - a.left);
   return left[0]?.id ?? null;

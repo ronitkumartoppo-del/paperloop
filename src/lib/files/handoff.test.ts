@@ -21,7 +21,7 @@ test("picks newest finished image after the start time", () => {
   assert.equal(pickNewest(f, 250), null);
 });
 
-import { bump, parseResearchAnswer, researchPrompt, roomiest, useToday } from "./handoff.ts";
+import { bump, parseResearchAnswer, researchPrompt, roomiest, todayUse } from "./handoff.ts";
 
 test("daily counter resets each day and spreads work", () => {
   const d1 = new Date(2026, 11, 7, 10);
@@ -30,7 +30,7 @@ test("daily counter resets each day and spreads work", () => {
   u = bump(u, "grok", d1);
   assert.equal(u.chatgpt, 2);
   assert.equal(roomiest(u, 25, d1), "gemini");
-  assert.equal(useToday(u, new Date(2026, 11, 8, 9)).chatgpt, 0);
+  assert.equal(todayUse(u, new Date(2026, 11, 8, 9)).chatgpt, 0);
   const full = { day: u.day, chatgpt: 25, grok: 25, gemini: 25 };
   assert.equal(roomiest(full, 25, d1), null);
 });

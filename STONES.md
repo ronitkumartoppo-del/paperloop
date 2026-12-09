@@ -38,6 +38,9 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | Stone | Why |
 | --- | --- |
 | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | Cuts what Claude Code costs on the laptop by shortening noisy command output |
+| [xai-org/grok-build](https://github.com/xai-org/grok-build) (`grok`) | Grok on the owner's subscription, no key. Read install.ps1 before running it |
+| [openai/codex](https://github.com/openai/codex) (`codex`) | ChatGPT plan: writing + `$imagegen` images |
+| [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) (`gemini`) | Gemini Pro plan: long reading + Google research |
 
 ## Reviewed and used (data only, nothing installed or run)
 
@@ -74,12 +77,12 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) + [met4citizen/HeadTTS](https://github.com/met4citizen/HeadTTS) | Apache-2.0 / MIT | Voice + word timestamps for captions | Main pick |
 | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) | MIT | Caption check | Later |
 | FFmpeg | LGPL/GPL | Checks (black/silence/loudness), joins | Laptop |
-| Codex CLI (OpenAI) | official | Images on the owner's ChatGPT plan (`$imagegen`) | Image worker #1 |
-| Google Antigravity | official | Images (Nano Banana Pro) on the Google login | Image worker #2 |
+| Codex CLI (OpenAI) | official | Images on the owner's ChatGPT plan (`$imagegen`) | Image worker #1, built in ("ChatGPT auto") |
+| Google Antigravity | official | Images (Nano Banana Pro) on the Google login | Image worker #2, job cards in `Jobs/Antigravity/` |
 | Cloudflare Workers AI FLUX | free tier | Backup images | Later |
 | Instagram Business Discovery, YouTube Data API | official, free | Competitor numbers | Laptop step |
-| [xai-org/grok-build](https://github.com/xai-org/grok-build) (`grok` CLI) | Apache-2.0, official xAI | Grok on the owner's subscription (browser sign-in, no API key): `grok -p "…"` headless answers, web search, image/video tools, MCP. Windows binary | Grok worker: trends, second opinion, images. Read the installer before running; light use only (xAI points heavy automation to API keys) |
-| Gemini CLI (Google) | Apache-2.0, official | Gemini on the owner's Google login (Pro plan limits) | Long reading + research worker, test on laptop |
+| [xai-org/grok-build](https://github.com/xai-org/grok-build) (`grok` CLI) | Apache-2.0, official xAI | Grok on the owner's subscription (browser sign-in, no API key): `grok -p "…"` headless answers, web search, image/video tools, MCP. Windows binary | Locked 2026-12-09, built in (`src/lib/ai-apps/`). Light use only (xAI points heavy automation to API keys) |
+| Gemini CLI (Google) | Apache-2.0, official | Gemini on the owner's Google login (Pro plan limits) | Locked 2026-12-09, built in |
 | Nemotron 3 Ultra (NVIDIA key) | open model, free trial endpoint | Long writing / reviewer | Awaiting lock |
 
 ## Editing + sound-design skills (found 2026-12-09; to review before installing; skills guide Claude, they don't "train" it)

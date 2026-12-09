@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { extractJson } from "./gemini.functions.ts";
 import { generate, parseAuth, scrubKeys, type Auth, type EngineId, type Role } from "./engines.ts";
+import { APPS, chooseApp, cleanRoutes, type AppId, type AppJob } from "../ai-apps/apps.ts";
 
 // One server helper for every workspace tool: a named prompt + the JSON shape it must return.
 type Spec = { role: Role; system: string; ask: (i: Record<string, string>) => string; shape: unknown };
@@ -119,6 +120,17 @@ function clean(v: unknown, depth = 0): unknown {
 
 type Fail = { ok: false; error: string };
 
+type AppsRequest = { routes: Record<AppJob, AppId>; used: Record<string, number>; limit: number };
+
+function parseApps(o: Record<string, unknown>): AppsRequest | null {
+  if (!o.apps || typeof o.apps !== "object") return null;
+  const a = o.apps as Record<string, unknown>;
+  const used: Record<string, number> = {};
+  const u = (a.used && typeof a.used === "object" ? a.used : {}) as Record<string, unknown>;
+  for (const k of ["chatgpt", "grok", "gemini"]) used[k] = Math.max(0, Number(u[k]) || 0);
+  return { routes: cleanRoutes(a.routes), used, limit: Math.max(1, Math.min(500, Number(a.limit) || 25)) };
+}
+
 export const runTool = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
     if (!input || typeof input !== "object") throw new Error("Bad request");
@@ -128,22 +140,52 @@ export const runTool = createServerFn({ method: "POST" })
     const raw = (o.input && typeof o.input === "object" ? o.input : {}) as Record<string, unknown>;
     const fields: Record<string, string> = {};
     for (const [k, v] of Object.entries(raw).slice(0, 10)) if (typeof v === "string") fields[k.slice(0, 30)] = v.slice(0, 3000);
-    return { auth: parseAuth(o), tool, fields };
-  })
-  .handler(async ({ data }): Promise<{ ok: true; result: Record<string, string | string[] | Record<string, string>[]>; engine: EngineId; note?: string } | Fail> => {
-    const auth: Auth = data.auth;
+    const apps = parseApps(o);
+    // With "use my AI apps" on, keys are optional.
+    let auth: Auth | null = null;
     try {
-      const spec = SPECS[data.tool];
-      const out = await generate(auth, {
-        role: spec.role,
-        system: `${spec.system} Return only JSON.`,
-        user: `${spec.ask(data.fields)}\nJSON shape: ${JSON.stringify(spec.shape)}`,
-        json: true,
-      });
-      const result = clean(extractJson(out.text)) as Record<string, string | string[] | Record<string, string>[]>;
-      if (!result || typeof result !== "object") throw new Error("The AI returned nothing usable. Try again.");
-      return { ok: true, result, engine: out.engine, note: out.note };
+      auth = parseAuth(o);
     } catch (e) {
-      return { ok: false, error: scrubKeys(e instanceof Error ? e.message : "The tool failed.", auth) };
+      if (!apps) throw e;
     }
-  });
+    return { auth, apps, tool, fields };
+  })
+  .handler(
+    async ({ data }): Promise<{ ok: true; result: Record<string, string | string[] | Record<string, string>[]>; engine: EngineId | AppId; app?: AppId; note?: string } | Fail> => {
+      const spec = SPECS[data.tool];
+      const system = `${spec.system} Return only JSON.`;
+      const user = `${spec.ask(data.fields)}\nJSON shape: ${JSON.stringify(spec.shape)}`;
+      const read = (text: string) => {
+        const result = clean(extractJson(text)) as Record<string, string | string[] | Record<string, string>[]>;
+        if (!result || typeof result !== "object") throw new Error("The AI returned nothing usable. Try again.");
+        return result;
+      };
+      let appNote = "";
+      if (data.apps) {
+        // Your subscriptions first (official command-line tools on this computer), keys as the backup.
+        const { askApp, findBin } = await import("../ai-apps/run.server.ts");
+        const available: AppId[] = [];
+        for (const a of ["grok", "codex", "gemini"] as AppId[]) if (await findBin(a)) available.push(a);
+        const app = chooseApp(spec.role, data.apps.routes, available, data.apps.used, data.apps.limit);
+        if (app) {
+          const r = await askApp(app, `${system}\n\n${user}`, { label: data.tool });
+          if (r.ok) {
+            try {
+              return { ok: true, result: read(r.text), engine: app, app, note: `Made by ${APPS[app].name} on ${APPS[app].plan}.` };
+            } catch (e) {
+              appNote = `${APPS[app].name}: ${e instanceof Error ? e.message : "unreadable answer"}`;
+            }
+          } else appNote = r.error;
+        } else appNote = available.length ? "All your AI apps are used up for today." : "None of your AI apps is installed on this computer (laptop step).";
+        if (!data.auth) return { ok: false, error: appNote };
+      }
+      const auth = data.auth as Auth;
+      try {
+        const out = await generate(auth, { role: spec.role, system, user, json: true });
+        const note = [appNote ? `${appNote} Used your ${out.engine} key instead.` : "", out.note ?? ""].filter(Boolean).join(" ") || undefined;
+        return { ok: true, result: read(out.text), engine: out.engine, note };
+      } catch (e) {
+        return { ok: false, error: scrubKeys(e instanceof Error ? e.message : "The tool failed.", auth) };
+      }
+    },
+  );

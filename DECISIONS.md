@@ -338,3 +338,22 @@ Newest at the bottom. One line per decision, with the reason.
   -14 LUFS, SFX on cuts) and checks, beat detection for cuts. Editing/sound skills listed in STONES.md are reviewed
   before use. CapCut stays manual-only (no control, banned in India since 2020); DaVinci Resolve waits for the new PC.
 - Next (discussing): a full "Video Studio" inside Paperloop covering every step from idea to results.
+
+## 2026-12-09: AI subscriptions share the load (locked + built)
+
+- Owner: "not the key, but ChatGPT, Antigravity, Gemini Pro, Grok". Locked: Paperloop and Claude Code talk to the owner's
+  subscriptions through their **official** command-line tools on the laptop: Grok Build (`grok`, browser sign-in,
+  no key), Codex (`codex`, ChatGPT sign-in), Gemini CLI (`gemini`, Google sign-in). Antigravity has no command line, so
+  it gets job cards in `Paperloop/Jobs/Antigravity/` and Paperloop picks results up from `done/`.
+- Built: `src/lib/ai-apps/` (pure helpers + tests, runner, server functions), Connect tab "Your AI apps" panel (check,
+  install lines, test, who-does-what table, trends check), "Run AI tools on my apps first" switch (workspace tools,
+  comment reading, video packages; keys are the backup), keyword card "Ask automatically", image cards "ChatGPT auto
+  (Codex)" + "Antigravity job". Claude Code skill `.claude/skills/ai-apps/` for delegating directly.
+- Safety: question on stdin or in a file (never in a shell line), each run in its own new folder under
+  `Paperloop/AI apps/`, API keys stripped so the subscription is used, read-only for questions, no `--yolo`, time limits,
+  shared daily cap (25 per app) with the copy-paste hand-off. Light use only; no overnight bulk runs.
+- Rejected: progrok and askgrokmcp's browser mode (reuse Grok's login / drive grok.com from outside), Grok MCP servers
+  that need paid keys.
+- Tested in the cloud with stand-in programs only. Real check on the laptop: install, sign in, Test each, trends, one
+  Codex image (is `$imagegen` on the plan?), one Antigravity job, which Grok plans can sign in, real daily limits.
+

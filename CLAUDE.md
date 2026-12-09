@@ -70,6 +70,12 @@ YouTube description).
   = frozen version, job statuses RESEARCHED→…→ANALYSED, failed check goes back one step, tomorrow's batch, job sheet JSON
   for the laptop; AI tool `videoPackage`). Store: `competitors`, `cVideos`, `packages`. Sub-agents in `.claude/agents/`
   (researcher, analyst, writer, fact-checker, producer, qc-inspector).
+- AI subscriptions as workers (no keys, laptop): `src/lib/ai-apps/apps.ts` (apps, who-does-what routes, `chooseApp`,
+  safe commands, output cleaning, Codex image prompt, Antigravity job cards; tested), `run.server.ts` (finds `grok` /
+  `codex` / `gemini`, runs them with the question on stdin or in a file, own folder per run under `Paperloop/AI apps/`,
+  keys stripped, time limit), `apps.functions.ts`. UI: `ai-apps-panel.tsx` on the Connect tab. `runTool` runs on the apps
+  first when the store's `toolsVia` is "apps" (`appsPayload`, `canRunTools`, `trackTool`). Claude Code skill:
+  `.claude/skills/ai-apps/`.
 - `src/lib/carousel/brief.ts`: JSON creative brief per post per version + sized image prompt (handraw layouts/colours).
 - `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
 - `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the

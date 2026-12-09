@@ -6,7 +6,9 @@ import { liveResearch } from "@/lib/carousel/research.functions";
 import { PAID_SOURCES, RESEARCH_SOURCES, type RedditQuestion, type SourceId } from "@/lib/carousel/research";
 import { useDesk } from "@/lib/carousel/store";
 import { copyText } from "./ui";
-import { HANDOFF_SITES, parseResearchAnswer, researchPrompt, roomiest, useToday } from "@/lib/files/handoff";
+import { HANDOFF_SITES, parseResearchAnswer, researchPrompt, roomiest, todayUse } from "@/lib/files/handoff";
+import { APP_IDS, APPS, chooseApp } from "@/lib/ai-apps/apps";
+import { askAppFn } from "@/lib/ai-apps/apps.functions";
 import {
   allintitleLink,
   addLive,
@@ -63,6 +65,35 @@ export function KeywordCard({
   const ok = seed.trim().length >= 3;
   const kgrResult = kgr(Number(allintitle), Number(volume));
   const target = kgrPhrase || picks[0]?.[1].primary || seed;
+  const askApp = useServerFn(askAppFn);
+  const [autoBusy, setAutoBusy] = useState(false);
+
+  function applyAnswer(text: string, from: string) {
+    const r = parseResearchAnswer(text);
+    const phrases = [...r.keywords, ...r.questions];
+    if (!phrases.length) return setMsg("Couldn't find a list in that answer. Paste the whole reply, including the KEYWORDS: part.");
+    const next = addLive(cands ?? expandKeywords(seed, { affiliate }), phrases, seed, affiliate);
+    setCands(next);
+    setTrends(r.trends);
+    for (const q of r.questions.slice(0, 10)) desk.addIdea(`Answer: ${q}`);
+    setMsg(`Added ${r.keywords.length} keywords and ${r.questions.length} questions from ${from} → ${next.length} keywords. Questions are also on the table as ideas.`);
+    setAnswer("");
+  }
+
+  /** Your Research app answers by itself (official command-line tool on the laptop). */
+  async function askAuto() {
+    const app = chooseApp("research", desk.appRoutes, APP_IDS, todayUse(desk.handoffUse), desk.handoffLimit);
+    if (!app) return setMsg("All your AI apps are used up for today.");
+    setAutoBusy(true);
+    setMsg(`Asking ${APPS[app].name}… (can take a minute or two)`);
+    const r = await askApp({ data: { app, prompt: researchPrompt(seed, platforms.map((x) => PLATFORMS.find((q) => q.id === x)?.label ?? String(x))), label: "research" } }).catch(
+      (e: unknown) => ({ ok: false as const, app, error: e instanceof Error ? e.message : "Failed." }),
+    );
+    setAutoBusy(false);
+    if (!r.ok) return setMsg(`${r.error} You can still use the copy-and-paste buttons.`);
+    desk.useHandoff(APPS[app].counter);
+    applyAnswer(r.text, APPS[app].name);
+  }
 
   return (
     <section className="sheet regmark flex flex-col gap-4 rounded-lg border border-ink/80 bg-surface p-5 sm:col-span-2" aria-label="Step 0: Keywords">
@@ -252,7 +283,7 @@ export function KeywordCard({
           </p>
           <div className="flex flex-wrap gap-2">
             {HANDOFF_SITES.map((site) => {
-              const used = useToday(desk.handoffUse)[site.id];
+              const used = todayUse(desk.handoffUse)[site.id];
               const best = roomiest(desk.handoffUse, desk.handoffLimit) === site.id;
               return (
                 <button
@@ -273,23 +304,19 @@ export function KeywordCard({
               );
             })}
           </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface p-2">
+            <button type="button" className={quietBtn} disabled={!ok || autoBusy} onClick={() => void askAuto()} title="Runs your Research app's command-line tool on the laptop and reads the answer itself">
+              {autoBusy ? "Asking…" : `Ask automatically (${APPS[desk.appRoutes.research].name})`}
+            </button>
+            <span className="text-[0.75rem] text-muted">Laptop: uses your subscription through its official command-line tool. Set it up on the Connect tab.</span>
+          </div>
           {asked ? <p className="text-[0.75rem]">Question copied. In {asked}: paste (Ctrl+V), send, then copy the whole answer and paste it below.</p> : null}
           <textarea className={`${field} min-h-28 text-sm`} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Paste the AI's answer here" aria-label="Pasted AI answer" />
           <button
             type="button"
             className={`${quietBtn} self-start`}
             disabled={!answer.trim()}
-            onClick={() => {
-              const r = parseResearchAnswer(answer);
-              const phrases = [...r.keywords, ...r.questions];
-              if (!phrases.length) return setMsg("Couldn't find a list in that answer. Paste the whole reply, including the KEYWORDS: part.");
-              const next = addLive(cands ?? expandKeywords(seed, { affiliate }), phrases, seed, affiliate);
-              setCands(next);
-              setTrends(r.trends);
-              for (const q of r.questions.slice(0, 10)) desk.addIdea(`Answer: ${q}`);
-              setMsg(`Added ${r.keywords.length} keywords and ${r.questions.length} questions from ${asked || "your AI"} → ${next.length} keywords. Questions are also on the table as ideas.`);
-              setAnswer("");
-            }}
+            onClick={() => applyAnswer(answer, asked || "your AI")}
           >
             Use this answer
           </button>

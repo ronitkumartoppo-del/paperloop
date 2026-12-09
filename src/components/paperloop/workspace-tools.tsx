@@ -10,7 +10,7 @@ import { runTool } from "@/lib/carousel/tools.functions";
 import { makeImage } from "@/lib/carousel/media.functions";
 import { aiImagePrompt, COLOR_HEX, type ImagePrompt } from "@/lib/carousel/brief";
 import { expandKeywords, pickForPlatform, toHashtag } from "@/lib/carousel/keywords";
-import { authPayload, hasAnyKey, useDesk, type Product } from "@/lib/carousel/store";
+import { appsPayload, authPayload, canRunTools, useDesk, type Product } from "@/lib/carousel/store";
 import {
   REVIEW_CHECKLIST,
   STAGES,
@@ -40,7 +40,7 @@ function useTool() {
   async function run(tool: string, input: Record<string, string>): Promise<ToolResult | null> {
     setBusy(tool);
     setError("");
-    const r = await call({ data: { ...authPayload(desk, desk.customModel.trim() || desk.model), tool, input } }).catch((e: unknown) => ({
+    const r = await call({ data: { ...authPayload(desk, desk.customModel.trim() || desk.model), ...appsPayload(desk), tool, input } }).catch((e: unknown) => ({
       ok: false as const,
       error: e instanceof Error ? e.message : "Failed.",
     }));
@@ -49,10 +49,11 @@ function useTool() {
       setError(r.error);
       return null;
     }
-    desk.track(r.engine, Boolean(r.note));
+    desk.trackTool(r);
+    if (r.note) setError(r.note);
     return r.result;
   }
-  return { run, busy, error, ready: hasAnyKey(desk) };
+  return { run, busy, error, ready: canRunTools(desk) };
 }
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);

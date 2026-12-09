@@ -19,7 +19,7 @@ import {
 } from "@/lib/carousel/competitors";
 import { newPackage } from "@/lib/carousel/package";
 import { runTool } from "@/lib/carousel/tools.functions";
-import { authPayload, hasAnyKey, useDesk } from "@/lib/carousel/store";
+import { appsPayload, authPayload, canRunTools, useDesk } from "@/lib/carousel/store";
 import { Panel } from "./ws-ui";
 import { field, quietBtn } from "./ui";
 
@@ -283,14 +283,15 @@ function Comments({ video, onSave }: { video: CVideo; onSave: (c: string[]) => v
   async function read() {
     setBusy(true);
     setErr("");
-    const r = await call({ data: { ...authPayload(desk, desk.customModel.trim() || desk.model), tool: "commentRead", input: { video: video.title || video.url, comments: list.slice(0, 120).join("\n").slice(0, 3000) } } }).catch((e: unknown) => ({
+    const r = await call({ data: { ...authPayload(desk, desk.customModel.trim() || desk.model), ...appsPayload(desk), tool: "commentRead", input: { video: video.title || video.url, comments: list.slice(0, 120).join("\n").slice(0, 3000) } } }).catch((e: unknown) => ({
       ok: false as const,
       error: e instanceof Error ? e.message : "Failed.",
     }));
     setBusy(false);
     if (!r.ok) return setErr(r.error);
-    desk.track(r.engine, Boolean(r.note));
+    desk.trackTool(r);
     setAi(r.result as AiRead);
+    setErr(r.note ?? "");
   }
 
   const Group = ({ title, items }: { title: string; items: string[] }) =>
@@ -314,7 +315,7 @@ function Comments({ video, onSave }: { video: CVideo; onSave: (c: string[]) => v
         <button type="button" className={small} onClick={() => onSave(text.split(/\r?\n/).map((c) => c.trim()).filter(Boolean).slice(0, 300))}>
           Save comments
         </button>
-        <button type="button" className={small} onClick={read} disabled={busy || !list.length || !hasAnyKey(desk)}>
+        <button type="button" className={small} onClick={read} disabled={busy || !list.length || !canRunTools(desk)}>
           <Wand2 className="size-3.5" /> {busy ? "Reading…" : "Read with AI"}
         </button>
       </div>

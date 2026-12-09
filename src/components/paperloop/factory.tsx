@@ -27,7 +27,7 @@ import {
   type VideoPlatform,
 } from "@/lib/carousel/package";
 import { runTool } from "@/lib/carousel/tools.functions";
-import { authPayload, hasAnyKey, useDesk } from "@/lib/carousel/store";
+import { appsPayload, authPayload, canRunTools, useDesk } from "@/lib/carousel/store";
 import { saveFolderText } from "@/lib/files/files.functions";
 import { Panel } from "./ws-ui";
 import { field, quietBtn } from "./ui";
@@ -186,13 +186,14 @@ function Editor({ p, save, remove }: { p: VideoPackage; save: (p: VideoPackage) 
     const r = await call({
       data: {
         ...authPayload(desk, desk.customModel.trim() || desk.model),
+        ...appsPayload(desk),
         tool: "videoPackage",
         input: { topic: p.topic || p.title, platform: VIDEO_PLATFORM_LABEL[p.platform], seconds: String(p.target), niche: p.niche, audience: p.audience, why: p.why, pains: p.painPoints.join("; "), template: p.template || "your pick" },
       },
     }).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "Failed." }));
     setBusy(false);
     if (!r.ok) return setMsg(r.error);
-    desk.track(r.engine, Boolean(r.note));
+    desk.trackTool(r);
     const d = r.result as Draft;
     const keep = (a: string, b?: string) => (a.trim() ? a : (b ?? ""));
     let at = 0;
@@ -218,7 +219,7 @@ function Editor({ p, save, remove }: { p: VideoPackage; save: (p: VideoPackage) 
       music: keep(p.music, d.music),
       sfx: keep(p.sfx, d.sfx),
     });
-    setMsg(`Drafted by ${r.engine}. Only empty boxes were filled. Read it, fix it, then check facts.`);
+    setMsg(`${r.note ? `${r.note} ` : `Drafted by ${r.engine}. `}Only empty boxes were filled. Read it, fix it, then check facts.`);
   }
 
   function doLock() {
@@ -309,7 +310,7 @@ function Editor({ p, save, remove }: { p: VideoPackage; save: (p: VideoPackage) 
           title="2 · Creative plan"
           action={
             !ro ? (
-              <button type="button" className={small} onClick={draft} disabled={busy || !hasAnyKey(desk)}>
+              <button type="button" className={small} onClick={draft} disabled={busy || !canRunTools(desk)}>
                 <Wand2 className="size-3.5" /> {busy ? "Drafting…" : "Draft with AI"}
               </button>
             ) : null
