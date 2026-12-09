@@ -203,6 +203,37 @@ export function scenesFromScript(script: string): Scene[] {
   });
 }
 
+/** What the videoPackage AI tool returns. */
+export type Draft = { hooks?: string[]; finalHook?: string; angle?: string; structure?: string; script?: string; cta?: string; originality?: string; scenes?: Record<string, string>[]; pronunciation?: string; music?: string; sfx?: string };
+
+/** Merge an AI draft into a package: fills only EMPTY fields, never overwrites what you wrote. */
+export function applyDraft(p: VideoPackage, d: Draft): Partial<VideoPackage> {
+  const keep = (a: string, b?: string) => (a.trim() ? a : (b ?? ""));
+  let at = 0;
+  const scenes: Scene[] = p.scenes.length
+    ? p.scenes
+    : (d.scenes ?? []).map((s) => {
+        const dur = Math.max(1.5, speakSeconds(s.narration ?? ""));
+        const sc: Scene = { at: Math.round(at * 10) / 10, dur, narration: s.narration ?? "", visual: s.visual ?? "", imagePrompt: s.imagePrompt ?? "", motion: s.motion ?? "", caption: (s.narration ?? "").split(/\s+/).slice(0, 6).join(" ") };
+        at += dur;
+        return sc;
+      });
+  const hooks = (d.hooks ?? []).slice(0, 3);
+  return {
+    hooks: p.hooks.some((h) => h.trim()) ? p.hooks : [...hooks, "", "", ""].slice(0, 3),
+    finalHook: keep(p.finalHook, d.finalHook),
+    angle: keep(p.angle, d.angle),
+    structure: keep(p.structure, d.structure),
+    script: keep(p.script, d.script),
+    cta: keep(p.cta, d.cta),
+    originality: keep(p.originality, d.originality),
+    scenes,
+    pronunciation: keep(p.pronunciation, d.pronunciation),
+    music: keep(p.music, d.music),
+    sfx: keep(p.sfx, d.sfx),
+  };
+}
+
 export function totalSeconds(scenes: Scene[]): number {
   return Math.round(scenes.reduce((t, s) => t + s.dur, 0) * 10) / 10;
 }

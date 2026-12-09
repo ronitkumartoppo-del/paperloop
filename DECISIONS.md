@@ -357,3 +357,16 @@ Newest at the bottom. One line per decision, with the reason.
 - Tested in the cloud with stand-in programs only. Real check on the laptop: install, sign in, Test each, trends, one
   Codex image (is `$imagegen` on the plan?), one Antigravity job, which Grok plans can sign in, real daily limits.
 
+
+## 2026-12-09: Studio (designs 3, 6, 10) locked + built
+
+- Owner picked 3 of the 10 previews (`preview/studio/`): 3 step list + phone preview, 6 chat builds the plan,
+  10 command-center home. Built as one new **Studio** tab, now the landing screen; old Home is renamed "Dashboard".
+- Studio has three views: Home (type an idea, your videos with progress bars, tomorrow's batch, AI apps today,
+  ready to post), Talk (type or mic; the plan builds itself with no AI call; change who does each step; Start makes
+  Factory packages), Steps (9 plain steps, the owner only acts on yellow ones, live phone preview).
+- Pure logic in `src/lib/carousel/studio.ts` (tested). Works on phone (checked at iPhone 13 size); Loop and Queue
+  moved from the phone dock into Spaces to make room.
+- Phone use: open Paperloop on the laptop's Wi-Fi address (`http://<laptop-ip>:8080`), add to home screen.
+  Away from home: Tailscale (stone, review first) or the locked Telegram phone remote. Each browser keeps its own
+  data until laptop folders + sync exist.

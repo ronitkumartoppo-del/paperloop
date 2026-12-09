@@ -8,7 +8,7 @@ import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "home" | "spaces" | "ws" | "ideas" | "plan" | "rivals" | "factory" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
+export type TabId = "studio" | "home" | "spaces" | "ws" | "ideas" | "plan" | "rivals" | "factory" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;
@@ -261,7 +261,7 @@ function snapshot(s: DeskState): Persisted {
 
 export const useDesk = create<DeskState>((set, get) => ({
   hydrated: false,
-  tab: "home",
+  tab: "studio",
   work: [],
   ideas: [],
   plans: [],

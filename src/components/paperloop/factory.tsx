@@ -25,6 +25,8 @@ import {
   type Scene,
   type VideoPackage,
   type VideoPlatform,
+  applyDraft,
+  type Draft,
 } from "@/lib/carousel/package";
 import { runTool } from "@/lib/carousel/tools.functions";
 import { appsPayload, authPayload, canRunTools, useDesk } from "@/lib/carousel/store";
@@ -167,7 +169,6 @@ function T({ label, value, on, rows = 3, ph, ro }: { label: string; value: strin
   );
 }
 
-type Draft = { hooks?: string[]; finalHook?: string; angle?: string; structure?: string; script?: string; cta?: string; originality?: string; scenes?: Record<string, string>[]; pronunciation?: string; music?: string; sfx?: string };
 
 function Editor({ p, save, remove }: { p: VideoPackage; save: (p: VideoPackage) => void; remove: () => void }) {
   const desk = useDesk();
@@ -194,31 +195,7 @@ function Editor({ p, save, remove }: { p: VideoPackage; save: (p: VideoPackage) 
     setBusy(false);
     if (!r.ok) return setMsg(r.error);
     desk.trackTool(r);
-    const d = r.result as Draft;
-    const keep = (a: string, b?: string) => (a.trim() ? a : (b ?? ""));
-    let at = 0;
-    const scenes: Scene[] = p.scenes.length
-      ? p.scenes
-      : (d.scenes ?? []).map((s) => {
-          const dur = Math.max(1.5, speakSeconds(s.narration ?? ""));
-          const sc: Scene = { at: Math.round(at * 10) / 10, dur, narration: s.narration ?? "", visual: s.visual ?? "", imagePrompt: s.imagePrompt ?? "", motion: s.motion ?? "", caption: (s.narration ?? "").split(/\s+/).slice(0, 6).join(" ") };
-          at += dur;
-          return sc;
-        });
-    const hooks = (d.hooks ?? []).slice(0, 3);
-    up({
-      hooks: p.hooks.some((h) => h.trim()) ? p.hooks : [...hooks, "", "", ""].slice(0, 3),
-      finalHook: keep(p.finalHook, d.finalHook),
-      angle: keep(p.angle, d.angle),
-      structure: keep(p.structure, d.structure),
-      script: keep(p.script, d.script),
-      cta: keep(p.cta, d.cta),
-      originality: keep(p.originality, d.originality),
-      scenes,
-      pronunciation: keep(p.pronunciation, d.pronunciation),
-      music: keep(p.music, d.music),
-      sfx: keep(p.sfx, d.sfx),
-    });
+    up(applyDraft(p, r.result as Draft));
     setMsg(`${r.note ? `${r.note} ` : `Drafted by ${r.engine}. `}Only empty boxes were filled. Read it, fix it, then check facts.`);
   }
 

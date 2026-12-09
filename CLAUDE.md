@@ -21,7 +21,7 @@ YouTube description).
 
 ## Code map (only the parts that matter)
 
-- `src/components/paperloop/desk.tsx`: main UI (tabs Home, Ask, Brief, Slides, Queue, Loop, Connect).
+- `src/components/paperloop/desk.tsx`: main UI (tabs Studio, Dashboard (Home), Ask, Brief, Slides, Queue, Loop, Connect).
 - Workspaces: `src/lib/carousel/workspaces.ts` (9 workspaces, output → workspace map, work log type + report,
   YouTube title score, Pinterest seasons + UTM, Amazon tag links, KDP 7-box keywords, X thread splitter, Reddit
   check, product stages + go/no-go scorecard; tested). UI: `workspace.tsx` (frame: Overview · Create · Tools ·
@@ -30,6 +30,9 @@ YouTube description).
   `src/lib/carousel/tools.functions.ts` (`runTool`, named prompts). Everything made in Ask is filed to the work log
   (`desk.work`, 400 max) under its workspace. Reports = work done only (owner: no sales analytics). Account links
   stay on the Home dashboard, not in workspaces.
+- Studio (default tab, owner-picked designs 3/6/10): `src/lib/carousel/studio.ts` (`parseRequest` sentence → request,
+  `planFrom` → steps + who does each, `applyEdit` chat changes, `packagesFields` → Factory packages, `stepsFor` 9 plain
+  steps, `homeNumbers`; tested) and `src/components/paperloop/studio.tsx` (Home · Talk · Steps, mic, phone preview).
 - `src/components/paperloop/home.tsx`: Home dashboard (default tab): setup checklist, recent work, engines today,
   flows, Loop results, accounts. Reads browser data only until laptop folders exist.
 - `src/components/paperloop/connections.tsx`: Connect tab + "Send to…" buttons on posts.

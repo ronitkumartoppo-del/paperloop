@@ -14,6 +14,7 @@ import {
 import {
   Activity,
   LayoutGrid,
+  Clapperboard,
   Boxes,
   Lightbulb, Pin, Radar, Factory,
   CalendarDays,
@@ -32,6 +33,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ConnectionsTab } from "@/components/paperloop/connections";
+import { StudioTab } from "@/components/paperloop/studio";
 import { EnginesPanel } from "@/components/paperloop/engines-panel";
 import { AskTab } from "@/components/paperloop/ask";
 import { HomeTab } from "@/components/paperloop/home";
@@ -103,7 +105,8 @@ type Note = { tone: "ok" | "err" | "info"; text: string };
 
 
 const TABS: { id: TabId; label: string; icon: typeof PenLine }[] = [
-  { id: "home", label: "Home", icon: LayoutGrid },
+  { id: "studio", label: "Studio", icon: Clapperboard },
+  { id: "home", label: "Dashboard", icon: LayoutGrid },
   { id: "spaces", label: "Spaces", icon: Boxes },
   { id: "ask", label: "Ask", icon: Sparkles },
   { id: "brief", label: "Brief", icon: PenLine },
@@ -306,8 +309,9 @@ export function Desk() {
           <AppearanceButton compact theme={desk.theme} look={desk.look} onTheme={(t) => desk.patch({ theme: t })} onLook={(l) => desk.patch({ look: l })} />
         </header>
 
-        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : ["rivals", "factory"].includes(tab) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
+        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : ["rivals", "factory", "studio"].includes(tab) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
           <Banner note={note} />
+          {tab === "studio" && <StudioTab />}
           {tab === "home" && <HomeTab goTo={(t) => desk.setTab(t)} />}
           {tab === "spaces" && <SpacesTab />}
           {tab === "ws" && <WorkspaceView activeModel={activeModel} />}
@@ -391,9 +395,9 @@ export function Desk() {
         aria-label="Sections"
       >
         <ul className="grid grid-cols-7">
-          {TABS.filter((t) => t.id !== "queue").map((item) => {
+          {TABS.filter((t) => t.id !== "queue" && t.id !== "loop").map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "rivals", "factory", "planner", "library"].includes(tab));
+            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "rivals", "factory", "planner", "library", "loop", "queue"].includes(tab));
             return (
               <li key={item.id}>
                 <button
@@ -1403,6 +1407,8 @@ function SpacesTab() {
             ["factory", "Factory"],
             ["planner", "Planner"],
             ["library", "Library"],
+            ["loop", "Loop"],
+            ["queue", "Queue"],
           ] as const
         ).map(([id, label]) => (
           <button key={id} type="button" onClick={() => desk.setTab(id)} className="sheet rounded-lg border border-ink/80 bg-surface p-4 text-left text-sm font-bold">
