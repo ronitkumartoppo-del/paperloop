@@ -112,6 +112,8 @@ export type TableId =
   | "blog"
   | "amazon"
   | "products"
+  | "bluesky"
+  | "snapchat"
   | "ideas"
   | "planning"
   | "competitors"
@@ -131,6 +133,8 @@ export const TABLES: Table[] = [
   { id: "blog", name: "Blog", about: "SEO articles", leads: ["writer", "seo"] },
   { id: "amazon", name: "Amazon", about: "KDP books, Associates links, Merch", leads: ["researcher", "seo"] },
   { id: "products", name: "Products", about: "digital products from idea to launch", leads: ["researcher", "designer"] },
+  { id: "bluesky", name: "Bluesky", about: "short posts (300 characters) for an international audience; affiliate links allowed, always disclosed", leads: ["writer", "researcher"] },
+  { id: "snapchat", name: "Snapchat", about: "Spotlight videos and Stories for a young Indian audience; India deals; paid partnerships labelled", leads: ["producer", "writer"] },
   { id: "ideas", name: "On the table", about: "ideas being discussed right now", leads: ["researcher", "writer"] },
   { id: "planning", name: "Planning board", about: "future ideas and when to make them", leads: ["analyst", "researcher"] },
   { id: "competitors", name: "Competitors", about: "competitor accounts, their numbers and comments", leads: ["analyst", "researcher"] },
@@ -146,7 +150,7 @@ export function findTable(raw: string): TableId | null {
   if (!s) return null;
   const n = Number(s);
   if (Number.isInteger(n) && n >= 1 && n <= TABLES.length) return TABLES[n - 1].id;
-  const alias: Record<string, TableId> = { yt: "youtube", insta: "instagram", ig: "instagram", twitter: "x", fb: "facebook", kdp: "amazon", table: "ideas", plan: "planning", rivals: "competitors" };
+  const alias: Record<string, TableId> = { yt: "youtube", insta: "instagram", ig: "instagram", twitter: "x", fb: "facebook", bsky: "bluesky", sky: "bluesky", snap: "snapchat", sc: "snapchat", kdp: "amazon", table: "ideas", plan: "planning", rivals: "competitors" };
   if (alias[s]) return alias[s];
   const t = TABLES.find((t) => t.id === s || t.name.toLowerCase() === s) ?? TABLES.find((t) => t.name.toLowerCase().startsWith(s) || t.id.startsWith(s));
   return t?.id ?? null;

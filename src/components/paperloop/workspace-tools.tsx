@@ -11,6 +11,7 @@ import { makeImage } from "@/lib/carousel/media.functions";
 import { aiImagePrompt, COLOR_HEX, type ImagePrompt } from "@/lib/carousel/brief";
 import { expandKeywords, pickForPlatform, toHashtag } from "@/lib/carousel/keywords";
 import { appsPayload, authPayload, canRunTools, useDesk, type Product } from "@/lib/carousel/store";
+import { blueskyCheck, snapCheck } from "@/lib/carousel/workspaces";
 import {
   REVIEW_CHECKLIST,
   STAGES,
@@ -1113,6 +1114,8 @@ export function WorkspaceTools({ ws }: { ws: WorkspaceId; activeModel: string })
     );
   else if (ws === "amazon") body = <AmazonTools />;
   else if (ws === "products") body = <ProductsTools />;
+  else if (ws === "bluesky") body = <BlueskyTools />;
+  else if (ws === "snapchat") body = <SnapchatTools />;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">
@@ -1124,3 +1127,75 @@ export function WorkspaceTools({ ws }: { ws: WorkspaceId; activeModel: string })
 }
 
 export { Stat };
+
+function BlueskyTools() {
+  const desk = useDesk();
+  const [text, setText] = useState("");
+  const c = blueskyCheck(text);
+  return (
+    <div className="grid gap-4 lg:grid-cols-12">
+      <Panel title="Post check · 300 characters" className="lg:col-span-7">
+        <textarea className={`${field} min-h-32`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write or paste a Bluesky post…" aria-label="Bluesky post" />
+        <p className={`text-sm font-semibold tabular-nums ${c.chars > 300 ? "text-clay" : ""}`}>{c.chars}/300</p>
+        {c.notes.length ? (
+          <ul className="list-disc pl-5 text-sm text-clay">
+            {c.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm">Ready to post.</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={quietBtn} disabled={!text.trim()} onClick={() => void copyText(text)}>
+            <Copy className="size-4" aria-hidden /> Copy
+          </button>
+          <button type="button" className={quietBtn} disabled={!c.ok} onClick={() => desk.addWork([{ ws: "bluesky", kind: "Bluesky post", title: text.slice(0, 60), body: text }])}>
+            Save to Library
+          </button>
+        </div>
+      </Panel>
+      <Panel title="How to earn here" className="lg:col-span-5">
+        <ul className="list-disc pl-5 text-sm">
+          <li>Bluesky allows affiliate links and doesn't push link posts down. It pays creators nothing itself yet.</li>
+          <li>Audience is mostly US and Europe: international offers (software, books, digital products, Amazon.com) fit best.</li>
+          <li>Always add "affiliate link" or #ad.</li>
+          <li>Paperloop can post here: Connect tab → Bluesky (with an app password, not your main password).</li>
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+function SnapchatTools() {
+  const [seconds, setSeconds] = useState(25);
+  const [hook, setHook] = useState(1);
+  const [brand, setBrand] = useState(false);
+  const [label, setLabel] = useState(false);
+  const [caption, setCaption] = useState("");
+  const notes = snapCheck({ seconds, hookSeconds: hook, brandDeal: brand, labelled: label, caption });
+  return (
+    <div className="grid gap-4 lg:grid-cols-12">
+      <Panel title="Cover / Story frame · 1080×1920" className="lg:col-span-7">
+        <PosterMaker ws="snapchat" purpose="Snapchat Spotlight cover" width={1080} height={1920} kind="Snap cover" />
+      </Panel>
+      <Panel title="Spotlight check" className="lg:col-span-5">
+        <label className="flex items-center justify-between gap-2 text-sm">Video length (seconds)<input type="number" min={1} max={180} className="w-20 rounded-md border border-line bg-surface px-2 py-1" value={seconds} onChange={(e) => setSeconds(Number(e.target.value))} /></label>
+        <label className="flex items-center justify-between gap-2 text-sm">Hook starts at (seconds)<input type="number" min={0} max={30} className="w-20 rounded-md border border-line bg-surface px-2 py-1" value={hook} onChange={(e) => setHook(Number(e.target.value))} /></label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={brand} onChange={(e) => setBrand(e.target.checked)} />Brand deal or affiliate product</label>
+        {brand ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={label} onChange={(e) => setLabel(e.target.checked)} />Paid partnership label added</label> : null}
+        <input className={`${field} py-2 text-sm`} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Caption" aria-label="Snapchat caption" />
+        {notes.length ? (
+          <ul className="list-disc pl-5 text-sm text-clay">
+            {notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm">Looks good for Spotlight.</p>
+        )}
+        <p className="text-[0.75rem] text-muted">No official way to auto-post a public profile: Paperloop makes it, you upload from the phone. Snapchat pays creators from India for Spotlight and Story ads once eligible; check Monetization in your public profile.</p>
+      </Panel>
+    </div>
+  );
+}

@@ -106,3 +106,13 @@ test("work report counts what was made, by kind and day", () => {
   assert.equal(cleanWork({ id: "a", ws: "nope" }), null);
   assert.equal(cleanWork({ id: "a", ws: "blog", status: "weird" })?.status, "draft");
 });
+
+test("Bluesky and Snapchat checks", async () => {
+  const { blueskyCheck, snapCheck } = await import("./workspaces.ts");
+  assert.ok(blueskyCheck("Hello world").ok);
+  assert.ok(!blueskyCheck("x".repeat(301)).ok);
+  assert.match(blueskyCheck("Great deal https://amzn.to/abc").notes.join(), /disclosure/);
+  assert.ok(blueskyCheck("Great deal https://amzn.to/abc #ad").ok);
+  assert.deepEqual(snapCheck({ seconds: 25, hookSeconds: 1, brandDeal: true, labelled: true, caption: "hi" }), []);
+  assert.equal(snapCheck({ seconds: 90, hookSeconds: 4, brandDeal: true, labelled: false, caption: "" }).length, 3);
+});

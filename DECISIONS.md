@@ -388,3 +388,11 @@ Newest at the bottom. One line per decision, with the reason.
   (no public address). Phone messages land in the same table chat files. Commands: /tables /table /team /tryout
   /approve /study /help.
 - Tested with stand-in AI apps and a stand-in Telegram (cloud can't reach Telegram). Real test on the laptop.
+
+## 2026-12-09: Bluesky + Snapchat added (locked + built)
+
+- New workspaces and team tables: Bluesky (international affiliate offers, 300-character check, disclosure check;
+  posting already works via Connect) and Snapchat (Spotlight/Stories for India, 1080×1920 cover maker, Spotlight check,
+  paid-partnership label reminder; no official auto-posting, owner uploads from the phone).
+- Earning notes (from research, re-check before relying on them): Bluesky allows affiliate links, pays nothing itself
+  yet. Snapchat pays creators incl. India (Spotlight, Story ads) once eligible; Indian views pay less than US.

@@ -1,7 +1,7 @@
 // Platform workspaces + the plain logic behind their tools. Pure code, tested (workspaces.test.ts).
 import type { Platform } from "./types.ts";
 
-export type WorkspaceId = "youtube" | "pinterest" | "instagram" | "x" | "facebook" | "reddit" | "blog" | "amazon" | "products";
+export type WorkspaceId = "youtube" | "pinterest" | "instagram" | "x" | "facebook" | "reddit" | "blog" | "amazon" | "products" | "bluesky" | "snapchat";
 export type Section = "overview" | "chat" | "create" | "tools" | "calendar" | "library" | "report";
 
 export type WorkspaceDef = {
@@ -25,6 +25,8 @@ export const WORKSPACES: WorkspaceDef[] = [
   { id: "reddit", name: "Reddit", color: "#ff4500", blurb: "Helpful posts that don't get removed", outputs: ["reddit"], templates: { reddit: "guide" } },
   { id: "blog", name: "Blog", color: "#0f766e", blurb: "SEO articles, exports", outputs: ["blog"] },
   { id: "amazon", name: "Amazon", color: "#ff9900", blurb: "KDP books, Associates, Merch", outputs: ["blog", "pinterest"], templates: { blog: "roundup", pinterest: "product" }, affiliate: true },
+  { id: "bluesky", name: "Bluesky", color: "#1185fe", blurb: "Short posts, international affiliate offers", outputs: ["thread"], affiliate: true },
+  { id: "snapchat", name: "Snapchat", color: "#e6c800", blurb: "Spotlight videos, Stories, India deals", outputs: ["shortScript"], affiliate: true },
   { id: "products", name: "Products", color: "#7c3aed", blurb: "Digital products: idea → launch", outputs: ["pinterest", "carousel"] },
 ];
 
@@ -327,3 +329,28 @@ export const REVIEW_CHECKLIST = [
   "File names and cover are clean and clear",
   "Delivery tested: you bought / downloaded it yourself",
 ];
+
+// --- Bluesky / Snapchat helpers (owner-locked 2026-12-09) ------------------------------------
+
+/** Bluesky post check: 300 characters max, affiliate links need a disclosure. */
+export function blueskyCheck(text: string): { chars: number; ok: boolean; notes: string[] } {
+  const t = String(text ?? "");
+  const chars = [...t].length;
+  const notes: string[] = [];
+  if (chars > 300) notes.push(`${chars - 300} characters too long (Bluesky allows 300). Split it into a thread.`);
+  const hasLink = /https?:\/\/|\b(amzn\.to|amazon\.|flipkart|bit\.ly)\b/i.test(t);
+  if (hasLink && !/(#ad\b|affiliate|commission|sponsored)/i.test(t)) notes.push('Has a link but no disclosure: add "affiliate link" or #ad.');
+  if (!chars) notes.push("Empty post.");
+  return { chars, ok: notes.length === 0, notes };
+}
+
+/** Snapchat Spotlight check from the planned video: vertical, short, hook early, paid partnerships labelled. */
+export function snapCheck(o: { seconds: number; hookSeconds: number; brandDeal: boolean; labelled: boolean; caption: string }): string[] {
+  const out: string[] = [];
+  if (!(o.seconds > 0)) out.push("Set the video length.");
+  else if (o.seconds > 60) out.push("Spotlight takes up to 60 seconds; aim for 15-30.");
+  if (o.hookSeconds > 2) out.push("Put the hook in the first 1-2 seconds.");
+  if (o.brandDeal && !o.labelled) out.push("Brand or affiliate content must use Snapchat's paid partnership label.");
+  if ([...String(o.caption ?? "")].length > 160) out.push("Keep the caption under 160 characters.");
+  return out;
+}
