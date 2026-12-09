@@ -15,8 +15,11 @@ import {
   appFor,
   chunk,
   codeOk,
+  isMember,
   isTable,
+  dayOf,
   member,
+  pickSpeakers,
   parseCommand,
   table,
   whoName,
@@ -24,6 +27,10 @@ import {
   type TableId,
 } from "./team";
 import { approveApp, dailyStudy, readTeam, runTryout, study, tableTurn } from "./team.server";
+import { approveProposal, improve, rate, rejectProposal, scores, weeklyImprove } from "./improve.server";
+import { parseRating } from "./improve";
+import { board as voteBoard, ownerVote, startRound, waitingRound } from "./vote.server";
+import { entryName, parsePick, tally as tallyOf, verdictLine } from "./vote";
 
 const TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,60}$/;
 const CODE_MINUTES = 10;
@@ -94,9 +101,23 @@ async function call(token: string, method: string, body: Record<string, unknown>
   return data.result as Record<string, unknown>;
 }
 
-export async function send(token: string, chat: number, text: string): Promise<void> {
-  for (const part of chunk(text)) await call(token, "sendMessage", { chat_id: chat, text: part, disable_web_page_preview: true });
+/** Sends text (split if long). Returns the Telegram message ids, so replies can be matched later. */
+export async function send(token: string, chat: number, text: string): Promise<number[]> {
+  const ids: number[] = [];
+  for (const part of chunk(text)) {
+    const r = (await call(token, "sendMessage", { chat_id: chat, text: part, disable_web_page_preview: true })) as { message_id?: number } | undefined;
+    if (r && Number.isSafeInteger(r.message_id)) ids.push(r.message_id as number);
+  }
+  return ids;
 }
+
+/** Telegram message id → the team message it carried (for 👍/👎 replies). Last 500, in memory. */
+const sent = new Map<number, { table: TableId; day: string; msgId: string }>();
+function remember(ids: number[], ref: { table: TableId; day: string; msgId: string }) {
+  for (const id of ids) sent.set(id, ref);
+  while (sent.size > 500) sent.delete(sent.keys().next().value as number);
+}
+let lastRef: { table: TableId; day: string; msgId: string } | null = null;
 
 /** Checks a token with Telegram and saves it. Makes a fresh pairing code. */
 export async function connectBot(token: string): Promise<{ ok: true; botName: string; code: string } | { ok: false; error: string }> {
@@ -146,6 +167,7 @@ export function ensureBot(): void {
         const c = await readBot();
         if (!c.enabled || !c.token) break;
         void dailyStudy().catch(() => undefined);
+        void weeklyImprove().catch(() => undefined);
         loop.abort = new AbortController();
         try {
           const res = await fetch(`${api()}/bot${c.token}/getUpdates`, {
@@ -200,7 +222,7 @@ export async function forgetBot(): Promise<void> {
 
 type Update = {
   update_id: number;
-  message?: { message_id: number; text?: string; chat: { id: number; type: string }; from?: { id: number; first_name?: string; username?: string; is_bot?: boolean } };
+  message?: { message_id: number; text?: string; reply_to_message?: { message_id: number }; chat: { id: number; type: string }; from?: { id: number; first_name?: string; username?: string; is_bot?: boolean } };
 };
 
 async function handle(u: Update): Promise<void> {
@@ -232,11 +254,21 @@ async function handle(u: Update): Promise<void> {
   }
   if (chat !== c.ownerChat) return; // someone else: ignore completely
 
+  // 👍/👎 as a reply to a team message (or right after one) rates it.
+  const rating = parseRating(m.text);
+  if (rating && cmd.kind === "say") {
+    const ref = m.reply_to_message ? sent.get(m.reply_to_message.message_id) : /^\s*(👍|👎|\+1|-1)/u.test(m.text) && m.text.length <= 200 ? lastRef : null;
+    if (ref) {
+      const r = await rate({ ...ref, ...rating, via: "phone" });
+      await send(c.token, chat, r.ok ? `Noted ${rating.rating === "up" ? "👍" : "👎"} for ${whoName(r.feedback.member)}${rating.reason ? `: ${rating.reason}` : ""}. It feeds the weekly improvement.` : r.error);
+      return;
+    }
+  }
   loop.busy = loop.busy.catch(() => undefined).then(() => owner(c, chat, cmd));
   await loop.busy;
 }
 
-async function owner(c: BotConfig, chat: number, cmd: ReturnType<typeof parseCommand>): Promise<void> {
+async function owner(c: BotConfig, chat: number, cmd: ReturnType<typeof parseCommand>): Promise<unknown> {
   const t = c.token;
   switch (cmd.kind) {
     case "pair":
@@ -278,6 +310,50 @@ async function owner(c: BotConfig, chat: number, cmd: ReturnType<typeof parseCom
       const r = await approveApp(cmd.member, cmd.app);
       return send(t, chat, r.ok ? `Done. ${member(cmd.member).name} uses ${APP_LABEL[r.app]} from now on.` : r.error);
     }
+    case "improve": {
+      if (!cmd.member) return send(t, chat, "Whose skill? e.g. /improve writer");
+      await send(t, chat, `Reading your 👍/👎 for ${member(cmd.member).name}, then testing the change blind against the current skill. A few minutes…`);
+      const r = await improve(cmd.member);
+      if (!r.ok) return send(t, chat, r.error);
+      return send(t, chat, [`Proposed change for ${member(cmd.member).name} (${r.by}):`, r.proposal.change, "", `Why: ${r.proposal.why}`, r.proposal.tested ? `\n${r.proposal.tested}` : "", "", `/yes ${cmd.member} to keep it, /no ${cmd.member} [why] to turn it down.`].join("\n"));
+    }
+    case "yes": {
+      if (!cmd.member) return send(t, chat, "Whose change? e.g. /yes writer");
+      const r = await approveProposal(cmd.member);
+      return send(t, chat, r.ok ? `Done. ${member(cmd.member).name} is on skill v${r.version}. Old versions are kept; undo in the Team room.` : r.error);
+    }
+    case "no": {
+      if (!cmd.member) return send(t, chat, "Whose change? e.g. /no writer too salesy");
+      const r = await rejectProposal(cmd.member, cmd.reason);
+      return send(t, chat, r.ok ? "Turned down. It won't be proposed again." : r.error);
+    }
+    case "scores": {
+      const rows = await scores();
+      const b = await voteBoard();
+      return send(t, chat, ["👍 rate this week (last week):", ...rows.map((r) => { const w = r.weeks; const now = w[w.length - 1]; const prev = w[w.length - 2]; const pct = (x: typeof now) => (x && x.rate >= 0 ? `${x.rate}%` : "–"); const v = b.find((x) => x.member === r.member); return `${member(r.member).name}: ${pct(now)} (${pct(prev)})${v?.voted ? ` · votes like yours ${v.agreed}/${v.voted}` : ""}`; })].join("\n"));
+    }
+    case "vote": {
+      const kind = cmd.mode;
+      if (kind !== "compete" && !cmd.member) return send(t, chat, `Which member? e.g. /vote ${kind} writer …`);
+      const fresh = await readBot();
+      const members = kind === "compete" ? [...new Set([...pickSpeakers(cmd.topic, fresh.table).filter((x) => x !== "critic"), ...table(fresh.table).leads])].slice(0, 3) : undefined;
+      await send(t, chat, "Vote started: answers, then blind team votes. A few minutes…");
+      const r = await startRound({ kind, topic: cmd.topic, members, subject: cmd.member ?? undefined });
+      if (!r.ok) return send(t, chat, r.error);
+      for (const e of r.round.entries) await send(t, chat, `${e.label}\n${e.text}`);
+      const tl = tallyOf(r.round);
+      const votes = r.round.ballots.map((b) => `${member(b.voter).name} → ${b.pick}: ${b.why}`);
+      return send(t, chat, [`Team: ${tl.rows.map((x) => `${x.label} ${x.votes} votes, ${x.avg}/10`).join(" · ")}`, ...votes, "", r.round.kind === "quiz" ? "Your verdict: /pick A and your comment" : "Your vote: /pick B because …"].join("\n"));
+    }
+    case "pick": {
+      const w = await waitingRound();
+      if (!w) return send(t, chat, "No vote is waiting. Start one with /vote …");
+      const p = parsePick(cmd.text, w.entries.map((e) => e.label));
+      if (!p) return send(t, chat, `Pick one of ${w.entries.map((e) => e.label).join(", ")}, e.g. /pick ${w.entries[0].label} because …`);
+      const r = await ownerVote(w.id, p.pick, p.reason);
+      if (!r.ok) return send(t, chat, r.error);
+      return send(t, chat, [verdictLine(r.round), "", ...r.round.entries.map((e) => `${e.label} = ${entryName(e)}`), r.note ? `\n${r.note}` : ""].join("\n"));
+    }
     case "say": {
       const fresh = await readBot();
       await call(t, "sendChatAction", { chat_id: chat, action: "typing" }).catch(() => undefined);
@@ -285,7 +361,12 @@ async function owner(c: BotConfig, chat: number, cmd: ReturnType<typeof parseCom
         via: "phone",
         onMessage: async (msg: ChatMsg) => {
           if (msg.who === "owner") return;
-          await send(t, chat, `${whoName(msg.who)}${msg.app ? ` · ${msg.app}` : ""}\n${msg.text}`);
+          const ids = await send(t, chat, `${whoName(msg.who)}${msg.app ? ` · ${msg.app}` : ""}\n${msg.text}`);
+          if (isMember(msg.who)) {
+            const ref = { table: fresh.table, day: dayOf(msg.at), msgId: msg.id };
+            remember(ids, ref);
+            lastRef = ref;
+          }
           await call(t, "sendChatAction", { chat_id: chat, action: "typing" }).catch(() => undefined);
         },
       });

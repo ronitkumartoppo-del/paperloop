@@ -403,3 +403,27 @@ Newest at the bottom. One line per decision, with the reason.
   automated posting, so `tumblrCheck` keeps link posts to about 1 in 5, disclosed, never link-only; tags required.
 - Posting: Connect slot added ("later"): official Tumblr API, one post per owner tap. Needs a Tumblr app registered on
   the laptop; not built yet (cloud can't reach Tumblr to test).
+
+## 2026-12-09: Self-improvement, keep-or-undo test, Voting table, task loop (locked + built)
+
+- Pattern from Anthropic/Warp: each member has a SKILL (principles with the why; changes only with the owner's OK; every
+  version kept in `Tables/Team/Skills/<Name> skill vN.md`, undo = old version saved as a new one) and a NOTEBOOK (memory).
+  Study lessons are marked "to check" and only reach a skill through the Improver + OK.
+- 👍/👎 (+ optional reason) on every member message, in the app and by replying on the phone. Stored in
+  `Tables/Team/data/feedback.jsonl`; latest rating per message counts. Scoreboard = 👍 rate per week.
+- Improver (button, /improve, or weekly when switched on): needs 3+ ratings since the last skill change, runs on a
+  different app from the member's, proposes ONE small edit (sanity checks refuse big/empty/title-less edits).
+- Keep-or-undo (owner's pick from self-improving-agent-skills): the proposal is run old vs new on the same job and voted
+  blind by the team. Team clearly prefers the old skill → change dropped and remembered as rejected; the owner isn't
+  bothered. Otherwise it waits on the Voting table and in the Team room.
+- Voting table (new room): rounds "Who's best at it" (members compete; nobody scores their own), "Which AI app" (one
+  member on EVERY installed app; winner waits for the owner's OK as its app), "Old vs new skill", "Skill check".
+  Answers blind A/B/C, members vote alone, the owner votes last with a reason; names revealed after. Reasons go into
+  notebooks. Scoreboard: wins, average score, "votes like you". Files: `Tables/Voting/` (append-only data + a .md per round).
+  Phone: /vote, /vote apps writer, /vote quiz seo, /pick B because…
+- Task loop: start a message with "task:" (or /task on the phone). Lead member works on its app → Critic checks on a
+  different app (pass = 8/10+) → feedback back to the same app; max 3 rounds; failed twice → round 3 on another app;
+  then to the owner. Every round saved in the table chat and rateable.
+- Repos looked at (not installed): warpdotdev/oz-for-oss, EvoSkill, awesome-llm-apps self-improving-agent-skills,
+  pskoett/self-improving-agent. Paperloop's own version fits the owner's setup (apps, no keys, owner approval).
+- Tested with stand-in AI apps and a stand-in Telegram. Real test on the laptop.

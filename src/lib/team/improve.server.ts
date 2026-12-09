@@ -121,7 +121,28 @@ export async function improve(id: MemberId): Promise<{ ok: true; proposal: Propo
   const c = checkProposal(jsonFrom(r.text), id, text, version, Date.now());
   if (!c.ok) return { ok: false, error: c.why };
   await updateTeam((x) => ({ ...x, proposals: { ...x.proposals, [id]: c.proposal } }));
-  return { ok: true, proposal: c.proposal, by: APP_LABEL[pick] };
+  // Keep-or-undo test: same job with the current skill and the new one, voted blind by the team. If the team clearly
+  // prefers the current skill, the change is dropped without bothering the owner.
+  const t = await keepOrUndo(id, text, c.proposal);
+  if (!t.ok) return { ok: false, error: t.error };
+  const proposal = { ...c.proposal, ...(t.round ? { round: t.round } : {}), tested: t.tested };
+  await updateTeam((x) => (x.proposals[id]?.at === c.proposal.at ? { ...x, proposals: { ...x.proposals, [id]: proposal } } : x));
+  return { ok: true, proposal, by: APP_LABEL[pick] };
+}
+
+async function keepOrUndo(id: MemberId, oldSkill: string, p: Proposal): Promise<{ ok: true; round?: string; tested: string } | { ok: false; error: string }> {
+  const vote = await import("./vote.server");
+  const { tally, entryName } = await import("./vote");
+  const r = await vote.startRound({ kind: "skill", topic: "", subject: id, oldSkill, newSkill: p.skill, basedOn: p.basedOn }).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "failed" }));
+  if (!r.ok) return { ok: true, tested: `Not tested yet (${r.error}). Run "Old vs new skill" on the Voting table, or decide yourself.` };
+  const t = tally(r.round);
+  const win = r.round.entries.find((e) => e.label === t.teamPick);
+  if (win?.variant === "old" && !t.split) {
+    await vote.dropRound(r.round.id);
+    await rejectProposal(id, "tried in a blind test; the current skill did better");
+    return { ok: false, error: `Tested blind: the team preferred the current skill (${t.rows.map((x) => `${x.label} ${x.avg}/10`).join(", ")}), so the change "${p.change}" was dropped. It won't be proposed again.` };
+  }
+  return { ok: true, round: r.round.id, tested: win ? `Blind test: the team preferred ${entryName(win)}${t.split ? " (split vote)" : ""}. Cast your vote on the Voting table.` : "Blind test ran, but no team votes came back. Cast your vote on the Voting table." };
 }
 
 export async function approveProposal(id: MemberId): Promise<{ ok: true; version: number } | { ok: false; error: string }> {
@@ -142,6 +163,7 @@ export async function rejectProposal(id: MemberId, reason: string): Promise<{ ok
   const p = (await readTeam()).proposals[id];
   if (!p) return { ok: false, error: `No skill change waiting for ${member(id).name}.` };
   const why = reason.replace(/\s+/g, " ").trim().slice(0, 200);
+  if (p.round) await import("./vote.server").then((v) => v.dropRound(p.round!)).catch(() => undefined);
   await updateTeam((c) => {
     const rest = { ...c.proposals };
     delete rest[id];
@@ -152,6 +174,8 @@ export async function rejectProposal(id: MemberId, reason: string): Promise<{ ok
 }
 
 async function dropProposal(id: MemberId) {
+  const p = (await readTeam()).proposals[id];
+  if (p?.round) await import("./vote.server").then((v) => v.dropRound(p.round!)).catch(() => undefined);
   await updateTeam((c) => {
     const rest = { ...c.proposals };
     delete rest[id];

@@ -6,6 +6,7 @@ import { approveFn, dropTryoutFn, notebookFn, studyFn, teamSettings, teamState, 
 import type { AppId } from "@/lib/ai-apps/apps";
 import { authPayload, hasAnyKey, useDesk } from "@/lib/carousel/store";
 import { TableChat } from "./table-chat";
+import { SkillsPanel } from "./skills-panel";
 import { Panel } from "./ws-ui";
 import { field, quietBtn } from "./ui";
 
@@ -175,6 +176,8 @@ export function TeamRoom() {
               <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words text-[0.8125rem]">{book.text}</pre>
             </Panel>
           ) : null}
+
+          <SkillsPanel />
 
           <Panel title="Keep learning">
             <label className="flex items-center gap-2 text-sm">

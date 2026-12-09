@@ -9,6 +9,7 @@ import { stamped } from "../files/paths";
 import { askApp, findBin } from "../ai-apps/run.server";
 import type { AppId } from "../ai-apps/apps";
 import { generate, NAME, type Auth } from "../carousel/engines";
+import { taskFrom } from "./loop";
 import {
   APP_LABEL,
   DEFAULT_TEAM,
@@ -197,6 +198,12 @@ async function turn(tableId: TableId, raw: string, o: { via?: "app" | "phone"; a
   if (!text) return { messages: [], saved, error: "Say something first." };
   const history = await recent(tableId).catch(() => [] as ChatMsg[]);
   await keep({ id: randomUUID(), at: Date.now(), who: "owner", text, via: o.via ?? "app" });
+  const job = taskFrom(text);
+  if (job) {
+    const { runTask } = await import("./loop.server");
+    await runTask(tableId, job, { keep, auth: o.auth });
+    return { messages: out, saved };
+  }
   const speakers = pickSpeakers(text, tableId);
   const lesson = ownerLesson(text);
   if (lesson) {

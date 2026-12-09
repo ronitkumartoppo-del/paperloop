@@ -105,7 +105,7 @@ export function scoreboard(list: Feedback[], members: MemberId[], now: number, n
   });
 }
 
-export type Proposal = { member: MemberId; at: number; basedOn: number; change: string; why: string; evidence: string[]; skill: string };
+export type Proposal = { member: MemberId; at: number; basedOn: number; change: string; why: string; evidence: string[]; skill: string; /** Keep-or-undo test: the blind vote round id and what the team said. */ round?: string; tested?: string };
 
 export const MIN_FEEDBACK = 3;
 

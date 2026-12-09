@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, FolderOpen, Mic, Send, Smartphone, Users } from "lucide-react";
-import { MEMBERS, table, whoName, type ChatMsg, type TableId } from "@/lib/team/team";
-import { loadTable, sayAtTable } from "@/lib/team/team.functions";
+import { ChevronDown, FolderOpen, Mic, Send, Smartphone, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { MEMBERS, isMember, table, whoName, type ChatMsg, type TableId } from "@/lib/team/team";
+import { loadTable, rateFn, ratingsFn, sayAtTable } from "@/lib/team/team.functions";
 import { authPayload, hasAnyKey, useDesk } from "@/lib/carousel/store";
 import { field } from "./ui";
 
@@ -34,6 +34,9 @@ export function TableChat({ tableId, compact = false }: { tableId: TableId; comp
   const [err, setErr] = useState("");
   const [warn, setWarn] = useState("");
   const [listening, setListening] = useState(false);
+  const [ratings, setRatings] = useState<Record<string, "up" | "down">>({});
+  const rateIt = useServerFn(rateFn);
+  const loadRatings = useServerFn(ratingsFn);
   const endRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<SR | null>(null);
   const t = table(tableId);
@@ -50,6 +53,17 @@ export function TableChat({ tableId, compact = false }: { tableId: TableId; comp
     setDay(r.day);
     if (!d) setToday(r.day);
     setFolder(r.folder);
+    const rr = await loadRatings({ data: { table: tableId, day: r.day } }).catch(() => null);
+    if (rr?.ok) setRatings(rr.ratings);
+  }
+
+  async function rate(m: ChatMsg, rating: "up" | "down") {
+    // A reason makes the feedback useful to the Improver; it's optional.
+    const reason = window.prompt(rating === "up" ? "What was good? (optional)" : "What was wrong? (optional, but it helps the team learn)") ;
+    if (reason === null) return;
+    setRatings((x) => ({ ...x, [m.id]: rating }));
+    const r = await rateIt({ data: { table: tableId, day, msgId: m.id, rating, reason } }).catch(() => null);
+    if (!r?.ok) setErr(r && !r.ok ? r.error : "Couldn't save the rating.");
   }
 
   useEffect(() => {
@@ -125,11 +139,11 @@ export function TableChat({ tableId, compact = false }: { tableId: TableId; comp
       <div className={`flex flex-col gap-3 overflow-y-auto px-4 py-4 ${compact ? "max-h-[50vh]" : "max-h-[60vh] min-h-64"}`} aria-live="polite">
         {!chat.length && !busy ? (
           <p className="text-sm text-muted">
-            Talk to the team here. They answer like a group chat: the right specialists step in, and the Critic checks anything they make. Name someone with @writer, @seo, @critic… Tell them what you like or don't, and they remember it.
+            Talk to the team here. They answer like a group chat: the right specialists step in, and the Critic checks anything they make. Name someone with @writer, @seo, @critic… Tell them what you like or don't, and they remember it. Start with "task:" and the Critic checks the work on a different AI, up to 3 rounds. 👍/👎 on any answer teaches them.
           </p>
         ) : null}
         {chat.map((m) => (
-          <Bubble key={m.id} m={m} />
+          <Bubble key={m.id} m={m} rating={ratings[m.id]} onRate={(x) => void rate(m, x)} />
         ))}
         {busy ? <p className="text-sm text-muted">The team is answering… (each member uses its own AI app, so this can take a minute)</p> : null}
         <div ref={endRef} />
@@ -166,7 +180,7 @@ export function TableChat({ tableId, compact = false }: { tableId: TableId; comp
                 void send();
               }
             }}
-            placeholder={`Say something to the team at ${t.name}…`}
+            placeholder={`Say something to the team at ${t.name}… (start with "task:" for a checked job)`}
             aria-label="Message"
           />
           <button type="button" onClick={mic} aria-label={listening ? "Stop listening" : "Speak"} aria-pressed={listening} className={`grid size-12 shrink-0 place-items-center rounded-lg border ${listening ? "border-clay bg-clay text-white" : "border-line"}`}>
@@ -191,7 +205,7 @@ export function TableChat({ tableId, compact = false }: { tableId: TableId; comp
   );
 }
 
-function Bubble({ m }: { m: ChatMsg }) {
+function Bubble({ m, rating, onRate }: { m: ChatMsg; rating?: "up" | "down"; onRate: (r: "up" | "down") => void }) {
   if (m.who === "owner")
     return (
       <div className="flex flex-col items-end gap-0.5">
@@ -213,6 +227,15 @@ function Bubble({ m }: { m: ChatMsg }) {
           {whoName(m.who)} <span className="font-normal text-muted">{m.app ? `· ${m.app} · ` : "· "}{time(m.at)}</span>
         </p>
         <p className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-bg px-3.5 py-2 text-sm">{m.text}</p>
+        {isMember(m.who) ? (
+          <div className="mt-0.5 flex gap-1">
+            {(["up", "down"] as const).map((r) => (
+              <button key={r} type="button" onClick={() => onRate(r)} aria-pressed={rating === r} aria-label={r === "up" ? "Good answer" : "Bad answer"} className={`grid size-7 place-items-center rounded-full border ${rating === r ? "border-ink bg-ink text-bg" : "border-transparent text-muted hover:border-line"}`}>
+                {r === "up" ? <ThumbsUp className="size-3.5" aria-hidden /> : <ThumbsDown className="size-3.5" aria-hidden />}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -562,6 +562,8 @@ export type Command =
   | { kind: "yes"; member: MemberId | null }
   | { kind: "no"; member: MemberId | null; reason: string }
   | { kind: "scores" }
+  | { kind: "vote"; mode: "compete" | "apps" | "quiz"; member: MemberId | null; topic: string }
+  | { kind: "pick"; text: string }
   | { kind: "say"; text: string };
 
 export function findMember(raw: string): MemberId | null {
@@ -612,6 +614,16 @@ export function parseCommand(text: string): Command {
       return { kind: "no", member: findMember(first), reason: more.join(" ") };
     case "scores":
       return { kind: "scores" };
+    case "vote": {
+      // /vote <job> · /vote apps writer <job> · /vote quiz seo [question]
+      const mode = first.toLowerCase();
+      if (mode === "apps" || mode === "quiz") return { kind: "vote", mode, member: findMember(more[0] ?? ""), topic: more.slice(1).join(" ") };
+      return { kind: "vote", mode: "compete", member: null, topic: rest };
+    }
+    case "pick":
+      return { kind: "pick", text: rest };
+    case "task":
+      return rest ? { kind: "say", text: `task: ${rest}` } : { kind: "help" };
     case "approve":
       return { kind: "approve", member: findMember(first), app: findApp(more.join(" ")) };
     default:
@@ -633,6 +645,12 @@ export const PHONE_HELP = [
   "/yes writer · accept it   /no writer [why] · turn it down",
   "/scores · 👍 rate per member this week",
   "Reply 👍 or 👎 (plus a reason) to any team message to rate it.",
+  "",
+  "/task write 5 hooks for … · the member works, the Critic checks on another AI, up to 3 rounds",
+  "/vote hooks for an air fryer Reel · members compete, vote blind, you vote last",
+  "/vote apps writer [job] · one member on every AI app",
+  "/vote quiz seo [question] · skill check",
+  "/pick B because it names the price · your vote (finishes the round)",
   "",
   "Tip: @writer or @critic to ask one member directly.",
 ].join("\n");
@@ -690,6 +708,8 @@ function cleanProposals(raw: unknown): TeamConfig["proposals"] {
       why: String(p.why ?? "").slice(0, 800),
       evidence: (Array.isArray(p.evidence) ? p.evidence : []).map((e) => String(e).slice(0, 300)).slice(0, 10),
       skill: p.skill.slice(0, 20000),
+      ...(typeof p.round === "string" ? { round: p.round.slice(0, 80) } : {}),
+      ...(typeof p.tested === "string" ? { tested: p.tested.slice(0, 400) } : {}),
     };
   }
   return out;

@@ -39,6 +39,11 @@ YouTube description).
   `study`, `dailyStudy`), `telegram.server.ts` (phone bot, pairing, long polling; `PAPERLOOP_TELEGRAM_API` for tests),
   `team.functions.ts`. UI: `table-chat.tsx` (workspace section "Team chat" + fold-out in rooms), `team-room.tsx` (Team
   room), `phone-card.tsx` (Connect tab).
+- Self-improvement + voting + task loop: `improve.ts` (skills, feedback, scoreboard, Improver prompt, proposal checks,
+  `parseRating`) + `improve.server.ts` (versions, `rate`, `improve` with keep-or-undo test, approve/reject/restore,
+  `weeklyImprove`); `vote.ts` (rounds, blind ballots, tally, owner's final vote, lessons, board) + `vote.server.ts`
+  (`startRound`, `ownerVote`, hands app/skill decisions on); `loop.ts` + `loop.server.ts` (task loop, "task:" prefix).
+  Tests: `selfimprove.test.ts`. UI: `voting-room.tsx` (tab "vote"), `skills-panel.tsx` (Team room), 👍/👎 in `table-chat.tsx`.
 - `src/components/paperloop/home.tsx`: Home dashboard (default tab): setup checklist, recent work, engines today,
   flows, Loop results, accounts. Reads browser data only until laptop folders exist.
 - `src/components/paperloop/connections.tsx`: Connect tab + "Send to…" buttons on posts.
