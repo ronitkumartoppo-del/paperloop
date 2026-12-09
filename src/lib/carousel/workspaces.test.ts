@@ -116,3 +116,11 @@ test("Bluesky and Snapchat checks", async () => {
   assert.deepEqual(snapCheck({ seconds: 25, hookSeconds: 1, brandDeal: true, labelled: true, caption: "hi" }), []);
   assert.equal(snapCheck({ seconds: 90, hookSeconds: 4, brandDeal: true, labelled: false, caption: "" }).length, 3);
 });
+
+test("Tumblr check keeps links rare and disclosed", async () => {
+  const { tumblrCheck } = await import("./workspaces.ts");
+  assert.deepEqual(tumblrCheck({ text: "Cozy reading corner ideas for small rooms", tags: ["cozy"], recentWithLinks: 0, recentTotal: 9 }), []);
+  assert.ok(tumblrCheck({ text: "https://amzn.to/x", tags: ["x"], recentWithLinks: 0, recentTotal: 9 }).some((n) => /spam/.test(n)));
+  assert.ok(tumblrCheck({ text: "A long useful tip about plants and light. affiliate link https://amzn.to/x", tags: ["p"], recentWithLinks: 3, recentTotal: 5 }).some((n) => /1 in 5/.test(n)));
+  assert.ok(tumblrCheck({ text: "hi", tags: [], recentWithLinks: 0, recentTotal: 0 }).some((n) => /tags/.test(n)));
+});

@@ -119,6 +119,16 @@ export const PLATFORMS: PlatformInfo[] = [
     fields: [],
   },
   {
+    id: "tumblr",
+    name: "Tumblr",
+    status: "later",
+    canPost: true,
+    analytics: "Notes (likes + reblogs)",
+    blurb: "Official Tumblr API. One post at a time, only when you tap Post (Tumblr bans mass automated posting).",
+    setup: ["Later, on the laptop: register a Tumblr app (tumblr.com/oauth/apps), then sign in once."],
+    fields: [],
+  },
+  {
     id: "pinterest",
     name: "Pinterest",
     status: "needs-approval",

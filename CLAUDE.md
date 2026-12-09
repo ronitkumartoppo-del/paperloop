@@ -22,7 +22,7 @@ YouTube description).
 ## Code map (only the parts that matter)
 
 - `src/components/paperloop/desk.tsx`: main UI (tabs Studio, Dashboard (Home), Ask, Brief, Slides, Queue, Loop, Connect).
-- Workspaces: `src/lib/carousel/workspaces.ts` (11 workspaces incl. Bluesky + Snapchat (`blueskyCheck`, `snapCheck`), output → workspace map, work log type + report,
+- Workspaces: `src/lib/carousel/workspaces.ts` (12 workspaces incl. Bluesky, Snapchat, Tumblr (`blueskyCheck`, `snapCheck`, `tumblrCheck`), output → workspace map, work log type + report,
   YouTube title score, Pinterest seasons + UTM, Amazon tag links, KDP 7-box keywords, X thread splitter, Reddit
   check, product stages + go/no-go scorecard; tested). UI: `workspace.tsx` (frame: Overview · Create · Tools ·
   Calendar · Library · Report; rooms Ideas / Planner / Library), `workspace-tools.tsx` (per-platform tools, poster
@@ -33,7 +33,7 @@ YouTube description).
 - Studio (default tab, owner-picked designs 3/6/10): `src/lib/carousel/studio.ts` (`parseRequest` sentence → request,
   `planFrom` → steps + who does each, `applyEdit` chat changes, `packagesFields` → Factory packages, `stepsFor` 9 plain
   steps, `homeNumbers`; tested) and `src/components/paperloop/studio.tsx` (Home · Talk · Steps, mic, phone preview).
-- Team + table chats (owner-locked): `src/lib/team/team.ts` (8 members, 16 tables, `pickSpeakers`, `ownerLesson`, prompts,
+- Team + table chats (owner-locked): `src/lib/team/team.ts` (8 members, 17 tables, `pickSpeakers`, `ownerLesson`, prompts,
   blind try-out judge, study parsing, team settings, phone commands; tested), `team.server.ts` (append-only chat docs in
   `Paperloop/Tables/<Table>/`, notebooks, `askMember` = member's AI app then keys, `tableTurn`, `runTryout`, `approveApp`,
   `study`, `dailyStudy`), `telegram.server.ts` (phone bot, pairing, long polling; `PAPERLOOP_TELEGRAM_API` for tests),

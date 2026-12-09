@@ -396,3 +396,10 @@ Newest at the bottom. One line per decision, with the reason.
   paid-partnership label reminder; no official auto-posting, owner uploads from the phone).
 - Earning notes (from research, re-check before relying on them): Bluesky allows affiliate links, pays nothing itself
   yet. Snapchat pays creators incl. India (Spotlight, Story ads) once eligible; Indian views pay less than US.
+
+## 2026-12-09: Tumblr added (locked + built)
+
+- Workspace + team table. Tumblr's guidelines ban blogs made mainly for affiliate marketing, deceptive links and mass
+  automated posting, so `tumblrCheck` keeps link posts to about 1 in 5, disclosed, never link-only; tags required.
+- Posting: Connect slot added ("later"): official Tumblr API, one post per owner tap. Needs a Tumblr app registered on
+  the laptop; not built yet (cloud can't reach Tumblr to test).

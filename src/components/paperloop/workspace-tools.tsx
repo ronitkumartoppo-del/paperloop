@@ -11,7 +11,7 @@ import { makeImage } from "@/lib/carousel/media.functions";
 import { aiImagePrompt, COLOR_HEX, type ImagePrompt } from "@/lib/carousel/brief";
 import { expandKeywords, pickForPlatform, toHashtag } from "@/lib/carousel/keywords";
 import { appsPayload, authPayload, canRunTools, useDesk, type Product } from "@/lib/carousel/store";
-import { blueskyCheck, snapCheck } from "@/lib/carousel/workspaces";
+import { blueskyCheck, snapCheck, tumblrCheck } from "@/lib/carousel/workspaces";
 import {
   REVIEW_CHECKLIST,
   STAGES,
@@ -1116,6 +1116,7 @@ export function WorkspaceTools({ ws }: { ws: WorkspaceId; activeModel: string })
   else if (ws === "products") body = <ProductsTools />;
   else if (ws === "bluesky") body = <BlueskyTools />;
   else if (ws === "snapchat") body = <SnapchatTools />;
+  else if (ws === "tumblr") body = <TumblrTools />;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">
@@ -1195,6 +1196,45 @@ function SnapchatTools() {
           <p className="text-sm">Looks good for Spotlight.</p>
         )}
         <p className="text-[0.75rem] text-muted">No official way to auto-post a public profile: Paperloop makes it, you upload from the phone. Snapchat pays creators from India for Spotlight and Story ads once eligible; check Monetization in your public profile.</p>
+      </Panel>
+    </div>
+  );
+}
+
+function TumblrTools() {
+  const desk = useDesk();
+  const [text, setText] = useState("");
+  const [tags, setTags] = useState("");
+  const mine = desk.work.filter((w) => w.ws === "tumblr").slice(0, 10);
+  const withLinks = mine.filter((w) => /https?:\/\//.test(w.body)).length;
+  const tagList = tags.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean);
+  const notes = tumblrCheck({ text, tags: tagList, recentWithLinks: withLinks, recentTotal: mine.length });
+  return (
+    <div className="grid gap-4 lg:grid-cols-12">
+      <Panel title="Post check" className="lg:col-span-7">
+        <textarea className={`${field} min-h-28`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Caption or text post…" aria-label="Tumblr post" />
+        <input className={`${field} py-2 text-sm`} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Tags, comma separated: cozy room, wall art, printable" aria-label="Tumblr tags" />
+        <p className="text-sm text-muted">Link posts in your last {mine.length} saved: {withLinks}</p>
+        {notes.length ? (
+          <ul className="list-disc pl-5 text-sm text-clay">
+            {notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm">Ready to post.</p>
+        )}
+        <button type="button" className={quietBtn} disabled={notes.length > 0} onClick={() => desk.addWork([{ ws: "tumblr", kind: "Tumblr post", title: text.slice(0, 60), body: `${text}\n\nTags: ${tagList.map((t) => `#${t}`).join(" ")}` }])}>
+          Save to Library
+        </button>
+      </Panel>
+      <Panel title="Tumblr rules that matter" className="lg:col-span-5">
+        <ul className="list-disc pl-5 text-sm">
+          <li>No blogs made mainly for affiliate marketing, no deceptive links, no mass automated posting.</li>
+          <li>Be useful first: aesthetics, quotes, art, tips. Links about 1 post in 5, always disclosed.</li>
+          <li>Reuse your Pinterest images: same audience taste.</li>
+          <li>No creator payouts: earn through your products, blog and YouTube links.</li>
+        </ul>
       </Panel>
     </div>
   );

@@ -1,7 +1,7 @@
 // Platform workspaces + the plain logic behind their tools. Pure code, tested (workspaces.test.ts).
 import type { Platform } from "./types.ts";
 
-export type WorkspaceId = "youtube" | "pinterest" | "instagram" | "x" | "facebook" | "reddit" | "blog" | "amazon" | "products" | "bluesky" | "snapchat";
+export type WorkspaceId = "youtube" | "pinterest" | "instagram" | "x" | "facebook" | "reddit" | "blog" | "amazon" | "products" | "bluesky" | "snapchat" | "tumblr";
 export type Section = "overview" | "chat" | "create" | "tools" | "calendar" | "library" | "report";
 
 export type WorkspaceDef = {
@@ -27,6 +27,7 @@ export const WORKSPACES: WorkspaceDef[] = [
   { id: "amazon", name: "Amazon", color: "#ff9900", blurb: "KDP books, Associates, Merch", outputs: ["blog", "pinterest"], templates: { blog: "roundup", pinterest: "product" }, affiliate: true },
   { id: "bluesky", name: "Bluesky", color: "#1185fe", blurb: "Short posts, international affiliate offers", outputs: ["thread"], affiliate: true },
   { id: "snapchat", name: "Snapchat", color: "#e6c800", blurb: "Spotlight videos, Stories, India deals", outputs: ["shortScript"], affiliate: true },
+  { id: "tumblr", name: "Tumblr", color: "#36465d", blurb: "Aesthetic posts, quotes, art, digital products", outputs: ["pinterest"], affiliate: true },
   { id: "products", name: "Products", color: "#7c3aed", blurb: "Digital products: idea → launch", outputs: ["pinterest", "carousel"] },
 ];
 
@@ -352,5 +353,20 @@ export function snapCheck(o: { seconds: number; hookSeconds: number; brandDeal: 
   if (o.hookSeconds > 2) out.push("Put the hook in the first 1-2 seconds.");
   if (o.brandDeal && !o.labelled) out.push("Brand or affiliate content must use Snapchat's paid partnership label.");
   if ([...String(o.caption ?? "")].length > 160) out.push("Keep the caption under 160 characters.");
+  return out;
+}
+
+/** Tumblr check. Its rules ban blogs made mainly for affiliate marketing, deceptive links and mass automated posting. */
+export function tumblrCheck(o: { text: string; tags: string[]; recentWithLinks: number; recentTotal: number }): string[] {
+  const out: string[] = [];
+  const t = String(o.text ?? "");
+  const link = /https?:\/\/|\b(amzn\.to|amazon\.|flipkart|bit\.ly)\b/i.test(t);
+  if (!t.trim()) out.push("Empty post.");
+  if (!o.tags.length) out.push("Add a few tags: that's how people find posts on Tumblr.");
+  if (o.tags.length > 20) out.push("Too many tags; keep the most relevant ones.");
+  if (link && !/(#ad\b|affiliate|commission|sponsored)/i.test(t)) out.push('Link without disclosure: add "affiliate link".');
+  const share = (o.recentWithLinks + (link ? 1 : 0)) / Math.max(1, o.recentTotal + 1);
+  if (link && share > 0.2) out.push("Too many link posts lately. Tumblr bans blogs made mainly for affiliate marketing: keep links to about 1 in 5 posts.");
+  if (link && t.replace(/https?:\/\/\S+/g, "").trim().length < 40) out.push("Link-only posts look like spam. Give something useful first.");
   return out;
 }
