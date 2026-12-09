@@ -16,7 +16,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/carousel/article.test.ts src/lib/carousel/news.test.ts src/lib/carousel/brain.test.ts src/lib/connect/connect.test.ts src/lib/carousel/engines.test.ts src/lib/carousel/keywords.test.ts src/lib/carousel/workflow.test.ts src/lib/carousel/workspaces.test.ts src/lib/carousel/research.test.ts src/lib/carousel/meeting.test.ts src/lib/files/paths.test.ts src/lib/carousel/looks.test.ts src/lib/files/handoff.test.ts src/lib/carousel/planboard.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/carousel/article.test.ts src/lib/carousel/news.test.ts src/lib/carousel/brain.test.ts src/lib/connect/connect.test.ts src/lib/carousel/engines.test.ts src/lib/carousel/keywords.test.ts src/lib/carousel/workflow.test.ts src/lib/carousel/workspaces.test.ts src/lib/carousel/research.test.ts src/lib/carousel/meeting.test.ts src/lib/files/paths.test.ts src/lib/carousel/looks.test.ts src/lib/files/handoff.test.ts src/lib/carousel/planboard.test.ts src/lib/carousel/competitors.test.ts src/lib/carousel/package.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

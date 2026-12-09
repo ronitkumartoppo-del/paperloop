@@ -8,7 +8,7 @@ import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "home" | "spaces" | "ws" | "ideas" | "plan" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
+export type TabId = "home" | "spaces" | "ws" | "ideas" | "plan" | "rivals" | "factory" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;
@@ -27,6 +27,8 @@ import { cleanLook, type Look } from "@/lib/carousel/looks";
 import { bump as bumpHandoff, DEFAULT_DAILY_LIMIT, type HandoffUse, type SiteId } from "@/lib/files/handoff";
 import { cleanLinks, cleanPlans, type PlanLink, type PlanNote } from "@/lib/carousel/planboard";
 import { EMPTY_NOTES, type ChatMsg, type Notes } from "@/lib/carousel/meeting";
+import { cleanCompetitors, cleanVideos, type Competitor, type CVideo } from "@/lib/carousel/competitors";
+import { cleanPackages, type VideoPackage } from "@/lib/carousel/package";
 export type { Theme };
 export type DayStat = { calls: number; images: number; jobs: number };
 
@@ -56,6 +58,11 @@ type Persisted = {
   handoffUse?: HandoffUse;
   handoffLimit: number;
   planLinks: PlanLink[];
+  /** Competitor tracker (Katran): accounts + their videos with dated looks at the numbers. */
+  competitors: Competitor[];
+  cVideos: CVideo[];
+  /** Video production packages (Factory board). */
+  packages: VideoPackage[];
   products: Product[];
   workspace: WorkspaceId;
   section: Section;
@@ -208,6 +215,9 @@ function snapshot(s: DeskState): Persisted {
     handoffUse: s.handoffUse,
     handoffLimit: s.handoffLimit,
     planLinks: s.planLinks.slice(0, 400),
+    competitors: s.competitors.slice(0, 50),
+    cVideos: s.cVideos.slice(0, 600),
+    packages: s.packages.slice(0, 120),
     products: s.products.slice(0, 60),
     workspace: s.workspace,
     section: s.section,
@@ -246,6 +256,9 @@ export const useDesk = create<DeskState>((set, get) => ({
   plans: [],
   handoffLimit: DEFAULT_DAILY_LIMIT,
   planLinks: [],
+  competitors: [],
+  cVideos: [],
+  packages: [],
   products: [],
   workspace: "youtube",
   section: "overview",
@@ -389,6 +402,9 @@ export function hydrateDesk() {
           ? { handoffUse: { day: (data.handoffUse as HandoffUse).day, chatgpt: Number((data.handoffUse as HandoffUse).chatgpt) || 0, grok: Number((data.handoffUse as HandoffUse).grok) || 0, gemini: Number((data.handoffUse as HandoffUse).gemini) || 0 } }
           : {}),
         planLinks: cleanLinks(data.planLinks, cleanPlans(data.plans)),
+        competitors: cleanCompetitors(data.competitors),
+        cVideos: cleanVideos(data.cVideos, cleanCompetitors(data.competitors)),
+        packages: cleanPackages(data.packages),
         ideas: Array.isArray(data.ideas)
           ? data.ideas
               .filter((x): x is Idea => !!x && typeof (x as Idea).text === "string" && typeof (x as Idea).id === "string")

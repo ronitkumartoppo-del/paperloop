@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PlanningBoard } from "./planning-board";
+import { CompetitorsRoom } from "./competitors";
+import { FactoryRoom } from "./factory";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Bar,
@@ -13,7 +15,7 @@ import {
   Activity,
   LayoutGrid,
   Boxes,
-  Lightbulb, Pin,
+  Lightbulb, Pin, Radar, Factory,
   CalendarDays,
   Library,
   Check,
@@ -272,6 +274,8 @@ export function Desk() {
             [
               ["ideas", "On the table", Lightbulb],
               ["plan", "Planning board", Pin],
+              ["rivals", "Competitors", Radar],
+              ["factory", "Factory", Factory],
               ["planner", "Planner", CalendarDays],
               ["library", "Library", Library],
             ] as const
@@ -302,13 +306,15 @@ export function Desk() {
           <AppearanceButton compact theme={desk.theme} look={desk.look} onTheme={(t) => desk.patch({ theme: t })} onLook={(l) => desk.patch({ look: l })} />
         </header>
 
-        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
+        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : ["rivals", "factory"].includes(tab) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
           <Banner note={note} />
           {tab === "home" && <HomeTab goTo={(t) => desk.setTab(t)} />}
           {tab === "spaces" && <SpacesTab />}
           {tab === "ws" && <WorkspaceView activeModel={activeModel} />}
           {tab === "ideas" && <IdeasRoom />}
           {tab === "plan" && <PlanningBoard />}
+          {tab === "rivals" && <CompetitorsRoom />}
+          {tab === "factory" && <FactoryRoom />}
           {tab === "planner" && <PlannerRoom />}
           {tab === "library" && <LibraryRoom />}
           {tab === "ask" && <AskTab activeModel={activeModel} />}
@@ -387,7 +393,7 @@ export function Desk() {
         <ul className="grid grid-cols-7">
           {TABS.filter((t) => t.id !== "queue").map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "planner", "library"].includes(tab));
+            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "rivals", "factory", "planner", "library"].includes(tab));
             return (
               <li key={item.id}>
                 <button
@@ -1393,6 +1399,8 @@ function SpacesTab() {
           [
             ["ideas", "On the table"],
             ["plan", "Planning board"],
+            ["rivals", "Competitors"],
+            ["factory", "Factory"],
             ["planner", "Planner"],
             ["library", "Library"],
           ] as const

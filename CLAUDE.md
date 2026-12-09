@@ -63,6 +63,13 @@ YouTube description).
 - Laptop folder: `src/lib/files/` (`paths.ts` pure + tested: safe names, time-stamped names, never overwrite;
   `folder.server.ts` writes only inside `$PAPERLOOP_FILES` or `~/Documents/Paperloop`; `files.functions.ts`: saveBoard,
   loadBoard, saveProductText). Layout: `Products/<name>/{board,meetings,build}/`.
+- Katran merge (owner's brief: `docs/katran-brief.md`, research findings + merge plan inside): rooms "Competitors"
+  (`competitors.tsx` + `src/lib/carousel/competitors.ts`, tested: accounts, pasted numbers → dated looks, outlier /
+  engagement / views-per-hour, IST posting pattern + twice-daily check times, comment sorting; AI tool `commentRead`)
+  and "Factory" (`factory.tsx` + `src/lib/carousel/package.ts`, tested: video production package, 8 lock checks, Lock
+  = frozen version, job statuses RESEARCHED→…→ANALYSED, failed check goes back one step, tomorrow's batch, job sheet JSON
+  for the laptop; AI tool `videoPackage`). Store: `competitors`, `cVideos`, `packages`. Sub-agents in `.claude/agents/`
+  (researcher, analyst, writer, fact-checker, producer, qc-inspector).
 - `src/lib/carousel/brief.ts`: JSON creative brief per post per version + sized image prompt (handraw layouts/colours).
 - `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
 - `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the

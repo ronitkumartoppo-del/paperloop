@@ -315,3 +315,18 @@ Newest at the bottom. One line per decision, with the reason.
 - "Let Claude click it" (laptop, to build there): no Paperloop extension; Claude in Chrome works in one Chrome window with
   Paperloop + ChatGPT + Gemini + Grok tabs. Honest pacing only (wait for each result, fixed pause, stop at the cap or any
   check page). Declined: making it imitate a human to get past the sites' bot checks.
+
+## 2026-12-09: Katran features merged into Paperloop (cloud part)
+
+- Owner's "Personal Katran" brief is now the source of truth for the video factory: `docs/katran-brief.md`
+  (with research findings and the merge plan). Owner: "use it in Paperloop and merge Katran features", "do what you can"
+  while the laptop is away.
+- Built (cloud, tested with stand-ins): Competitors room (numbers pasted for now; outlier, engagement, views/hour,
+  IST check times; comments sorted + AI reading that quotes real comments only) and Factory room (production package,
+  Lock only when the 8 checks pass, frozen versions, job statuses, failed check goes back one step, tomorrow's batch,
+  job sheet for the laptop). Six sub-agents written in `.claude/agents/` for the laptop.
+- Images: official routes only. Codex CLI (ChatGPT plan) first, Antigravity second, FLUX backups; Grok stays a manual
+  hand-off. No bots on the Gemini site, no cookie-copying tools.
+- Video: HyperFrames main, Remotion backup; voice Kokoro/HeadTTS. All to be tested on the laptop before locking.
+- Still waiting on the owner: niche + the 10 accounts, English/Hindi voice, first platform, Nemotron 3 Ultra lock.
+

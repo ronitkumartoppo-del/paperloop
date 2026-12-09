@@ -70,6 +70,38 @@ const SPECS: Record<string, Spec> = {
   },
 };
 
+// Katran tools (competitor comments + video packages). Quotes must be real comments, never invented.
+SPECS.commentRead = {
+  role: "understand",
+  system: `You read audience comments under a successful short video and find what people really need. Quote only comments that are in the list, word for word. Separate what comments SAY from your own conclusion. ${HONEST}`,
+  ask: (i) => `Video: ${i.video}\nComments (one per line):\n${i.comments}\nFind repeated pain points, questions, praise, disagreements and personal stories, then suggest original video angles (not copies of this video).`,
+  shape: {
+    painPoints: [{ point: "the problem in plain words", quote: "one real comment, word for word", count: "how many comments say this" }],
+    questions: ["real question people ask"],
+    mood: "overall reaction in one sentence (based on the comments only)",
+    angles: ["original video angle that answers what people asked"],
+  },
+};
+SPECS.videoPackage = {
+  role: "longWrite",
+  system: `You plan original faceless short videos (under 60 seconds). Learn WHY the reference worked; never copy its script, wording or structure line by line. Hooks land in the first 2 seconds. Image prompts describe a picture with NO text, letters or logos. ${HONEST}`,
+  ask: (i) =>
+    `Topic: ${i.topic}\nPlatform: ${i.platform}\nTarget length: ${i.seconds} seconds (about ${Math.round(Number(i.seconds || 45) * 2.5)} spoken words, never more than 59 seconds)\nNiche: ${i.niche}\nAudience: ${i.audience}\nWhy this topic (research): ${i.why}\nPain points: ${i.pains}\nEditing style: ${i.template}\nWrite the full production plan. Script: spoken words only, short sentences, blank line between scenes.`,
+  shape: {
+    hooks: ["three different opening lines"],
+    finalHook: "the best of the three",
+    angle: "emotional / curiosity / myth-busting / story / problem-solution",
+    structure: "hook → … → payoff, in one line",
+    script: "spoken script, blank line between scenes",
+    cta: "",
+    originality: "what makes this different from the reference videos",
+    scenes: [{ narration: "words spoken in this scene", visual: "what is on screen", imagePrompt: "picture with no text", motion: "zoom/pan/cut idea" }],
+    pronunciation: "names or words the voice might say wrong, with how to say them",
+    music: "mood + tempo",
+    sfx: "sound effects and where",
+  },
+};
+
 export const TOOL_IDS = Object.keys(SPECS);
 
 function clean(v: unknown, depth = 0): unknown {

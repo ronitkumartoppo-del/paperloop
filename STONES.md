@@ -65,6 +65,21 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 5. **yt-dlp** (laptop): captions or audio when a link alone isn't enough.
 6. **exiftool** (laptop): writes SEO titles, tags and descriptions into local image files.
 
+## Video factory candidates (Katran merge, researched 2026-12-08; review before installing)
+
+| Stone | Licence | Use | Status |
+| --- | --- | --- | --- |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 | HTML → MP4 renderer with captions/TTS, Claude Code skills | Main pick, test on laptop |
+| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | Free for orgs of ≤3 | React video | Backup |
+| [hexgrad/kokoro](https://github.com/hexgrad/kokoro) + [met4citizen/HeadTTS](https://github.com/met4citizen/HeadTTS) | Apache-2.0 / MIT | Voice + word timestamps for captions | Main pick |
+| [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) | MIT | Caption check | Later |
+| FFmpeg | LGPL/GPL | Checks (black/silence/loudness), joins | Laptop |
+| Codex CLI (OpenAI) | official | Images on the owner's ChatGPT plan (`$imagegen`) | Image worker #1 |
+| Google Antigravity | official | Images (Nano Banana Pro) on the Google login | Image worker #2 |
+| Cloudflare Workers AI FLUX | free tier | Backup images | Later |
+| Instagram Business Discovery, YouTube Data API | official, free | Competitor numbers | Laptop step |
+| Nemotron 3 Ultra (NVIDIA key) | open model, free trial endpoint | Long writing / reviewer | Awaiting lock |
+
 ## Decided against
 
 | Idea | Why not |
@@ -73,3 +88,8 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | Automatically finding and running new GitHub repos | Unreviewed code could read local files and keys, and breaks often. The app suggests, a person approves |
 | cliprise prompts, tandpfun/wardrobe | Fashion and product photo prompts; only worth revisiting for a fashion or product affiliate channel |
 | OpenRouter, Cohere, Mistral, Cloudflare, NVIDIA, Z.ai | Gemini + Groq cover everything planned; the others have small free limits or add nothing |
+| n8n, Prefect, LiteLLM | Paperloop's flows, job statuses and engine switching already cover them |
+| ScrapeIO agent | Paid credits after 100 |
+| Cookie-copying image tools (gemini-webapi-mcp, unofficial ChatGPT endpoints) | Copy login cookies; against the sites' rules, account risk |
+| Amazon Ergo | Text-only coding model, paid; no lasting free route |
+| IndicF5 | No licence file; revisit if the licence is clarified |
