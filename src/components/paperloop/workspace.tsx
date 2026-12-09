@@ -10,6 +10,7 @@ import { copyText, field, quietBtn } from "@/components/paperloop/ui";
 import { downloadDataUrl } from "@/components/paperloop/compose-image";
 import { useDesk } from "@/lib/carousel/store";
 import { DEFAULT_OPTIONS } from "@/lib/carousel/types";
+import { TableChat } from "@/components/paperloop/table-chat";
 import { SECTIONS, WORKSPACES, workReport, workspaceDef, type Section, type WorkItem, type WorkStatus, type WorkspaceId } from "@/lib/carousel/workspaces";
 
 const STATUS_STYLE: Record<WorkStatus, { bg: string; fg: string; label: string }> = {
@@ -67,6 +68,7 @@ export function WorkspaceView({ activeModel }: { activeModel: string }) {
       </header>
 
       {section === "overview" ? <Overview ws={def.id} items={items} go={(s) => desk.patch({ section: s })} /> : null}
+      {section === "chat" ? <TableChat key={def.id} tableId={def.id} /> : null}
       {section === "create" ? (
         <div className="flex flex-col gap-3">
           <p className="rounded-lg bg-surface p-3 text-sm text-muted shadow-sm">

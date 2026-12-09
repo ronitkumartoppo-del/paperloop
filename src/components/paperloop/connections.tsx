@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
+import { PhoneCard } from "@/components/paperloop/phone-card";
 import { AiAppsPanel } from "@/components/paperloop/ai-apps-panel";
 import {
   deleteConnection,
@@ -49,6 +50,7 @@ export function ConnectionsTab() {
           are checked, then saved in a private file on this computer, never in the browser.
         </p>
       </div>
+      <PhoneCard />
       <AiAppsPanel />
       {error ? <p className="text-sm text-clay">{error}</p> : null}
 

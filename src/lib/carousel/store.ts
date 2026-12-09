@@ -8,7 +8,7 @@ import { DEFAULT_BRIEF, DEFAULT_OPTIONS, MAX_SOURCES, type Article, type Brief, 
 const STORAGE_KEY = "paperloop-desk-v1";
 const MAX_PROJECTS = 30;
 
-export type TabId = "studio" | "home" | "spaces" | "ws" | "ideas" | "plan" | "rivals" | "factory" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
+export type TabId = "studio" | "home" | "spaces" | "ws" | "ideas" | "plan" | "rivals" | "factory" | "team" | "planner" | "library" | "ask" | "brief" | "slides" | "queue" | "loop" | "connect";
 
 export type Current = {
   id: string | null;
@@ -434,7 +434,7 @@ export function hydrateDesk() {
           : [],
         products: Array.isArray(data.products) ? data.products.map(cleanProduct).filter((x): x is Product => x !== null).slice(0, 60) : [],
         workspace: WORKSPACES.some((w) => w.id === data.workspace) ? (data.workspace as WorkspaceId) : "youtube",
-        section: ["overview", "create", "tools", "calendar", "library", "report"].includes(data.section as string) ? (data.section as Section) : "overview",
+        section: ["overview", "chat", "create", "tools", "calendar", "library", "report"].includes(data.section as string) ? (data.section as Section) : "overview",
         amazonTag: typeof data.amazonTag === "string" ? data.amazonTag.slice(0, 40) : "",
         draftTopic: typeof data.draftTopic === "string" ? data.draftTopic.slice(0, 500) : "",
         history: asHistory(data.history),

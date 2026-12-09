@@ -31,12 +31,15 @@ import {
   PenLine,
   Plug,
   Sparkles,
+  Users,
 } from "lucide-react";
 import { ConnectionsTab } from "@/components/paperloop/connections";
 import { StudioTab } from "@/components/paperloop/studio";
 import { EnginesPanel } from "@/components/paperloop/engines-panel";
 import { AskTab } from "@/components/paperloop/ask";
 import { HomeTab } from "@/components/paperloop/home";
+import { TableChatCard } from "@/components/paperloop/table-chat";
+import { TeamRoom } from "@/components/paperloop/team-room";
 import { IdeasRoom, LibraryRoom, PlannerRoom, WorkspaceView } from "@/components/paperloop/workspace";
 import { WORKSPACES } from "@/lib/carousel/workspaces";
 import { ThemePicker } from "@/components/paperloop/theme-picker";
@@ -279,6 +282,7 @@ export function Desk() {
               ["plan", "Planning board", Pin],
               ["rivals", "Competitors", Radar],
               ["factory", "Factory", Factory],
+              ["team", "Team", Users],
               ["planner", "Planner", CalendarDays],
               ["library", "Library", Library],
             ] as const
@@ -309,16 +313,37 @@ export function Desk() {
           <AppearanceButton compact theme={desk.theme} look={desk.look} onTheme={(t) => desk.patch({ theme: t })} onLook={(l) => desk.patch({ look: l })} />
         </header>
 
-        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : ["rivals", "factory", "studio"].includes(tab) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
+        <main className={`mx-auto flex w-full ${["home", "spaces", "ws", "ideas", "plan", "planner", "library"].includes(tab) ? "max-w-6xl" : ["rivals", "factory", "studio", "team"].includes(tab) ? "max-w-7xl" : "max-w-3xl"} flex-col gap-6 px-4 py-6 pb-28 md:px-8 md:py-12 md:pb-16`}>
           <Banner note={note} />
           {tab === "studio" && <StudioTab />}
           {tab === "home" && <HomeTab goTo={(t) => desk.setTab(t)} />}
           {tab === "spaces" && <SpacesTab />}
           {tab === "ws" && <WorkspaceView activeModel={activeModel} />}
-          {tab === "ideas" && <IdeasRoom />}
-          {tab === "plan" && <PlanningBoard />}
-          {tab === "rivals" && <CompetitorsRoom />}
-          {tab === "factory" && <FactoryRoom />}
+          {tab === "ideas" && (
+            <>
+              <TableChatCard tableId="ideas" />
+              <IdeasRoom />
+            </>
+          )}
+          {tab === "plan" && (
+            <>
+              <TableChatCard tableId="planning" />
+              <PlanningBoard />
+            </>
+          )}
+          {tab === "rivals" && (
+            <>
+              <TableChatCard tableId="competitors" />
+              <CompetitorsRoom />
+            </>
+          )}
+          {tab === "factory" && (
+            <>
+              <TableChatCard tableId="factory" />
+              <FactoryRoom />
+            </>
+          )}
+          {tab === "team" && <TeamRoom />}
           {tab === "planner" && <PlannerRoom />}
           {tab === "library" && <LibraryRoom />}
           {tab === "ask" && <AskTab activeModel={activeModel} />}
@@ -397,7 +422,7 @@ export function Desk() {
         <ul className="grid grid-cols-7">
           {TABS.filter((t) => t.id !== "queue" && t.id !== "loop").map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "rivals", "factory", "planner", "library", "loop", "queue"].includes(tab));
+            const active = tab === item.id || (item.id === "spaces" && ["ws", "ideas", "plan", "rivals", "factory", "team", "planner", "library", "loop", "queue"].includes(tab));
             return (
               <li key={item.id}>
                 <button
@@ -1405,6 +1430,7 @@ function SpacesTab() {
             ["plan", "Planning board"],
             ["rivals", "Competitors"],
             ["factory", "Factory"],
+            ["team", "Team"],
             ["planner", "Planner"],
             ["library", "Library"],
             ["loop", "Loop"],

@@ -370,3 +370,21 @@ Newest at the bottom. One line per decision, with the reason.
 - Phone use: open Paperloop on the laptop's Wi-Fi address (`http://<laptop-ip>:8080`), add to home screen.
   Away from home: Tailscale (stone, review first) or the locked Telegram phone remote. Each browser keeps its own
   data until laptop folders + sync exist.
+
+## 2026-12-09: Team chat at every table + phone chat (locked + built)
+
+- One team of 8 specialists (Researcher, Writer, SEO, Designer, Analyst, Fact-checker, Producer, Critic), the same at
+  every table. Each table (General, 9 workspaces, On the table, Planning board, Competitors, Factory) has its OWN chat.
+- AI apps are just tools. Try-out: every installed app does the member's test job, another app judges blind (A/B/C),
+  the owner OKs or picks another; from then on that member uses it. Logged in the member's notebook.
+- Learning: each member keeps a notebook (append-only). Owner feedback ("never…", "I don't like…") is written in
+  automatically; Study / daily study adds lessons with source links. Tools found are only suggested ("Want it" =
+  Claude Code reviews on the laptop); nothing installs itself. Open web only: no dark web (owner asked; declined for
+  safety, nothing useful there), nothing pirated, no getting past logins.
+- Chats saved as documents on the laptop, never overwritten: `Paperloop/Tables/<Table>/chat <day>.md` (+ `data/*.jsonl`
+  to reload). Notebooks, try-outs, "New tools found.md" in `Tables/Team/`. Settings in `~/.paperloop/team.json`.
+- Phone: own Telegram bot (token from @BotFather, saved in `~/.paperloop/telegram-bot.json`, mode 600). Paired to one
+  account with a 6-digit code (10 min, 5 tries); everyone else and group chats ignored. Long polling from the laptop
+  (no public address). Phone messages land in the same table chat files. Commands: /tables /table /team /tryout
+  /approve /study /help.
+- Tested with stand-in AI apps and a stand-in Telegram (cloud can't reach Telegram). Real test on the laptop.

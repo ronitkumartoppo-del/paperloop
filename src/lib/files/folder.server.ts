@@ -2,7 +2,7 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { freeName, safeRelDir } from "./paths";
+import { freeName, safeName, safeRelDir } from "./paths";
 
 export function baseFolder(): string {
   return process.env.PAPERLOOP_FILES || path.join(os.homedir(), "Documents", "Paperloop");
@@ -31,4 +31,15 @@ export async function listDir(rel: string[]): Promise<string[]> {
 
 export async function readText(rel: string[], name: string): Promise<string | null> {
   return fs.readFile(path.join(inside(rel), path.basename(name)), "utf8").catch(() => null);
+}
+
+/** Adds text to the end of a file (creates it if missing). Never truncates or rewrites what's there. */
+export async function appendTo(rel: string[], name: string, text: string, header = ""): Promise<string> {
+  const dir = inside(rel);
+  await fs.mkdir(dir, { recursive: true });
+  const file = path.join(dir, path.basename(safeName(name)));
+  const st = await fs.lstat(file).catch(() => null);
+  if (st && !st.isFile()) throw new Error("Not a normal file; won't write there.");
+  await fs.appendFile(file, (st ? "" : header) + text, { flag: "a" });
+  return file;
 }

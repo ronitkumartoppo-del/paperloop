@@ -2,7 +2,7 @@
 import type { Platform } from "./types.ts";
 
 export type WorkspaceId = "youtube" | "pinterest" | "instagram" | "x" | "facebook" | "reddit" | "blog" | "amazon" | "products";
-export type Section = "overview" | "create" | "tools" | "calendar" | "library" | "report";
+export type Section = "overview" | "chat" | "create" | "tools" | "calendar" | "library" | "report";
 
 export type WorkspaceDef = {
   id: WorkspaceId;
@@ -30,6 +30,7 @@ export const WORKSPACES: WorkspaceDef[] = [
 
 export const SECTIONS: { id: Section; label: string }[] = [
   { id: "overview", label: "Overview" },
+  { id: "chat", label: "Team chat" },
   { id: "create", label: "Create" },
   { id: "tools", label: "Tools" },
   { id: "calendar", label: "Calendar" },

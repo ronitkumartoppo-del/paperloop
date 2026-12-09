@@ -33,6 +33,12 @@ YouTube description).
 - Studio (default tab, owner-picked designs 3/6/10): `src/lib/carousel/studio.ts` (`parseRequest` sentence → request,
   `planFrom` → steps + who does each, `applyEdit` chat changes, `packagesFields` → Factory packages, `stepsFor` 9 plain
   steps, `homeNumbers`; tested) and `src/components/paperloop/studio.tsx` (Home · Talk · Steps, mic, phone preview).
+- Team + table chats (owner-locked): `src/lib/team/team.ts` (8 members, 14 tables, `pickSpeakers`, `ownerLesson`, prompts,
+  blind try-out judge, study parsing, team settings, phone commands; tested), `team.server.ts` (append-only chat docs in
+  `Paperloop/Tables/<Table>/`, notebooks, `askMember` = member's AI app then keys, `tableTurn`, `runTryout`, `approveApp`,
+  `study`, `dailyStudy`), `telegram.server.ts` (phone bot, pairing, long polling; `PAPERLOOP_TELEGRAM_API` for tests),
+  `team.functions.ts`. UI: `table-chat.tsx` (workspace section "Team chat" + fold-out in rooms), `team-room.tsx` (Team
+  room), `phone-card.tsx` (Connect tab).
 - `src/components/paperloop/home.tsx`: Home dashboard (default tab): setup checklist, recent work, engines today,
   flows, Loop results, accounts. Reads browser data only until laptop folders exist.
 - `src/components/paperloop/connections.tsx`: Connect tab + "Send to…" buttons on posts.
