@@ -78,6 +78,8 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | Google Antigravity | official | Images (Nano Banana Pro) on the Google login | Image worker #2 |
 | Cloudflare Workers AI FLUX | free tier | Backup images | Later |
 | Instagram Business Discovery, YouTube Data API | official, free | Competitor numbers | Laptop step |
+| [xai-org/grok-build](https://github.com/xai-org/grok-build) (`grok` CLI) | Apache-2.0, official xAI | Grok on the owner's subscription (browser sign-in, no API key): `grok -p "…"` headless answers, web search, image/video tools, MCP. Windows binary | Grok worker: trends, second opinion, images. Read the installer before running; light use only (xAI points heavy automation to API keys) |
+| Gemini CLI (Google) | Apache-2.0, official | Gemini on the owner's Google login (Pro plan limits) | Long reading + research worker, test on laptop |
 | Nemotron 3 Ultra (NVIDIA key) | open model, free trial endpoint | Long writing / reviewer | Awaiting lock |
 
 ## Editing + sound-design skills (found 2026-12-09; to review before installing; skills guide Claude, they don't "train" it)
@@ -106,6 +108,8 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | ScrapeIO agent | Paid credits after 100 |
 | Cookie-copying image tools (gemini-webapi-mcp, unofficial ChatGPT endpoints) | Copy login cookies; against the sites' rules, account risk |
 | Amazon Ergo | Text-only coding model, paid; no lasting free route |
+| progrok, askgrokmcp "free browser mode" | Reuse Grok's sign-in or drive the grok.com page from outside; not xAI-approved, account risk. Official `grok` CLI does it properly |
+| Grok MCP servers with API keys (libraz, joemccann, merterbak) | Need a paid xAI API key; the official CLI uses the subscription instead |
 | IndicF5 | No licence file; revisit if the licence is clarified |
 | CapCut automation | No way to control it; banned in India since 2020; content terms. Manual use only, owner's choice |
 | DaVinci Resolve (now) | Too heavy for 8 GB + MX150; outside control mostly paid. Revisit on the new PC (it imports timeline files) |
