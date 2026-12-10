@@ -1,0 +1,91 @@
+{
+  "task": "Creator technique breakdown for the owner's YouTube channels (BLACKOUT GDP: finance investigations, dark deadpan; CRAZYLEGAL4FUN: playful legal Shorts). Study the creators in THIS BATCH, watch their real videos, and extract every editing, motion-graphics and sound-design technique they actually use, so we can learn the technique (never copy the edit).",
+  "how_to_use": "Paste this whole JSON into Gemini (the app, with YouTube access). Fill 'batch' with ONE group of about 5 creators per chat. Paste the previous batches' 'technique_library' ids into 'already_known' so nothing repeats.",
+  "batch": [
+    "REPLACE with ~5 creators, e.g. Zeven 7 (@The_Zeven7), Matt Loui (@MattLoui), Davinci (@Davinciglow1), Limale Studio (@limalestudio), Rene Mlekuz (@renemlekuz)"
+  ],
+  "already_known": [],
+  "video_selection": {
+    "per_creator": 5,
+    "how": [
+      "Open the creator's channel, sort by Popular.",
+      "Pick: the 3 most-viewed videos + the 1 most-liked (highest like-to-view ratio among the top 20) + the newest video with strong views (to catch their current style).",
+      "Include at least 1 Short and 1 long video if the channel has both.",
+      "If a pick duplicates another, take the next one. Skip videos that are only talking without any technique shown."
+    ],
+    "record_for_each": ["title", "url", "views", "likes", "upload_date", "length", "format (short / long / tutorial / showcase)"]
+  },
+  "breakdown_per_video": {
+    "hook_0_to_5s": "What happens in the first 5 seconds: first frame, first words, first motion, first sound. Why it stops the scroll.",
+    "pacing": "Average shot length (seconds), cuts per minute, pattern-interrupt frequency, where pace speeds up or slows down, and why.",
+    "motion_graphics": "Keyframe easing (ease in/out, bezier / speed graph shape, overshoot, bounce), scale/position/rotation moves, masks and reveals, parallax / 2.5D, camera shake, motion blur, 3D layers, UI-card animation, lower thirds, progress bars, charts and number counters.",
+    "typography": "Font families, weights, size hierarchy, words on screen at once, word-by-word or line reveal, kinetic text sync to voice (on the syllable / word / beat), colour emphasis, stroke, shadow, glow, safe-area placement.",
+    "transitions": "Type (match cut, whip pan, zoom, mask wipe, J-cut, L-cut, smash cut, speed ramp), how each is motivated, sound attached to it.",
+    "colour_and_look": "Palette, contrast, grade (LUT feel), background treatment, grain, vignette, light leaks, depth of field.",
+    "sound_design": "Layers present (voice, music, ambience/room tone, SFX, silence). SFX types (whoosh, riser, impact/hit, sub-drop, UI click/pop, swish, glitch, reverse cymbal) and exactly what visual event each is tied to. Music: genre, BPM if obvious, mood changes, edits on the beat, ducking under voice, key-matched risers, use of silence before reveals, stereo width.",
+    "voice_and_mix": "Voice tone and speed (words per minute), clarity (EQ, compression, de-ess, noise), loudness feel versus music, room sound.",
+    "storytelling": "Structure (hook, setup, payoff), open loops, retention tricks, call to action placement, how the ending is handled (loop back, cliffhanger, CTA).",
+    "tools_seen": "Editor and plugins if visible or stated (CapCut PC, After Effects, Premiere, Resolve, presets). Mark as 'stated' or 'guessed'.",
+    "timestamps": "For each technique, the timestamp(s) where it appears, so the owner can watch that exact moment."
+  },
+  "dedupe_rules": [
+    "One technique = one entry in technique_library. If a technique is already in 'already_known' or already in this batch's library, do NOT write it again: just add the creator + video + timestamp to its 'seen_in' list.",
+    "Two techniques are the same if they produce the same effect, even if the creators name them differently.",
+    "Prefer specific techniques ('text scales 0 to 110% to 100% over 8 frames with ease-out on each spoken number') over vague ones ('smooth text')."
+  ],
+  "honesty_rules": [
+    "Only report what you actually saw or heard in the video. If you could not watch a video, say 'not watched' and skip it. Never invent timestamps, numbers, view counts or tools.",
+    "Mark every number you estimated (shot length, BPM, frames) as approximate.",
+    "Learn the technique, never copy: no instructions to recreate a creator's exact edit, template, preset, footage, music or sound files."
+  ],
+  "output_format": {
+    "return": "ONLY valid JSON, no text before or after.",
+    "schema": {
+      "batch_creators": ["name"],
+      "videos": [
+        {
+          "creator": "name",
+          "title": "",
+          "url": "",
+          "views": "",
+          "likes": "",
+          "upload_date": "",
+          "length": "",
+          "format": "",
+          "why_picked": "most viewed / most liked / newest strong",
+          "watched": true,
+          "hook_0_to_5s": "",
+          "avg_shot_length_s": "approx",
+          "cuts_per_minute": "approx",
+          "technique_ids": ["T001"]
+        }
+      ],
+      "technique_library": [
+        {
+          "id": "T001",
+          "name": "short plain name",
+          "category": "motion | typography | transition | colour | sound | voice | pacing | story",
+          "what_it_is": "plain words, one sentence",
+          "technical_detail": "exact settings: easing curve, frames/duration, scale %, blur amount, dB, Hz, BPM, layer order",
+          "why_it_works": "the viewer psychology (attention, surprise, rhythm, clarity)",
+          "how_to_do_it": ["step 1 in any editor", "step 2"],
+          "free_way": "how to do it with free tools (CapCut free, Shotcut, Blender, FFmpeg, Audacity) or 'needs paid tool'",
+          "difficulty": "easy | medium | hard",
+          "fits_channel": "BLACKOUT GDP | CRAZYLEGAL4FUN | both | neither (and why)",
+          "mood_warning": "where NOT to use it (e.g. cartoon pop SFX never in a tense evidence moment)",
+          "seen_in": [{ "creator": "", "video_url": "", "timestamp": "" }]
+        }
+      ],
+      "sound_cue_sheet": [
+        { "visual_event": "text pops in", "sound": "soft UI click", "level": "approx dB under voice", "seen_in": ["T00x"] }
+      ],
+      "top_10_for_us": [
+        { "technique_id": "T00x", "reason": "biggest gain for BLACKOUT GDP / CRAZYLEGAL4FUN with the least effort" }
+      ],
+      "creator_signature": [
+        { "creator": "", "signature_in_one_line": "what makes their style recognisable", "learn_this": "the one thing to study from them" }
+      ],
+      "not_watched": [{ "creator": "", "video": "", "reason": "" }]
+    }
+  }
+}
