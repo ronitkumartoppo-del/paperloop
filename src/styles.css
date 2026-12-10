@@ -465,7 +465,7 @@ html[data-theme="studio"] {
   --color-bg: #eef0f5;
   --color-surface: #ffffff;
   --color-ink: #111827;
-  --color-muted: #6b7280;
+  --color-muted: #5c6370; /* 5.3:1 on the page (was 4.2, under WCAG AA) */
   --color-line: #e7e9ef;
   --color-cobalt: #ff5a36;
   --color-on-cobalt: #ffffff;
@@ -486,7 +486,7 @@ html[data-theme="peach"] {
   --color-bg: #f2c9b3;
   --color-surface: #fff8f1;
   --color-ink: #2b211c;
-  --color-muted: #8a7468;
+  --color-muted: #5e4b41; /* 5.4:1 on the page (was 2.9, under WCAG AA) */
   --color-line: #f0e1d4;
   --color-cobalt: #f0a500;
   --color-on-cobalt: #2b211c;

@@ -207,9 +207,13 @@ export function readGrokProjectId() {
   return String(fromProcess ?? "").trim();
 }
 
+/**
+ * Paperloop: OFF unless VITE_GROK_EXTENSIONS=1. A third-party script on every page could read everything the page can
+ * (including API keys kept in the browser), so the template's default-on was turned off (QA audit 2026-12-10).
+ */
 export function readGrokExtensionsEnabled() {
   const fromProcess = typeof process !== "undefined" ? process.env?.VITE_GROK_EXTENSIONS : "";
-  return String(fromProcess ?? "").trim() !== "0";
+  return String(fromProcess ?? "").trim() === "1";
 }
 
 export function readXCreator() {

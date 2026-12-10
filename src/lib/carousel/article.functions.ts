@@ -8,7 +8,14 @@ const MAX_TEXT = 8_000;
 const MAX_REDIRECTS = 3;
 
 export function isPrivateAddress(ip: string): boolean {
-  const v4 = ip.replace(/^::ffff:/, "");
+  let v4 = ip.toLowerCase().replace(/^\[|\]$/g, "").replace(/^::ffff:/, "");
+  // IPv4-mapped in hex ("::ffff:7f00:1" = 127.0.0.1): how URLs and DNS write [::ffff:127.0.0.1].
+  const hex = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v4);
+  if (hex && ip.toLowerCase().includes("::ffff:")) {
+    const a = parseInt(hex[1], 16);
+    const b = parseInt(hex[2], 16);
+    v4 = `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`;
+  }
   if (/^\d+\.\d+\.\d+\.\d+$/.test(v4)) {
     const [a, b] = v4.split(".").map(Number);
     return (

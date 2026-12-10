@@ -95,7 +95,7 @@ export function FlowEditor() {
             Save
           </button>
         ) : null}
-        <input className={`${field} min-w-0 max-w-48 flex-1 py-2 font-mono text-sm`} placeholder="New flow name…" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+        <input className={`${field} min-w-0 max-w-48 flex-1 py-2 font-mono text-sm`} placeholder="New flow name…" aria-label="New flow name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
         <button type="button" className={`${quietBtn} min-h-10`} onClick={saveAs}>
           Save as new
         </button>

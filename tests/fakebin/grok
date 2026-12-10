@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for the real grok CLI (tests only).
+exec node "$(dirname "$0")/fake.mjs" grok "$@"

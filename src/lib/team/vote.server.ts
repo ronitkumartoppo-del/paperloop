@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { appendTo, readText, saveNew } from "../files/folder.server";
 import { stamped } from "../files/paths";
+import { serialized } from "../files/json-store.server";
 import { askApp } from "../ai-apps/run.server";
 import type { AppId } from "../ai-apps/apps";
 import { APP_LABEL, chooseTeamApp, countUse, dayOf, jsonFrom, lessonLine, member, type MemberId } from "./team";
@@ -154,8 +155,17 @@ async function run(o: StartInput): Promise<{ ok: true; round: Round } | { ok: fa
   return { ok: true, round };
 }
 
+/** Round changes (vote, drop) happen one at a time, so a double click or two phone replies can't both count. */
+const ROUNDS_LOCK = "paperloop:vote-rounds";
+
 /** The owner votes last. Then: document saved, lessons written, decision handed on. */
 export async function ownerVote(id: string, pick: string, reason: string): Promise<{ ok: true; round: Round; note: string } | { ok: false; error: string }> {
+  const r = await serialized(ROUNDS_LOCK, () => castVote(id, pick, reason));
+  // Handed on outside the lock: keeping/turning down a skill change drops rounds itself.
+  return r.ok ? { ok: true, round: r.round, note: await handOn(r.round) } : r;
+}
+
+async function castVote(id: string, pick: string, reason: string): Promise<{ ok: true; round: Round } | { ok: false; error: string }> {
   const r = await getRound(id);
   if (!r) return { ok: false, error: "Couldn't find that vote." };
   const f = finalise(r, pick, reason, Date.now());
@@ -168,7 +178,7 @@ export async function ownerVote(id: string, pick: string, reason: string): Promi
     /* the jsonl copy is enough to show it */
   }
   for (const l of roundLessons(done)) await addLesson(l.member, lessonLine("owner", l.text, Date.now())).catch(() => undefined);
-  return { ok: true, round: done, note: await handOn(done) };
+  return { ok: true, round: done };
 }
 
 /** What the owner's vote changes. App choice still waits for an explicit OK (as a try-out result). */
@@ -193,7 +203,11 @@ async function handOn(r: Round): Promise<string> {
   return "";
 }
 
-export async function dropRound(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export function dropRound(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  return serialized(ROUNDS_LOCK, () => drop(id));
+}
+
+async function drop(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const r = await getRound(id);
   if (!r) return { ok: false, error: "Couldn't find that vote." };
   if (r.status !== "waiting") return { ok: false, error: "That vote is already finished." };
