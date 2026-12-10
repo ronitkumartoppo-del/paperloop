@@ -255,7 +255,10 @@ function splitCells(line: string, sep: string): string[] {
   let q = false;
   for (const ch of line) {
     if (ch === '"') q = !q;
-    else if (ch === "," && !q) (out.push(cur.trim()), (cur = ""));
+    else if (ch === "," && !q) {
+      out.push(cur.trim());
+      cur = "";
+    }
     else cur += ch;
   }
   out.push(cur.trim());

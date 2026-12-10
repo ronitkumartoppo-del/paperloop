@@ -367,7 +367,7 @@ Newest at the bottom. One line per decision, with the reason.
   Factory packages), Steps (9 plain steps, the owner only acts on yellow ones, live phone preview).
 - Pure logic in `src/lib/carousel/studio.ts` (tested). Works on phone (checked at iPhone 13 size); Loop and Queue
   moved from the phone dock into Spaces to make room.
-- Phone use: open Paperloop on the laptop's Wi-Fi address (`http://<laptop-ip>:8080`), add to home screen.
+- Phone use: open Paperloop on the laptop's Wi-Fi address (`http://<laptop-ip>:8080`), add to home screen. (2026-12-10: now needs the secret link from Connect → Phone in the browser.)
   Away from home: Tailscale (stone, review first) or the locked Telegram phone remote. Each browser keeps its own
   data until laptop folders + sync exist.
 
@@ -427,3 +427,13 @@ Newest at the bottom. One line per decision, with the reason.
 - Repos looked at (not installed): warpdotdev/oz-for-oss, EvoSkill, awesome-llm-apps self-improving-agent-skills,
   pskoett/self-improving-agent. Paperloop's own version fits the owner's setup (apps, no keys, owner approval).
 - Tested with stand-in AI apps and a stand-in Telegram. Real test on the laptop.
+
+## 2026-12-10: QA audit (cloud part)
+
+- Device lock (`src/start.ts`, `src/lib/connect/lan.ts`): the laptop itself always gets in; any other device on the
+  Wi-Fi needs the secret link from Connect → "Phone in the browser" once (cookie, 1 year, HttpOnly). "New link" locks
+  out every device. Key in `~/.paperloop/lan-key.json` (mode 600). Server calls also keep TanStack's CSRF check
+  (other websites refused) and Vite's host check (DNS rebinding refused). Replaces "open http://<laptop-ip>:8080".
+- `npm test` = Paperloop's own tests; the leftover app-builder template tests moved to `npm run test:template`
+  (they expect template files that Paperloop removed). Safe dependency updates applied (`npm audit fix`, no --force).
+- Full findings: QA_REPORT.md, TEST_MATRIX.md, BUG_REPORT.md, SECURITY_REPORT.md, PERFORMANCE_REPORT.md.

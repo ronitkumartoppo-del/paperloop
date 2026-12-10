@@ -95,3 +95,14 @@ export const sendPost = createServerFn({ method: "POST" })
       return fail(e);
     }
   });
+
+// --- Phone in the browser (same Wi-Fi): the secret link that lets a device in ---------------------
+
+export const lanLinkFn = createServerFn({ method: "POST" })
+  .validator((d: { renew?: boolean } | undefined) => ({ renew: d?.renew === true }))
+  .handler(async ({ data }) => {
+    const { lanAddresses, lanKey, newLanKey } = await import("./lan.server.ts");
+    const key = data.renew ? await newLanKey() : await lanKey();
+    const port = process.env.PORT || "8080";
+    return { ok: true as const, links: lanAddresses().map((ip) => `http://${ip}:${port}/?key=${key}`) };
+  });

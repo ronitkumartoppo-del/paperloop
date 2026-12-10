@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { field, primaryBtn, quietBtn } from "@/components/paperloop/ui";
 import { PhoneCard } from "@/components/paperloop/phone-card";
+import { LanCard } from "@/components/paperloop/lan-card";
 import { AiAppsPanel } from "@/components/paperloop/ai-apps-panel";
 import {
   deleteConnection,
@@ -51,6 +52,7 @@ export function ConnectionsTab() {
         </p>
       </div>
       <PhoneCard />
+      <LanCard />
       <AiAppsPanel />
       {error ? <p className="text-sm text-clay">{error}</p> : null}
 

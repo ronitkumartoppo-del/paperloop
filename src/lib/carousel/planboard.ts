@@ -79,8 +79,14 @@ export function linkedGroup(id: string, links: PlanLink[]): Set<string> {
   while (grew) {
     grew = false;
     for (const l of links) {
-      if (seen.has(l.a) && !seen.has(l.b)) (seen.add(l.b), (grew = true));
-      if (seen.has(l.b) && !seen.has(l.a)) (seen.add(l.a), (grew = true));
+      if (seen.has(l.a) && !seen.has(l.b)) {
+        seen.add(l.b);
+        grew = true;
+      }
+      if (seen.has(l.b) && !seen.has(l.a)) {
+        seen.add(l.a);
+        grew = true;
+      }
     }
   }
   return seen;
@@ -132,7 +138,10 @@ export function suggestStart(note: PlanNote, notes: PlanNote[], links: PlanLink[
   for (let i = 0; i < 8; i++) {
     const wk = new Date(thisMonday.getTime() + i * 7 * day);
     const l = load(wk, others, work);
-    if (l < bestLoad) (best = wk), (bestLoad = l);
+    if (l < bestLoad) {
+      best = wk;
+      bestLoad = l;
+    }
   }
   return {
     date: iso(best),
