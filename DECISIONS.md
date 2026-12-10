@@ -443,3 +443,8 @@ Newest at the bottom. One line per decision, with the reason.
 - Owner uses NCS (ncs.io) for YouTube background music. Paperloop adds the NCS credit block to every YouTube description
   it writes (songs set in YouTube → Tools → Music credit). The song's own ncs.io page wording wins if different.
 - Downloading songs into the YouTube folder waits for the laptop (cloud can't reach ncs.io or the laptop folders).
+
+## 2026-12-10: Blackout GDP rule book (locked)
+- `docs/blackout-gdp-rules.md`: assets on the laptop in Drive's folder layout, Drive = trackers only; unproven numbers
+  said as approximate with a small side note (e.g. Adobe boxed price ~ $2,600); evidence only, no filler stock clips;
+  story first (Reddit-story / sleep-history / slideshow style) with mood-matched sound. Read before commanding any AI.

@@ -19,6 +19,12 @@ YouTube description).
 - Prefers plain language, no jargon, simple examples. Decides one step at a time ("lock" = approved).
 - Wants the approved-stones model: the app may *suggest* new repos; it never installs or runs unreviewed code.
 
+## Blackout GDP rule book
+
+Before asking any AI to collect or make assets for a Blackout GDP video, read `docs/blackout-gdp-rules.md` and
+copy its rules into the job: assets on the laptop (Drive = trackers only), unproven numbers said as approximate with a
+side note, evidence only (no filler stock clips), story first, mood-matched sound.
+
 ## Code map (only the parts that matter)
 
 - `src/components/paperloop/desk.tsx`: main UI (tabs Studio, Dashboard (Home), Ask, Brief, Slides, Queue, Loop, Connect).
