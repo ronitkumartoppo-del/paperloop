@@ -1,19 +1,307 @@
 {
   "task": "Creator technique breakdown for the owner's YouTube channels (BLACKOUT GDP: finance investigations, dark deadpan; CRAZYLEGAL4FUN: playful legal Shorts). Study the creators in THIS BATCH, watch their real videos, and extract every editing, motion-graphics and sound-design technique they actually use, so we can learn the technique (never copy the edit).",
-  "how_to_use": "Paste this whole JSON into Gemini (the app, with YouTube access). Fill 'batch' with ONE group of about 5 creators per chat. Paste the previous batches' 'technique_library' ids into 'already_known' so nothing repeats.",
-  "batch": [
-    "REPLACE with ~5 creators, e.g. Zeven 7 (@The_Zeven7), Matt Loui (@MattLoui), Davinci (@Davinciglow1), Limale Studio (@limalestudio), Rene Mlekuz (@renemlekuz)"
+  "how_this_runs": [
+    "This is ONE long job. Work through the phases in order. Do not ask the owner questions; decide sensibly and note the decision.",
+    "Each reply does exactly ONE step (Phase 1, then Phase 2, then one batch at a time, then Phase 4), so nothing gets cut short.",
+    "End every reply with the line: 'STEP <n> DONE. Next: <what comes next>. Reply NEXT to continue.' When the owner replies NEXT (or anything), do the next step.",
+    "Start every step's output with its file name on its own line (e.g. 'FILE: 01-channels.json'), then ONE JSON code block, nothing else. The owner saves each file into the laptop folder Paperloop/Research/Creator breakdowns/ (assets and research stay on the laptop; Drive gets trackers only)."
   ],
-  "already_known": [],
-  "video_selection": {
-    "per_creator": 5,
-    "how": [
-      "Open the creator's channel, sort by Popular.",
-      "Pick: the 3 most-viewed videos + the 1 most-liked (highest like-to-view ratio among the top 20) + the newest video with strong views (to catch their current style).",
-      "Include at least 1 Short and 1 long video if the channel has both.",
-      "If a pick duplicates another, take the next one. Skip videos that are only talking without any technique shown."
+  "phase_1_identify_channels": {
+    "file": "01-channels.json",
+    "do": "For every creator below, find their real YouTube channel. Confirm it matches the 'known_for' description. Record handle, channel URL, subscribers, video count, whether it has Shorts and long videos. If two channels share a name, pick the one matching 'known_for' and say why. If you cannot find it, mark found=false with what you searched; never guess.",
+    "creators": [
+      {
+        "name": "Zeven 7",
+        "handle_hint": "@The_Zeven7",
+        "known_for": "Apple-style UI animation, keyframe graphs, smooth text"
+      },
+      {
+        "name": "Matt Loui",
+        "handle_hint": "@MattLoui",
+        "known_for": "expensive-looking text, documentary CapCut edits, Claude + CapCut"
+      },
+      {
+        "name": "Davinci",
+        "handle_hint": "@Davinciglow1",
+        "known_for": "After Effects-style CapCut edits without presets"
+      },
+      {
+        "name": "Cortex CapCut",
+        "handle_hint": "",
+        "known_for": "viral 3D reels in CapCut PC"
+      },
+      {
+        "name": "Limale Studio",
+        "handle_hint": "@limalestudio",
+        "known_for": "clean motion-graphics systems for CapCut PC"
+      },
+      {
+        "name": "Rene Mlekuz",
+        "handle_hint": "@renemlekuz",
+        "known_for": "lower thirds, crisp motion habits"
+      },
+      {
+        "name": "Dina and Agnes",
+        "handle_hint": "@dinaandagnes",
+        "known_for": "Netflix-style UI overlays"
+      },
+      {
+        "name": "Mirr Edits",
+        "handle_hint": "",
+        "known_for": "fast viral kinetic effects"
+      },
+      {
+        "name": "Patrik Key",
+        "handle_hint": "@itspatrikkey",
+        "known_for": "trending reel styles, viral pacing"
+      },
+      {
+        "name": "Alvin Rocky | Video Editing",
+        "handle_hint": "",
+        "known_for": "talking-head and short-form edits"
+      },
+      {
+        "name": "Okafor Chizoba",
+        "handle_hint": "",
+        "known_for": "talking head + structured motion graphics"
+      },
+      {
+        "name": "Tita edits",
+        "handle_hint": "@Tita_edits",
+        "known_for": "hook-retention talking-head reels"
+      },
+      {
+        "name": "Edit with Rumi",
+        "handle_hint": "",
+        "known_for": "rapid CapCut tricks"
+      },
+      {
+        "name": "TVBOX Academy",
+        "handle_hint": "",
+        "known_for": "still images into cinematic motion (faceless, documentary)"
+      },
+      {
+        "name": "Syd",
+        "handle_hint": "",
+        "known_for": "high-level motion graphics in CapCut"
+      },
+      {
+        "name": "Trevor Jones",
+        "handle_hint": "@TrevorJonesCreator",
+        "known_for": "pro keyframing, speed workflow"
+      },
+      {
+        "name": "FILM CRUX",
+        "handle_hint": "@filmcrux",
+        "known_for": "cinematic pacing and polish"
+      },
+      {
+        "name": "Exal.Visuals",
+        "handle_hint": "@Exal.Visuals",
+        "known_for": "smooth velocity / speed-ramp edits"
+      },
+      {
+        "name": "Joseph | Video Editing",
+        "handle_hint": "@josephvideoediting",
+        "known_for": "minimal viral talking head, AI workflows, sound systems"
+      },
+      {
+        "name": "Dan the creator",
+        "handle_hint": "",
+        "known_for": "AI-assisted CapCut pipelines"
+      },
+      {
+        "name": "Salim Edits",
+        "handle_hint": "@salim.edits01",
+        "known_for": "full-timeline sound design breakdowns"
+      },
+      {
+        "name": "Herman Huang",
+        "handle_hint": "@HermanHuang",
+        "known_for": "micro-SFX, rhythm, strategic silence"
+      },
+      {
+        "name": "Tim Runia",
+        "handle_hint": "@TimRunia",
+        "known_for": "fewer, smarter SFX"
+      },
+      {
+        "name": "Gavin Herman",
+        "handle_hint": "@GavinHerman",
+        "known_for": "fast repeatable sound workflow"
+      },
+      {
+        "name": "Jacob Nord",
+        "handle_hint": "@JacobNord",
+        "known_for": "cinematic layering, J/L cuts, filters"
+      },
+      {
+        "name": "Christopher Balladarez",
+        "handle_hint": "@ChristopherBalladarez",
+        "known_for": "SFX in the music's key, phone-speaker mix checks"
+      },
+      {
+        "name": "Film Editing Pro",
+        "handle_hint": "",
+        "known_for": "tension building, editorial sound"
+      },
+      {
+        "name": "Reinis Kaspars",
+        "handle_hint": "",
+        "known_for": "narrative atmospheric soundscapes"
+      },
+      {
+        "name": "Artlist",
+        "handle_hint": "@Artlist",
+        "known_for": "sound + music pairing breakdowns"
+      },
+      {
+        "name": "Indepth Sound Design",
+        "handle_hint": "",
+        "known_for": "deconstructs real film/TV sound stems"
+      },
+      {
+        "name": "Robert Dudzic",
+        "handle_hint": "",
+        "known_for": "trailer sound: drones, risers, horror tension"
+      },
+      {
+        "name": "Marshall McGee",
+        "handle_hint": "",
+        "known_for": "iconic sound design essays, sampling"
+      },
+      {
+        "name": "Akash Thakkar",
+        "handle_hint": "@AkashThakkarAudio",
+        "known_for": "tension ambience, UI and impact SFX"
+      },
+      {
+        "name": "SynthHacker",
+        "handle_hint": "@SynthHackerTV",
+        "known_for": "sub-drops, risers, drones from scratch"
+      },
+      {
+        "name": "Curtis Judd",
+        "handle_hint": "",
+        "known_for": "voice recording, noise reduction"
+      },
+      {
+        "name": "Jason Yadlovski",
+        "handle_hint": "@JasonYadlovski",
+        "known_for": "Fairlight mixing: dialogue, EQ, compression"
+      },
+      {
+        "name": "Joshua Kirk",
+        "handle_hint": "@JoshuaKirkNZ",
+        "known_for": "documentary mixing fundamentals"
+      },
+      {
+        "name": "Thomas Boykin",
+        "handle_hint": "",
+        "known_for": "voice into ambience and score"
+      },
+      {
+        "name": "Dan Worrall",
+        "handle_hint": "",
+        "known_for": "EQ, compression, loudness/LUFS, masking"
+      },
+      {
+        "name": "BeTheCut / Anmol_type / InsiderForce",
+        "handle_hint": "",
+        "known_for": "the owner's three reference styles: clean CapCut motion, kinetic text, AI short-form pipeline"
+      }
+    ]
+  },
+  "phase_2_pick_videos": {
+    "file": "02-video-list.json",
+    "do": "For every found channel pick 5 videos (sort the channel by Popular, also check Shorts):",
+    "rules": [
+      "the 3 most-viewed videos",
+      "the 1 most-liked: highest like-to-view ratio among the channel's top 20",
+      "the most popular video that is also recent and widely shared, if different from the above (counts toward the 5 only if a slot is free)",
+      "the newest video with strong views (well above the channel's usual), to catch their current style",
+      "at least 1 Short and 1 long video where the channel has both; if a rule picks a video already chosen, take the next one",
+      "skip videos with no visible editing or sound technique (pure vlogs, announcements)"
     ],
-    "record_for_each": ["title", "url", "views", "likes", "upload_date", "length", "format (short / long / tutorial / showcase)"]
+    "record": [
+      "creator",
+      "title",
+      "url",
+      "views",
+      "likes",
+      "upload_date",
+      "length",
+      "format (short / long / tutorial / showcase)",
+      "why_picked"
+    ],
+    "then": "Group the found creators into batches of 5 exactly as listed in 'batches' (drop not-found creators from their batch)."
+  },
+  "batches": [
+    [
+      "Zeven 7",
+      "Matt Loui",
+      "Davinci",
+      "Cortex CapCut",
+      "Limale Studio"
+    ],
+    [
+      "Rene Mlekuz",
+      "Dina and Agnes",
+      "Mirr Edits",
+      "Patrik Key",
+      "Alvin Rocky | Video Editing"
+    ],
+    [
+      "Okafor Chizoba",
+      "Tita edits",
+      "Edit with Rumi",
+      "TVBOX Academy",
+      "Syd"
+    ],
+    [
+      "Trevor Jones",
+      "FILM CRUX",
+      "Exal.Visuals",
+      "Joseph | Video Editing",
+      "Dan the creator"
+    ],
+    [
+      "Salim Edits",
+      "Herman Huang",
+      "Tim Runia",
+      "Gavin Herman",
+      "Jacob Nord"
+    ],
+    [
+      "Christopher Balladarez",
+      "Film Editing Pro",
+      "Reinis Kaspars",
+      "Artlist",
+      "Indepth Sound Design"
+    ],
+    [
+      "Robert Dudzic",
+      "Marshall McGee",
+      "Akash Thakkar",
+      "SynthHacker",
+      "Curtis Judd"
+    ],
+    [
+      "Jason Yadlovski",
+      "Joshua Kirk",
+      "Thomas Boykin",
+      "Dan Worrall",
+      "BeTheCut / Anmol_type / InsiderForce"
+    ]
+  ],
+  "phase_3_breakdown_one_batch_per_reply": {
+    "file": "03-batch-<nn>.json (03-batch-01.json, 03-batch-02.json, ...)",
+    "do": "Watch the batch's picked videos and break each down using 'breakdown_per_video'. Build the technique library using 'dedupe_rules': techniques already found in EARLIER batches are not written again; only add the new sighting to 'seen_in_update'.",
+    "output_schema": "output_format.schema below, plus 'seen_in_update': [{technique_id, creator, video_url, timestamp}] for techniques found in earlier batches. Technique ids continue across batches (batch 2 starts after batch 1's last id)."
+  },
+  "phase_4_master": {
+    "file": "04-master.json",
+    "do": "After the last batch: one merged technique_library (every technique once, all seen_in merged), the full sound_cue_sheet, creator_signature for every creator, top_10_for_us across everyone, and a short 'rules_for_rulebook' list: 15-25 one-line rules in plain words the owner's script writer and editor must follow, each pointing to its technique ids."
   },
   "breakdown_per_video": {
     "hook_0_to_5s": "What happens in the first 5 seconds: first frame, first words, first motion, first sound. Why it stops the scroll.",
@@ -36,12 +324,15 @@
   "honesty_rules": [
     "Only report what you actually saw or heard in the video. If you could not watch a video, say 'not watched' and skip it. Never invent timestamps, numbers, view counts or tools.",
     "Mark every number you estimated (shot length, BPM, frames) as approximate.",
-    "Learn the technique, never copy: no instructions to recreate a creator's exact edit, template, preset, footage, music or sound files."
+    "Learn the technique, never copy: no instructions to recreate a creator's exact edit, template, preset, footage, music or sound files.",
+    "If the chat gets too long to remember earlier ids, say so and ask the owner to paste the last batch's technique ids, instead of guessing."
   ],
   "output_format": {
     "return": "ONLY valid JSON, no text before or after.",
     "schema": {
-      "batch_creators": ["name"],
+      "batch_creators": [
+        "name"
+      ],
       "videos": [
         {
           "creator": "name",
@@ -57,7 +348,9 @@
           "hook_0_to_5s": "",
           "avg_shot_length_s": "approx",
           "cuts_per_minute": "approx",
-          "technique_ids": ["T001"]
+          "technique_ids": [
+            "T001"
+          ]
         }
       ],
       "technique_library": [
@@ -68,24 +361,53 @@
           "what_it_is": "plain words, one sentence",
           "technical_detail": "exact settings: easing curve, frames/duration, scale %, blur amount, dB, Hz, BPM, layer order",
           "why_it_works": "the viewer psychology (attention, surprise, rhythm, clarity)",
-          "how_to_do_it": ["step 1 in any editor", "step 2"],
+          "how_to_do_it": [
+            "step 1 in any editor",
+            "step 2"
+          ],
           "free_way": "how to do it with free tools (CapCut free, Shotcut, Blender, FFmpeg, Audacity) or 'needs paid tool'",
           "difficulty": "easy | medium | hard",
           "fits_channel": "BLACKOUT GDP | CRAZYLEGAL4FUN | both | neither (and why)",
           "mood_warning": "where NOT to use it (e.g. cartoon pop SFX never in a tense evidence moment)",
-          "seen_in": [{ "creator": "", "video_url": "", "timestamp": "" }]
+          "seen_in": [
+            {
+              "creator": "",
+              "video_url": "",
+              "timestamp": ""
+            }
+          ]
         }
       ],
       "sound_cue_sheet": [
-        { "visual_event": "text pops in", "sound": "soft UI click", "level": "approx dB under voice", "seen_in": ["T00x"] }
+        {
+          "visual_event": "text pops in",
+          "sound": "soft UI click",
+          "level": "approx dB under voice",
+          "seen_in": [
+            "T00x"
+          ]
+        }
       ],
       "top_10_for_us": [
-        { "technique_id": "T00x", "reason": "biggest gain for BLACKOUT GDP / CRAZYLEGAL4FUN with the least effort" }
+        {
+          "technique_id": "T00x",
+          "reason": "biggest gain for BLACKOUT GDP / CRAZYLEGAL4FUN with the least effort"
+        }
       ],
       "creator_signature": [
-        { "creator": "", "signature_in_one_line": "what makes their style recognisable", "learn_this": "the one thing to study from them" }
+        {
+          "creator": "",
+          "signature_in_one_line": "what makes their style recognisable",
+          "learn_this": "the one thing to study from them"
+        }
       ],
-      "not_watched": [{ "creator": "", "video": "", "reason": "" }]
+      "not_watched": [
+        {
+          "creator": "",
+          "video": "",
+          "reason": ""
+        }
+      ]
     }
   }
 }
