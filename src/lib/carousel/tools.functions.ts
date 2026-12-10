@@ -1,3 +1,4 @@
+import { isChannel, writerRules } from "@/lib/carousel/rulebook";
 import { createServerFn } from "@tanstack/react-start";
 import { extractJson } from "./gemini.functions.ts";
 import { generate, parseAuth, scrubKeys, type Auth, type EngineId, type Role } from "./engines.ts";
@@ -87,7 +88,7 @@ SPECS.videoPackage = {
   role: "longWrite",
   system: `You plan original faceless short videos (under 60 seconds). Learn WHY the reference worked; never copy its script, wording or structure line by line. Hooks land in the first 2 seconds. Image prompts describe a picture with NO text, letters or logos. ${HONEST}`,
   ask: (i) =>
-    `Topic: ${i.topic}\nPlatform: ${i.platform}\nTarget length: ${i.seconds} seconds (about ${Math.round(Number(i.seconds || 45) * 2.5)} spoken words, never more than 59 seconds)\nNiche: ${i.niche}\nAudience: ${i.audience}\nWhy this topic (research): ${i.why}\nPain points: ${i.pains}\nEditing style: ${i.template}\nWrite the full production plan. Script: spoken words only, short sentences, blank line between scenes.`,
+    `Topic: ${i.topic}\nPlatform: ${i.platform}\nTarget length: ${i.seconds} seconds (about ${Math.round(Number(i.seconds || 45) * 2.5)} spoken words, never more than 59 seconds)\nNiche: ${i.niche}\nAudience: ${i.audience}\nWhy this topic (research): ${i.why}\nPain points: ${i.pains}\nEditing style: ${i.template}\nWrite the full production plan. Script: spoken words only, short sentences, blank line between scenes.\n\n${writerRules(isChannel(i.channel) ? i.channel : "none")}`,
   shape: {
     hooks: ["three different opening lines"],
     finalHook: "the best of the three",

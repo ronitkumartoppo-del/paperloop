@@ -13,6 +13,7 @@ import { expandKeywords, pickForPlatform, toHashtag } from "@/lib/carousel/keywo
 import { appsPayload, authPayload, canRunTools, useDesk, type Product } from "@/lib/carousel/store";
 import { blueskyCheck, snapCheck, tumblrCheck } from "@/lib/carousel/workspaces";
 import { cleanTrack, creditFor, MUSIC_HEADING } from "@/lib/carousel/music";
+import { assetRules, CHANNELS, writerRules, type ChannelId } from "@/lib/carousel/rulebook";
 import {
   REVIEW_CHECKLIST,
   STAGES,
@@ -274,7 +275,7 @@ function MusicCredit() {
   const all = desk.music.map(creditFor).join("\n\n");
   return (
     <Panel title="Music credit (NCS)" className="lg:col-span-5">
-      <section aria-label="Music credit" className="flex flex-col gap-2 text-sm">
+      <div className="flex flex-col gap-2 text-sm">
         <p className="text-muted">Add the songs you use. Their credit goes at the end of every YouTube description. Copy the credit from the song's ncs.io page if it differs.</p>
         <input className={field} aria-label="Song name" placeholder="Song name" value={t.title} onChange={(e) => setT({ ...t, title: e.target.value })} />
         <input className={field} aria-label="Artist" placeholder="Artist" value={t.artist} onChange={(e) => setT({ ...t, artist: e.target.value })} />
@@ -309,7 +310,42 @@ function MusicCredit() {
             <CopyBtn text={`${MUSIC_HEADING}\n${all}`} label="Copy credit" />
           </>
         ) : null}
-      </section>
+      </div>
+    </Panel>
+  );
+}
+
+/** The owner's rule book (docs/rulebook.md): pick a channel, copy the rules for a writer or an asset collector. */
+function RuleBook() {
+  const desk = useDesk();
+  const channel = desk.options.channel ?? "none";
+  const [video, setVideo] = useState("BGDP-001");
+  const writer = writerRules(channel);
+  const assets = assetRules(channel, video.trim() || "video");
+  return (
+    <Panel title="Rule book" className="lg:col-span-7">
+      <div className="flex flex-col gap-2 text-sm">
+        <p className="text-muted">Every script Paperloop writes follows these rules for the channel you pick. Copy them when you hand a job to Grok, ChatGPT, Gemini or Antigravity.</p>
+        <label className="flex flex-col gap-1">
+          <span className="text-muted">Channel</span>
+          <select className={field} aria-label="Channel" value={channel} onChange={(e) => desk.patch({ options: { ...desk.options, channel: e.target.value as ChannelId } })}>
+            {CHANNELS.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <input className={field} aria-label="Video code" placeholder="Video code, e.g. BGDP-001" value={video} onChange={(e) => setVideo(e.target.value)} />
+        <div className="flex flex-wrap gap-2">
+          <CopyBtn text={writer} label="Copy writer rules" />
+          <CopyBtn text={assets} label="Copy asset rules" />
+        </div>
+        <details>
+          <summary className="cursor-pointer">Show the writer rules</summary>
+          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-md border border-line p-2 text-[0.75rem]">{writer}</pre>
+        </details>
+      </div>
     </Panel>
   );
 }
@@ -335,6 +371,7 @@ function YouTubeTools() {
         />
       </Panel>
       <MusicCredit />
+      <RuleBook />
       <Panel title="Thumbnail maker · 1280×720" className="lg:col-span-7">
         <PosterMaker ws="youtube" purpose="YouTube thumbnail" width={1280} height={720} kind="Thumbnail" hint="Big words, few of them. The free design uses your theme colours; the AI picture adds a background." />
       </Panel>

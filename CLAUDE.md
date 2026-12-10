@@ -19,11 +19,15 @@ YouTube description).
 - Prefers plain language, no jargon, simple examples. Decides one step at a time ("lock" = approved).
 - Wants the approved-stones model: the app may *suggest* new repos; it never installs or runs unreviewed code.
 
-## Blackout GDP rule book
+## The rule book (all channels, owner-locked)
 
-Before asking any AI to collect or make assets for a Blackout GDP video, read `docs/blackout-gdp-rules.md` and
-copy its rules into the job: assets on the laptop (Drive = trackers only), unproven numbers said as approximate with a
-side note, evidence only (no filler stock clips), story first, mood-matched sound.
+`docs/rulebook.md` is the owner's universal rule book: house rules, truth rules, story craft (film/TV masters),
+the wisecracking anti-hero narrator persona (Deadpool's style, never the character), visuals (evidence, no filler),
+sound (mood-matched), QC, handing work to other AIs, and channel cards (BLACKOUT GDP, CRAZYLEGAL4FUN, future ones).
+Read it before writing scripts or asking any AI for assets. In code: `src/lib/carousel/rulebook.ts` (`CHANNELS`,
+`writerRules`, `assetRules`, `rulebookLines`; tested) feeds it to the writer (Options `channel`, Ask "Channel rules"),
+the video-package planner (Factory/Studio), and the "Rule book" panel in YouTube → Tools (copy writer / asset rules).
+Keep the doc and `rulebook.ts` in step.
 
 ## Code map (only the parts that matter)
 

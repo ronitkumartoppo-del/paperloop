@@ -189,7 +189,7 @@ function Editor({ p, save, remove }: { p: VideoPackage; save: (p: VideoPackage) 
         ...authPayload(desk, desk.customModel.trim() || desk.model),
         ...appsPayload(desk),
         tool: "videoPackage",
-        input: { topic: p.topic || p.title, platform: VIDEO_PLATFORM_LABEL[p.platform], seconds: String(p.target), niche: p.niche, audience: p.audience, why: p.why, pains: p.painPoints.join("; "), template: p.template || "your pick" },
+        input: { topic: p.topic || p.title, platform: VIDEO_PLATFORM_LABEL[p.platform], seconds: String(p.target), niche: p.niche, audience: p.audience, why: p.why, pains: p.painPoints.join("; "), template: p.template || "your pick", channel: desk.options.channel ?? "none" },
       },
     }).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "Failed." }));
     setBusy(false);

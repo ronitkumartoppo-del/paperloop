@@ -448,3 +448,11 @@ Newest at the bottom. One line per decision, with the reason.
 - `docs/blackout-gdp-rules.md`: assets on the laptop in Drive's folder layout, Drive = trackers only; unproven numbers
   said as approximate with a small side note (e.g. Adobe boxed price ~ $2,600); evidence only, no filler stock clips;
   story first (Reddit-story / sleep-history / slideshow style) with mood-matched sound. Read before commanding any AI.
+
+## 2026-12-10: Universal rule book (locked, replaces the Blackout-only one)
+- `docs/rulebook.md` merges Production Bible v2 + Script Skill v2 (both from Drive) + all asset/sound/visual locks +
+  story craft from film and TV masters + the narrator persona: fourth-wall-breaking, sarcastic, situational anti-hero in
+  Deadpool's style (never his name/lines), hitter lines, never at victims or bodies, never inside evidence.
+- Paperloop feeds it: `rulebook.ts`, channel pick in Ask and YouTube → Tools → Rule book, video-package planner.
+- Repos read for inspiration (not installed): robin3317/hessa-script (MIT), mrvsubstack/youtube-skills (MIT): hook map
+  (restate by 0:10, loop by 0:18), no greeting, no staged rhythm, re-hook each section.

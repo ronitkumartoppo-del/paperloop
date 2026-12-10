@@ -473,7 +473,7 @@ function Steps({ pkg, onPick, onNew }: { pkg: VideoPackage | null; onPick: (id: 
         ...authPayload(desk, desk.customModel.trim() || desk.model),
         ...appsPayload(desk),
         tool: "videoPackage",
-        input: { topic: pkg.topic || pkg.title, platform: VIDEO_PLATFORM_LABEL[pkg.platform], seconds: String(pkg.target), niche: pkg.niche, audience: pkg.audience, why: pkg.why, pains: pkg.painPoints.join("; "), template: pkg.template || "your pick" },
+        input: { topic: pkg.topic || pkg.title, platform: VIDEO_PLATFORM_LABEL[pkg.platform], seconds: String(pkg.target), niche: pkg.niche, audience: pkg.audience, why: pkg.why, pains: pkg.painPoints.join("; "), template: pkg.template || "your pick", channel: desk.options.channel ?? "none" },
       },
     }).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "Failed." }));
     setBusy(false);

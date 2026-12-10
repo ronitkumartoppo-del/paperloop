@@ -1,3 +1,4 @@
+import { rulebookLines } from "@/lib/carousel/rulebook";
 import { createServerFn } from "@tanstack/react-start";
 import { cleanKeywordMap, cleanOptions, isYouTube, mergePlan, normalizePosts, normalizeReport, planFromOptions } from "./brain.ts";
 import { extractJson } from "./gemini.functions.ts";
@@ -49,6 +50,7 @@ export function voiceLines(plan: Plan): string[] {
     `Tone: ${plan.tone}. Style: ${plan.style}. ${LENGTH_HINT[plan.length]}`,
     `Write everything in ${plan.language}.`,
     plan.angle ? `Angle: ${plan.angle}` : "",
+    ...rulebookLines(plan.channel, plan.outputs),
     ...(plan.rules?.length ? ["Owner rules (must follow, they override style choices but never the safety rules):", ...plan.rules.map((r) => `- ${r}`)] : []),
     plan.affiliate
       ? "This promotes affiliate links: every post and script must include a clear disclosure (e.g. 'affiliate link, I may earn a commission'). Reddit: say it openly in the body."

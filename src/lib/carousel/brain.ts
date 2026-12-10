@@ -1,3 +1,4 @@
+import { isChannel } from "./rulebook.ts";
 // Pure helpers for the brain (no network), so they can be tested.
 import {
   DEFAULT_OPTIONS,
@@ -158,6 +159,7 @@ export function cleanOptions(raw: unknown): Options {
     affiliate: o.affiliate === true,
     templates: cleanTemplates(o.templates),
     variations: typeof o.variations === "number" ? Math.min(3, Math.max(1, Math.round(o.variations))) : 1,
+    channel: isChannel(o.channel) ? o.channel : "none",
   };
 }
 

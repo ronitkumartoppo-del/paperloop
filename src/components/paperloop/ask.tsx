@@ -1,3 +1,4 @@
+import { CHANNELS, type ChannelId } from "@/lib/carousel/rulebook";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy } from "lucide-react";
@@ -307,6 +308,7 @@ export function AskTab({ activeModel, ws }: { activeModel: string; ws?: Workspac
         <Node title="Write" n={3} hint="The voice">
           <div className="grid grid-cols-2 gap-3">
             <Pick label="Tone" value={options.tone} onChange={(v) => setOptions({ tone: v })} items={TONES.map((t) => [t, t])} />
+            <Pick label="Channel rules" value={options.channel ?? "none"} onChange={(v) => setOptions({ channel: v as ChannelId })} items={CHANNELS.map((c) => [c.id, c.name])} />
             <Pick label="Style" value={options.style} onChange={(v) => setOptions({ style: v })} items={STYLES.map((t) => [t, t])} />
             <Pick label="Language" value={options.language} onChange={(v) => setOptions({ language: v })} items={LANGUAGES.map((t) => [t, t])} />
             <Pick label="Length" value={options.length} onChange={(v) => setOptions({ length: v as Options["length"] })}

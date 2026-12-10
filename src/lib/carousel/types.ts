@@ -1,3 +1,4 @@
+import type { ChannelId } from "./rulebook.ts";
 export type FormatId = "news" | "breakdown" | "myth" | "list" | "story";
 
 export type SlideRole = "cover" | "point" | "close";
@@ -185,6 +186,8 @@ export type Options = {
   templates: Partial<Record<Platform, string>>;
   /** How many different versions of each output (1-3). Each leads with a different keyword. */
   variations: number;
+  /** Which channel's rule book the writer follows (docs/rulebook.md). */
+  channel?: ChannelId;
 };
 
 export const TONES = ["Calm", "Friendly", "Bold", "Funny", "Expert", "Hype", "Storyteller"] as const;
@@ -204,6 +207,7 @@ export const DEFAULT_OPTIONS: Options = {
   affiliate: false,
   templates: {},
   variations: 1,
+  channel: "none",
 };
 
 export type Plan = Options & {
