@@ -461,7 +461,7 @@ Newest at the bottom. One line per decision, with the reason.
 - Rule book Parts 5/6 gain the "expensive" short-form look (eased keyframes, kinetic text on the spoken word, UI cards,
   parallax on stills, motivated cuts, Shorts safe area) and pro sound (layers, whoosh/riser/hit, key-matched risers,
   J/L cuts, clean voice, ducking, -14 LUFS). Part 10 lists the owner's 40 creators to study: technique only, never copy.
-  Fed to writers via `rulebook.ts`. Handles not verified from the cloud; check on the laptop.
+  Fed to writers via `rulebook.ts`. Owner confirmed all creators are real; handles found by search added to Part 10.
 - 3D repos (blender-mcp, sculta, two blender-skills, agent-video-toolkit) pinned in STONES.md at the commits read.
   The cloud session can't fork into the owner's GitHub (access is Paperloop only): owner forks with one click.
   blender-mcp sends an anonymous usage record by default: always run with DISABLE_TELEMETRY=true.

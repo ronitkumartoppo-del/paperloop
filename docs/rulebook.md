@@ -182,33 +182,34 @@ Topics are never shared between channels. A new channel gets a new column here.
 
 ## Part 10. Creators to study (style references)
 
-Learn the technique, never copy: no copying their edits, templates, presets, footage or sounds. Names come from the
-owner's list (2026-12-10); handles not checked yet: open each on the laptop and drop any that don't exist. Their
-tutorials use CapCut; the same moves work in our editor (Shotcut / HyperFrames).
+Learn the technique, never copy: no copying their edits, templates, presets, footage or sounds. Owner's list
+(2026-12-10), all real. Handles below were confirmed by web search the same day; the rest are real but small enough
+that search didn't index them, so find them on YouTube by name. Their tutorials use CapCut; the same moves work in our
+editor (Shotcut / HyperFrames).
 
 **Clean motion graphics, UI animation, kinetic text** (with BeTheCut, Anmol_type, InsiderForce): Zeven 7
 (@The_Zeven7, Apple-style UI, keyframe graphs), Matt Loui (@MattLoui, expensive-looking text, documentary edits),
-Davinci (After Effects-style moves without presets), Cortex CapCut (3D reels), Limale Studio (motion graphics systems),
-Rene Mlekuz (lower thirds), Dina and Agnes (Netflix-style UI overlays), Mirr Edits (fast kinetic effects).
+Davinci (@Davinciglow1, After Effects-style moves without presets), Cortex CapCut (3D reels), Limale Studio (@limalestudio, motion graphics systems),
+Rene Mlekuz (@renemlekuz, lower thirds), Dina and Agnes (@dinaandagnes, Netflix-style UI overlays), Mirr Edits (fast kinetic effects).
 
-**Short-form reels and talking-head pacing:** Patrik Key, Alvin Rocky, Okafor Chizoba, Tita edits, Edit with Rumi,
+**Short-form reels and talking-head pacing:** Patrik Key (@itspatrikkey), Alvin Rocky, Okafor Chizoba, Tita edits (@Tita_edits), Edit with Rumi,
 TVBOX Academy (still images → cinematic motion, good for faceless and documentary Shorts), Syd.
 
-**Keyframes, velocity, polish:** Trevor Jones (@TrevorJonesCreator), FILM CRUX, Exal.Visuals (smooth speed ramps).
+**Keyframes, velocity, polish:** Trevor Jones (@TrevorJonesCreator), FILM CRUX (@filmcrux), Exal.Visuals (@Exal.Visuals, smooth speed ramps).
 
-**AI-assisted editing pipelines:** Joseph | Video Editing, Dan the creator.
+**AI-assisted editing pipelines:** Joseph | Video Editing (@josephvideoediting), Dan the creator.
 
-**Sound: short-form retention:** Joseph | Video Editing, Salim Edits (@salim.edits01), Herman Huang (micro-effects,
-rhythm, silence), Tim Runia (fewer, smarter effects), Gavin Herman (fast repeatable workflow).
+**Sound: short-form retention:** Joseph | Video Editing, Salim Edits (@salim.edits01), Herman Huang (@HermanHuang, micro-effects,
+rhythm, silence), Tim Runia (@TimRunia, fewer, smarter effects), Gavin Herman (@GavinHerman, fast repeatable workflow).
 
 **Sound: cinematic and documentary:** Jacob Nord (@JacobNord, layering, J/L cuts, filters), Christopher Balladarez
 (@ChristopherBalladarez, effects in the music's key, phone-speaker checks), Film Editing Pro, Reinis Kaspars, Artlist.
 
 **Sound: Hollywood breakdowns and custom effects:** Indepth Sound Design (real film stems), Robert Dudzic (trailer
-risers, drones, horror tension), Marshall McGee, Akash Thakkar (tension ambience, UI and impact effects), SynthHacker
-(sub-drops, risers, drones from scratch).
+risers, drones, horror tension), Marshall McGee, Akash Thakkar (@AkashThakkarAudio, game composer and sound designer: tension ambience, UI and impact effects), SynthHacker
+(@SynthHackerTV, sub-drops, risers, drones from scratch).
 
-**Sound: voice and mixing:** Curtis Judd (voice recording and cleanup), Jason Yadlovski (mixing in Resolve), Joshua Kirk
+**Sound: voice and mixing:** Curtis Judd (voice recording and cleanup), Jason Yadlovski (@JasonYadlovski, Fairlight-certified, mixing in Resolve), Joshua Kirk
 (@JoshuaKirkNZ, documentary mixing), Thomas Boykin (voice into ambience and score), Dan Worrall (EQ, compression,
 loudness).
 
