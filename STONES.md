@@ -110,6 +110,9 @@ Pinned to the exact commit read on 2026-12-10. Fork them on GitHub to keep a cop
 | [arjun988/blender-skills](https://github.com/arjun988/blender-skills) | MIT | Blender workflows written for Claude Code | `904f095` | Skills guide Claude; read before adding |
 | [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) | MIT | More Blender skills + a small CLI | `6a3a46f` | Has an installer: read it first |
 | [digitalsamba/agent-video-toolkit](https://github.com/digitalsamba/agent-video-toolkit) | MIT | Script → voice, music, clips → video | `ced15c0` | 143 MB; compare with HyperFrames before choosing |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | MIT (code; sounds it renders are yours) | "Ears" for Claude Code: makes sound effects from 922 designs in code, builds missing ones, listens to a file and reports timing/loudness. CLI, MCP server, Claude Code plugin; CPU only | `7a7f7c5` (2026-11-20) | Base install ~350 MB, listening models ~1.1 GB download. No telemetry found in the code. Install from GitHub only: the PyPI name `earshot` is someone else's |
+| [ekcheungAI/foley-skill](https://github.com/ekcheungAI/foley-skill) | MIT | Claude Code skill: finds every moment needing a sound, downloads CC0 sounds from Openverse, places them with ffmpeg, re-checks with earshot until each cue is within 40 ms | `63afb7e` (2026-11-10) | Openverse: ~20 requests/min, 200/day anonymous; CC0 licence not guaranteed, check each source page (it lists them). Tested by its author on macOS only; ~$2 of Claude usage per 5 s clip |
+| [Openverse API](https://api.openverse.org) (WordPress Foundation) | free service | Search free sounds and images, filter CC0 | n/a | No key needed for light use |
 
 ## Decided against
 
