@@ -472,3 +472,12 @@ Newest at the bottom. One line per decision, with the reason.
   price tag) to see the real time cost before committing to 3D.
 - Forks: GitHub's web page showed "Something went wrong" for every repo on 2026-12-10 (GitHub-side error; the repos
   still answer to git). Owner retries the Fork button later.
+
+## 2026-12-10: Techniques from 42 creators (Gemini study)
+- Gemini read the transcripts of 208 of their most popular videos (8 without speech not watched) and built a
+  300-technique library; kept 292 in `docs/research/creator-techniques.json` (+ `.md` index). Owner rule: techniques
+  only, so channel judging was stripped. T068 removed (gets around CapCut's paywall); 7 growth habits kept apart as
+  unproven (re-uploads, unlisted indexing, DM funnels, playlist tricks). Raw batches stay in Drive (YOUTUBE / 00 Creator
+  breakdowns).
+- Rule book Part 10 = 22 technique rules + every creator's handle; `rulebook.ts` feeds the short form to writers.
+- Limit: transcript-based, so shot lengths and cut rates were not measured; spoken settings are the creators' own.

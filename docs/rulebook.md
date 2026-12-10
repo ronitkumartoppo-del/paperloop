@@ -180,44 +180,80 @@ Visual Production Map: Script line | Visual | Audio (music / SFX / silence) | As
 
 Topics are never shared between channels. A new channel gets a new column here.
 
-## Part 10. Creators to study (style references)
+## Part 10. Techniques learned from 42 creators
 
-Learn the technique, never copy: no copying their edits, templates, presets, footage or sounds. Owner's list
-(2026-12-10), all real. Handles below were confirmed by web search the same day; the rest are real but small enough
-that search didn't index them, so find them on YouTube by name. Their tutorials use CapCut; the same moves work in our
-editor (Shotcut / HyperFrames).
+Learned 2026-12-10 from the transcripts of 208 of their most popular videos (Gemini; 8 videos without speech were
+not watched). Techniques only: learn the move, never copy their edits, templates, presets, footage or sounds. Every
+technique with exact settings, how-to and timestamps: `docs/research/creator-techniques.json` (index:
+`creator-techniques.md`). Their tutorials use CapCut; the same moves work in our editor (Shotcut / HyperFrames).
 
-**Clean motion graphics, UI animation, kinetic text** (with BeTheCut, Anmol_type, InsiderForce): Zeven 7
-(@The_Zeven7, Apple-style UI, keyframe graphs), Matt Loui (@MattLoui, expensive-looking text, documentary edits),
-Davinci (@Davinciglow1, After Effects-style moves without presets), Cortex CapCut (3D reels), Limale Studio (@limalestudio, motion graphics systems),
-Rene Mlekuz (@renemlekuz, lower thirds), Dina and Agnes (@dinaandagnes, Netflix-style UI overlays), Mirr Edits (fast kinetic effects).
+### The 22 rules
 
-**Short-form reels and talking-head pacing:** Patrik Key (@itspatrikkey), Alvin Rocky, Okafor Chizoba, Tita edits (@Tita_edits), Edit with Rumi,
-TVBOX Academy (still images → cinematic motion, good for faceless and documentary Shorts), Syd.
+**Motion and look**
+1. No straight-line moves. Every zoom, slide and pop eases in and out (T001). Group the layers and move one "camera"
+   over them (T003).
+2. Stills come alive: cut photos into 3–4 layers moving at different speeds, blur-to-sharp openings, soft focus
+   around the subject (T015, T116, T291).
+3. Evidence on screen: cut the text out of article and document screenshots, sweep a highlight over the key line,
+   frame it with thin brackets (T041, T012, T289).
+4. Numbers count up, graphs draw themselves, timelines scrub, maps draw their route (T016, T049, T039, T034).
+5. Depth and readability: soft shadows under cut-outs, a dark shade behind text on busy footage (T004, T061).
+6. Text: one big hero word, the rest small; words land on the spoken word; key words focus in from blur or flicker
+   for 3 frames; captions pop 90% → 105% → 100% (T011, T010, T295, T290, T169).
+7. One locked layout (headline / visual / speaker) and text inside the safe margins (T117, T029).
 
-**Keyframes, velocity, polish:** Trevor Jones (@TrevorJonesCreator), FILM CRUX (@filmcrux), Exal.Visuals (@Exal.Visuals, smooth speed ramps).
+**Cutting and pacing**
+8. Every cut has a reason: match cut, movement carrying into the next shot, or sound dropping out before a hard cut.
+   No preset transitions. Do less (T154, T150, T151, T025).
+9. Narrator or face on the transitions, visuals on the explanations; line, moment, line, moment; leave 0.5–1.5 s of
+   rest where one idea ends; tension, then release (T124, T184, T272, T155).
+10. Re-hook in the middle: an escalation ("here's where it gets interesting") or an opposite opinion (T298, T239).
 
-**AI-assisted editing pipelines:** Joseph | Video Editing (@josephvideoediting), Dan the creator.
+**Sound**
+11. Story first, background sound next, music last (T273, T274).
+12. Effects in three passes: whooshes, then texture, then risers. A whoosh's loudest point sits on the fastest point
+    of the move, about 5 dB down. Big sounds stack low + mid + high (T122, T135, T141).
+13. Repeated sounds change pitch slightly each time; repeated sounds across cuts change volume with distance
+    (T231, T194).
+14. Effects and pads in the music's key. A soft pad at -20 to -15 dB under emotional moments (T148, T181).
+15. Silence or muffled music right before a reveal; a reversed riser into it; songs end on a clean final note or a
+    reverb tail, never chopped (T147, T144, T092).
+16. The next scene's sound starts before its picture (J/L cuts). Sound pans left and right with what moves on screen
+    (T094, T165).
+17. A signature kit of 10–20 of our own sounds, and an effects library sorted by emotion (T219, T216).
 
-**Sound: short-form retention:** Joseph | Video Editing, Salim Edits (@salim.edits01), Herman Huang (@HermanHuang, micro-effects,
-rhythm, silence), Tim Runia (@TimRunia, fewer, smarter effects), Gavin Herman (@GavinHerman, fast repeatable workflow).
+**Voice**
+18. Record: mic about 10 cm away, turned 45° off the mouth; loudest words peak around -12 to -10 dB; room hum below
+    -60 dB; blankets on hard walls; the mic's dead side towards the fan (T252, T253, T250, T254).
+19. Clean in this order: edit first, then remove hum (50 Hz in India), a gentle gate between words, light voice
+    isolation. Never push one noise slider to 100% (T280, T262, T258, T266).
+20. Voice chain: cut the muddy frequencies first, then compress (threshold about -24 dB), then de-ess. Cut a small gap
+    in the music's middle frequencies for the voice, and duck the music under it (T267, T161, T142).
+21. Hide edits under breaths and hard consonants (T279).
+22. Loudness about -14 to -16 LUFS, peaks under -1 dB. Check on a phone speaker, headphones and in mono; rest your ears
+    and compare with a reference track (T027, T096, T285, T284).
 
-**Sound: cinematic and documentary:** Jacob Nord (@JacobNord, layering, J/L cuts, filters), Christopher Balladarez
-(@ChristopherBalladarez, effects in the music's key, phone-speaker checks), Film Editing Pro, Reinis Kaspars, Artlist.
+**Not rules:** channel-growth habits from the videos (re-uploading Shorts, unlisted "indexing", DM keyword funnels,
+playlist tricks) are kept apart as unproven growth tips. Removed: T068 (gets around CapCut's paywall).
 
-**Sound: Hollywood breakdowns and custom effects:** Indepth Sound Design (real film stems), Robert Dudzic (trailer
-risers, drones, horror tension), Marshall McGee, Akash Thakkar (@AkashThakkarAudio, game composer and sound designer: tension ambience, UI and impact effects), SynthHacker
-(@SynthHackerTV, sub-drops, risers, drones from scratch).
+### The creators (YouTube handles)
 
-**Sound: voice and mixing:** Curtis Judd (voice recording and cleanup), Jason Yadlovski (@JasonYadlovski, Fairlight-certified, mixing in Resolve), Joshua Kirk
-(@JoshuaKirkNZ, documentary mixing), Thomas Boykin (voice into ambience and score), Dan Worrall (EQ, compression,
-loudness).
+Motion and editing: Zeven 7 @The_Zeven7, Matt Loui @MattLoui, Davinci @Davinciglow1, Cortex CapCut @CortexCapCut,
+Limale Studio @limalestudio, Rene Mlekuz @renemlekuz, Dina and Agnes @dinaandagnes, Mirr Edits @mirredits, Patrik Key
+@itspatrikkey, Alvin Rocky @alvinrockyofc, Okafor Chizoba @NextGenEditsHQ, Tita edits @Tita_edits, Edit with Rumi
+@EditwithRumi, TVBOX Academy @TVBOXUSA, Syd @Syd-capcuts, Trevor Jones @TrevorJonesCreator, FILM CRUX @FILMCRUX,
+Exal.Visuals @Exal.Visuals, Joseph | Video Editing @josephvideoediting, Dan the creator @danthecreatr, and the owner's
+three references BeTheCut @BeTheCut, Anmol_type @Anmol_type, InsiderForce @InsiderForce.
 
-**Start with:** Zeven 7, Matt Loui, Cortex CapCut, Limale Studio, Rene Mlekuz (look); Salim Edits, Jacob Nord,
-Christopher Balladarez, Indepth Sound Design, Joshua Kirk (sound).
+Sound and voice: SalimEdits @salim.edits01, Herman Huang @HermanHuang, Tim Runia @TimRunia, Gavin Herman @GavinHerman,
+Jacob Nordin @JacobNord, Christopher Balladarez @ChristopherBalladarez, Film Editing Pro @FilmEditingPro, Reinis
+Kaspars @reiniskaspars, Artlist @artlist_io, INDEPTH Sound Design @INDEPTHSoundDesign, Robert Dudzic @RobertDudzic,
+Marshall McGee @MarshallMcGee, Akash Thakkar @AkashThakkarAudio, SynthHacker @SynthHackerTV, Curtis Judd @curtisjudd,
+Jason Yadlovski @JasonYadlovski, Joshua Kirk @JoshuaKirkNZ, Thomas Boykin @ThomasBoykin, Dan Worrall @DanWorrall.
 
 ---
 
 Change log
+- 2026-12-10: Part 10 now holds the 22 technique rules learned from 42 creators (Gemini study, 208 videos).
 - 2026-12-10: added clean motion + sound-design craft (Parts 5, 6) and creators to study (Part 10).
 - 2026-12-10: first universal rule book (merged Production Bible v2, Script Skill v2, asset rules, persona, craft).

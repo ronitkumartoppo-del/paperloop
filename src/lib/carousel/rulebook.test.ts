@@ -43,3 +43,10 @@ test("motion and sound craft reach the writer", () => {
   assert.match(r, /J\/L cuts/);
   assert.match(r, /never copy their edits/);
 });
+
+test("creator techniques reach the writer", () => {
+  const r = writerRules("none");
+  assert.match(r, /captions pop 90-105-100%/);
+  assert.match(r, /45 degrees off-axis/);
+  assert.match(r, /story first, ambience next, music last/);
+});

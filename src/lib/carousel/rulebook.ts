@@ -93,9 +93,11 @@ const PERSONA = [
 
 const SENSES = [
   "VISUALS: evidence, not filler. Show proof (announcements, price pages, court papers, official charts, real video of the actual person or company). No random stock clips to fill a line. A screenshot, highlight, chart, prop or text card is enough.",
-  "MOTION: smooth eased moves (never straight-line), text pops on the spoken word (3-5 words max, one font + one accent), real interfaces as clean UI cards, lower thirds for every person and source, slow push-ins and parallax on stills, cuts on the beat or an action, no preset transition spam.",
+  "MOTION: smooth eased moves (never straight-line); group layers and move one camera over them. Stills come alive with 3-4 depth layers and blur-to-sharp openings. Evidence: cut text out of document screenshots, sweep a highlight over the key line, thin brackets around it. Numbers count up, graphs draw, timelines scrub, maps draw routes. One big hero word, words land on the spoken word (3-5 max), captions pop 90-105-100%. Text inside safe margins.",
+  "CUTS: every cut has a reason (match cut, movement carry, sound drop then hard cut); no preset transition spam; do less. Narrator on transitions, visuals on explanations; line, moment, line, moment; 0.5-1.5 s rest where an idea ends; tension then release; re-hook mid-video with an escalation.",
   "SOUND: must match the mood of each beat (never cartoon sounds in a tense moment). Voice on top; music changes per chapter, never mid-sentence; few sound effects, synced to visuals; 0.5-1 s of silence before a big reveal.",
-  "SOUND LAYERS: voice, music, ambience, effects, silence. Whoosh on moves, riser into a reveal, hit on it, soft clicks on text; risers in the music's key; J/L cuts between scenes; music ducks under the voice; about -14 LUFS, peaks under -1 dB.",
+  "SOUND LAYERS: story first, ambience next, music last. Voice, music, ambience, effects, silence. Effects in passes: whooshes (peak on the fastest point of the move, about 5 dB down), texture, risers; big sounds stack low+mid+high; repeated sounds vary pitch slightly. Risers and pads in the music's key (pads -20 to -15 dB); reversed riser into a reveal; songs end clean or on a reverb tail. J/L cuts between scenes; sound pans with movement; music ducks under the voice; about -14 LUFS, peaks under -1 dB.",
+  "VOICE: mic about 10 cm, 45 degrees off-axis, peaks -12 to -10 dB, room hum under -60 dB. Clean in order: edit, hum removal, gentle gate, light isolation; then cut mud, compress, de-ess; hide edits under breaths and consonants. Check on phone speaker, headphones and mono.",
   "Learn from the creators in the rule book's study list; never copy their edits, templates, presets, footage or sounds.",
 ];
 
