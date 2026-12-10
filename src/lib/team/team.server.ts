@@ -1,10 +1,10 @@
 // The team on the laptop: settings, chats saved as documents, notebooks, try-outs, study. Server only.
 // Files: Paperloop/Tables/<Table>/chat <day>.md (readable) + data/chat <day>.jsonl (for reloading). Append only.
-import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { appendTo, baseFolder, listDir, readText, saveNew } from "../files/folder.server";
+import { readJson, updateJson } from "../files/json-store.server";
 import { stamped } from "../files/paths";
 import { askApp, findBin } from "../ai-apps/run.server";
 import type { AppId } from "../ai-apps/apps";
@@ -64,28 +64,13 @@ export function teamPath(): string {
 }
 
 export async function readTeam(): Promise<TeamConfig> {
-  try {
-    return cleanTeam(JSON.parse(await fs.readFile(teamPath(), "utf8")));
-  } catch {
-    return { ...DEFAULT_TEAM };
-  }
+  const r = await readJson(teamPath());
+  return r.state === "ok" ? cleanTeam(r.data) : { ...DEFAULT_TEAM };
 }
 
-let teamLock: Promise<unknown> = Promise.resolve();
-
-/** Read-change-write, one at a time (several chats can run together). Written to a temp file first, then swapped in. */
+/** Read-change-write, one at a time (several chats can run together). Temp file + swap; a damaged file is kept aside. */
 export function updateTeam(change: (c: TeamConfig) => TeamConfig): Promise<TeamConfig> {
-  const next = teamLock.then(async () => {
-    const c = change(await readTeam());
-    const file = teamPath();
-    await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(c, null, 2), { mode: 0o600 });
-    await fs.rename(tmp, file);
-    return c;
-  });
-  teamLock = next.catch(() => undefined);
-  return next;
+  return updateJson(teamPath(), cleanTeam, () => ({ ...DEFAULT_TEAM }), change);
 }
 
 export async function installedApps(): Promise<AppId[]> {

@@ -3,6 +3,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { freeName, safeName, safeRelDir } from "./paths";
+import { serialized } from "./json-store.server";
 
 export function baseFolder(): string {
   return process.env.PAPERLOOP_FILES || path.join(os.homedir(), "Documents", "Paperloop");
@@ -20,9 +21,18 @@ export async function saveNew(rel: string[], name: string, data: string | Buffer
   const dir = inside(rel);
   await fs.mkdir(dir, { recursive: true });
   const taken = new Set(await fs.readdir(dir).catch(() => [] as string[]));
-  const file = path.join(dir, freeName(path.basename(name), taken));
-  await fs.writeFile(file, data, { flag: "wx" });
-  return file;
+  // Exclusive create: if another save took the name a moment ago, mark it taken and try the next free one.
+  for (let i = 0; i < 1000; i++) {
+    const file = path.join(dir, freeName(path.basename(name), taken));
+    try {
+      await fs.writeFile(file, data, { flag: "wx" });
+      return file;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      taken.add(path.basename(file));
+    }
+  }
+  throw new Error("Couldn't find a free file name.");
 }
 
 export async function listDir(rel: string[]): Promise<string[]> {
@@ -38,8 +48,11 @@ export async function appendTo(rel: string[], name: string, text: string, header
   const dir = inside(rel);
   await fs.mkdir(dir, { recursive: true });
   const file = path.join(dir, path.basename(safeName(name)));
-  const st = await fs.lstat(file).catch(() => null);
-  if (st && !st.isFile()) throw new Error("Not a normal file; won't write there.");
-  await fs.appendFile(file, (st ? "" : header) + text, { flag: "a" });
-  return file;
+  // One append at a time per file, so a new document gets its header exactly once.
+  return serialized(file, async () => {
+    const st = await fs.lstat(file).catch(() => null);
+    if (st && !st.isFile()) throw new Error("Not a normal file; won't write there.");
+    await fs.appendFile(file, (st ? "" : header) + text, { flag: "a" });
+    return file;
+  });
 }

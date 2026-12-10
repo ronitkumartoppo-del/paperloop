@@ -1,9 +1,9 @@
 // Private storage for account logins. Lives in a file on the machine running Paperloop (the laptop),
 // outside the project folder, readable only by the owner. Secrets never go back to the browser.
-import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { readJson, updateJson } from "../files/json-store.server.ts";
 
 export type StoredConnection = {
   id: string;
@@ -24,21 +24,16 @@ export function vaultPath(): string {
   return path.join(dir, "connections.json");
 }
 
+const asList = (data: unknown): StoredConnection[] => (Array.isArray(data) ? (data as StoredConnection[]) : []);
+
 async function readAll(): Promise<StoredConnection[]> {
-  try {
-    const data = JSON.parse(await fs.readFile(vaultPath(), "utf8"));
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+  const r = await readJson(vaultPath());
+  return r.state === "ok" ? asList(r.data) : [];
 }
 
-async function writeAll(list: StoredConnection[]): Promise<void> {
-  const file = vaultPath();
-  await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = `${file}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(list, null, 2), { mode: 0o600 });
-  await fs.rename(tmp, file);
+/** One change at a time; a damaged file is copied aside (connections.json.broken-…) before it is replaced. */
+function changeAll(change: (list: StoredConnection[]) => StoredConnection[]): Promise<StoredConnection[]> {
+  return updateJson(vaultPath(), asList, () => [], change);
 }
 
 export function toPublic(c: StoredConnection): PublicConnection {
@@ -56,12 +51,11 @@ export async function getConnection(id: string): Promise<StoredConnection | unde
 }
 
 export async function addConnection(c: Omit<StoredConnection, "id" | "createdAt">): Promise<StoredConnection> {
-  const list = await readAll();
   const saved: StoredConnection = { ...c, id: randomUUID(), createdAt: Date.now() };
-  await writeAll([...list, saved]);
+  await changeAll((list) => [...list, saved]);
   return saved;
 }
 
 export async function removeConnection(id: string): Promise<void> {
-  await writeAll((await readAll()).filter((c) => c.id !== id));
+  await changeAll((list) => list.filter((c) => c.id !== id));
 }

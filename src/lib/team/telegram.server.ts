@@ -3,10 +3,10 @@
 // Safety: the bot token stays in ~/.paperloop/telegram-bot.json (owner-only file), never goes to the browser.
 // Only ONE Telegram account can use it: the one that sent the 6-digit pairing code shown in Paperloop.
 // Everyone else is ignored. Group chats are ignored.
-import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomInt } from "node:crypto";
+import { readJson, updateJson } from "../files/json-store.server";
 import {
   APP_LABEL,
   MEMBERS,
@@ -55,9 +55,9 @@ export function botPath(): string {
 
 const api = () => (process.env.PAPERLOOP_TELEGRAM_API || "https://api.telegram.org").replace(/\/+$/, "");
 
-export async function readBot(): Promise<BotConfig> {
+function cleanBot(raw: unknown): BotConfig {
   try {
-    const o = JSON.parse(await fs.readFile(botPath(), "utf8")) as Partial<BotConfig>;
+    const o = (raw && typeof raw === "object" ? raw : {}) as Partial<BotConfig>;
     return {
       token: TOKEN_RE.test(String(o.token ?? "")) ? String(o.token) : "",
       botName: String(o.botName ?? "").slice(0, 64),
@@ -73,19 +73,14 @@ export async function readBot(): Promise<BotConfig> {
   }
 }
 
-let lock: Promise<unknown> = Promise.resolve();
+export async function readBot(): Promise<BotConfig> {
+  const r = await readJson(botPath());
+  return r.state === "ok" ? cleanBot(r.data) : { ...EMPTY };
+}
+
+/** One change at a time; temp file + swap; a damaged file is kept aside first. */
 export function updateBot(change: (c: BotConfig) => BotConfig): Promise<BotConfig> {
-  const next = lock.then(async () => {
-    const c = change(await readBot());
-    const file = botPath();
-    await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(c, null, 2), { mode: 0o600 });
-    await fs.rename(tmp, file);
-    return c;
-  });
-  lock = next.catch(() => undefined);
-  return next;
+  return updateJson(botPath(), cleanBot, () => ({ ...EMPTY }), change);
 }
 
 async function call(token: string, method: string, body: Record<string, unknown>, ms = 20_000): Promise<Record<string, unknown> | unknown[]> {
