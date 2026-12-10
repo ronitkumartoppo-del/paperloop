@@ -134,6 +134,7 @@ export function AskTab({ activeModel, ws }: { activeModel: string; ws?: Workspac
         track: desk.track,
         log: { push: (label, state) => push({ label, state }), finish },
         briefs: briefs,
+        music: desk.music,
       });
       if (out.deck && out.brief) {
         desk.setBrief(out.brief);

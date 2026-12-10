@@ -90,6 +90,8 @@ YouTube description).
   keys stripped, time limit), `apps.functions.ts`. UI: `ai-apps-panel.tsx` on the Connect tab. `runTool` runs on the apps
   first when the store's `toolsVia` is "apps" (`appsPayload`, `canRunTools`, `trackTool`). Claude Code skill:
   `.claude/skills/ai-apps/`.
+- Music credit (owner-locked): `src/lib/carousel/music.ts` (NCS credit block, `withMusicCredit`, tested). Panel "Music credit (NCS)"
+  in YouTube → Tools; store `music` (songs for the next video); `runJob` adds the credit to every YouTube description.
 - `src/lib/carousel/brief.ts`: JSON creative brief per post per version + sized image prompt (handraw layouts/colours).
 - `src/lib/carousel/seo.ts`: per-platform SEO score card. `src/lib/carousel/templates.ts`: default templates.
 - `src/lib/prompts/handraw.ts`: 86 layouts + 36 colours adapted from yang0/handraw-style (MIT + attribution: keep the

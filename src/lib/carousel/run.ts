@@ -1,5 +1,6 @@
 // One job, start to finish, following the owner's flowchart (workflow.ts).
 // Shared by the Ask tab (one job) and the Batch tab (many jobs). Relative imports so it can be tested with fake AI.
+import { withMusicCredit, type MusicTrack } from "./music.ts";
 import { templateFor } from "./templates.ts";
 import { MAX_SOURCES, wantsNews, type Article, type Brief, type Deck, type Plan, type Posts, type VideoReport } from "./types.ts";
 import type { EngineId } from "./engines.ts";
@@ -93,6 +94,8 @@ export async function runJob(
     flow?: Workflow;
     /** Pause boxes call this; resolve true to continue, false to stop. Missing (e.g. Batch) = continue. */
     pause?: (message: string) => Promise<boolean>;
+    /** Background music used in the video: its credit is added to every YouTube description. */
+    music?: MusicTrack[];
   },
 ): Promise<JobResult> {
   const { calls, auth, log, track } = ctx;
@@ -344,6 +347,13 @@ export async function runJob(
           }
         } else log.push(`Pause "${box.message}" skipped (no one to ask)`, "skip");
         break;
+    }
+  }
+
+  if (ctx.music?.length) {
+    for (const v of variations) {
+      const yt = v.posts?.youtube;
+      if (v.posts && yt) v.posts = { ...v.posts, youtube: { ...yt, description: withMusicCredit(yt.description, ctx.music) } };
     }
   }
 

@@ -12,6 +12,7 @@ import { aiImagePrompt, COLOR_HEX, type ImagePrompt } from "@/lib/carousel/brief
 import { expandKeywords, pickForPlatform, toHashtag } from "@/lib/carousel/keywords";
 import { appsPayload, authPayload, canRunTools, useDesk, type Product } from "@/lib/carousel/store";
 import { blueskyCheck, snapCheck, tumblrCheck } from "@/lib/carousel/workspaces";
+import { cleanTrack, creditFor, MUSIC_HEADING } from "@/lib/carousel/music";
 import {
   REVIEW_CHECKLIST,
   STAGES,
@@ -265,6 +266,54 @@ function TitleLab() {
   );
 }
 
+/** Background songs (NCS etc.): their credit is added to every YouTube description Paperloop writes. */
+function MusicCredit() {
+  const desk = useDesk();
+  const [t, setT] = useState({ title: "", artist: "", link: "" });
+  const track = cleanTrack(t);
+  const all = desk.music.map(creditFor).join("\n\n");
+  return (
+    <Panel title="Music credit (NCS)" className="lg:col-span-5">
+      <section aria-label="Music credit" className="flex flex-col gap-2 text-sm">
+        <p className="text-muted">Add the songs you use. Their credit goes at the end of every YouTube description. Copy the credit from the song's ncs.io page if it differs.</p>
+        <input className={field} aria-label="Song name" placeholder="Song name" value={t.title} onChange={(e) => setT({ ...t, title: e.target.value })} />
+        <input className={field} aria-label="Artist" placeholder="Artist" value={t.artist} onChange={(e) => setT({ ...t, artist: e.target.value })} />
+        <input className={field} aria-label="Song link" placeholder="ncs.io link" value={t.link} onChange={(e) => setT({ ...t, link: e.target.value })} />
+        <button
+          type="button"
+          className={quietBtn}
+          disabled={!track}
+          onClick={() => {
+            if (!track) return;
+            desk.patch({ music: [...desk.music.filter((m) => m.title !== track.title || m.artist !== track.artist), track].slice(-10) });
+            setT({ title: "", artist: "", link: "" });
+          }}
+        >
+          Add song
+        </button>
+        {desk.music.length ? (
+          <>
+            <ul className="flex flex-col gap-1">
+              {desk.music.map((m) => (
+                <li key={`${m.artist}-${m.title}`} className="flex items-center justify-between gap-2">
+                  <span>
+                    {m.artist} - {m.title}
+                  </span>
+                  <button type="button" className={`${quietBtn} min-h-8 px-3 text-[0.75rem]`} onClick={() => desk.patch({ music: desk.music.filter((x) => x !== m) })}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <pre className="whitespace-pre-wrap rounded-md border border-line p-2 text-[0.75rem]">{`${MUSIC_HEADING}\n${all}`}</pre>
+            <CopyBtn text={`${MUSIC_HEADING}\n${all}`} label="Copy credit" />
+          </>
+        ) : null}
+      </section>
+    </Panel>
+  );
+}
+
 function YouTubeTools() {
   const desk = useDesk();
   return (
@@ -285,6 +334,7 @@ function YouTubeTools() {
           ]}
         />
       </Panel>
+      <MusicCredit />
       <Panel title="Thumbnail maker · 1280×720" className="lg:col-span-7">
         <PosterMaker ws="youtube" purpose="YouTube thumbnail" width={1280} height={720} kind="Thumbnail" hint="Big words, few of them. The free design uses your theme colours; the AI picture adds a background." />
       </Panel>

@@ -437,3 +437,9 @@ Newest at the bottom. One line per decision, with the reason.
 - `npm test` = Paperloop's own tests; the leftover app-builder template tests moved to `npm run test:template`
   (they expect template files that Paperloop removed). Safe dependency updates applied (`npm audit fix`, no --force).
 - Full findings: QA_REPORT.md, TEST_MATRIX.md, BUG_REPORT.md, SECURITY_REPORT.md, PERFORMANCE_REPORT.md.
+
+
+## 2026-12-10: NCS music credit (locked)
+- Owner uses NCS (ncs.io) for YouTube background music. Paperloop adds the NCS credit block to every YouTube description
+  it writes (songs set in YouTube → Tools → Music credit). The song's own ncs.io page wording wins if different.
+- Downloading songs into the YouTube folder waits for the laptop (cloud can't reach ncs.io or the laptop folders).

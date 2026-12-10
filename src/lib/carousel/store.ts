@@ -1,3 +1,4 @@
+import { cleanTracks, type MusicTrack } from "@/lib/carousel/music";
 import { create } from "zustand";
 import { cleanOptions } from "@/lib/carousel/brain";
 import { cleanWorkflow, DEFAULT_FLOW, type Workflow } from "@/lib/carousel/workflow";
@@ -58,6 +59,8 @@ type Persisted = {
   /** Uses of your ChatGPT / Grok / Gemini subscriptions today, and the daily cap per app. */
   handoffUse?: HandoffUse;
   handoffLimit: number;
+  /** Background songs for the next YouTube video; their credit goes into every YouTube description. */
+  music: MusicTrack[];
   /** "apps" = AI tools run on your subscriptions (Grok / Codex / Gemini CLI on the laptop) first, keys as backup. */
   toolsVia: "keys" | "apps";
   /** Which subscription app does which job. */
@@ -223,6 +226,7 @@ function snapshot(s: DeskState): Persisted {
     plans: s.plans.slice(0, 150),
     handoffUse: s.handoffUse,
     handoffLimit: s.handoffLimit,
+    music: s.music,
     toolsVia: s.toolsVia,
     appRoutes: s.appRoutes,
     planLinks: s.planLinks.slice(0, 400),
@@ -266,6 +270,7 @@ export const useDesk = create<DeskState>((set, get) => ({
   ideas: [],
   plans: [],
   handoffLimit: DEFAULT_DAILY_LIMIT,
+  music: [],
   toolsVia: "keys",
   appRoutes: { ...DEFAULT_APP_ROUTES },
   planLinks: [],
@@ -421,6 +426,7 @@ export function hydrateDesk() {
           ? { handoffUse: { day: (data.handoffUse as HandoffUse).day, chatgpt: Number((data.handoffUse as HandoffUse).chatgpt) || 0, grok: Number((data.handoffUse as HandoffUse).grok) || 0, gemini: Number((data.handoffUse as HandoffUse).gemini) || 0 } }
           : {}),
         toolsVia: data.toolsVia === "apps" ? "apps" : "keys",
+        music: cleanTracks(data.music),
         appRoutes: cleanRoutes(data.appRoutes),
         planLinks: cleanLinks(data.planLinks, cleanPlans(data.plans)),
         competitors: cleanCompetitors(data.competitors),
