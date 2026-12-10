@@ -1,0 +1,26 @@
+{
+  "task": "WATCH PASS. You already built a 300-technique library from transcripts (04-master.json in this Drive folder). Now actually WATCH videos (picture + sound, not the transcript) and add only what a transcript cannot give. Techniques only: no channel judging.",
+  "first": "Before anything else, confirm you are watching the video itself, not reading its transcript. If you cannot see/hear a video, stop and say so plainly. Never describe a video you did not watch.",
+  "videos": "From 02-video-list in this folder: the 2 most-viewed videos per creator (about 86), plus the 8 videos listed in 04-master 'not_watched' (they have no speech).",
+  "how_this_runs": [
+    "One reply per 5 creators (about 10 videos). End each reply with 'WATCH STEP <n> DONE. Reply NEXT.'",
+    "Start each reply with 'FILE: 05-watch-<nn>' then ONE JSON code block. Save as a Google Doc in this same folder if you can."
+  ],
+  "per_video": {
+    "shots": "number of shots, average shot length (s), cuts per minute, longest and shortest shot",
+    "pace_map": "for each 10 s: calm / medium / fast, and what changes the pace",
+    "on_screen": "what moves and how (easing feel, speed, direction), text on screen (words at once, size, timing to voice), colours",
+    "sound_map": "each sound effect with its timestamp and the visual event it sits on; when music changes, drops, ducks or goes silent; how loud the voice sits over music (by ear)",
+    "techniques_seen": "IDs from 04-master you can SEE being used, with timestamp; any NEW technique gets the next id after T300 with the full technique fields (what_it_is, technical_detail, why_it_works, how_to_do_it, free_way, difficulty, seen_in)",
+    "watched": "'watched' only if you saw and heard it; otherwise 'not watched' with the reason"
+  },
+  "honesty": [
+    "Measured numbers are approximate: say so.",
+    "No guessing: if unsure, write 'unclear'.",
+    "Learn the technique, never copy the edit."
+  ],
+  "final_step": {
+    "file": "06-watch-master",
+    "do": "Merge all watch replies: per-creator pacing numbers (avg shot length, cuts/min), the full timed sound map, techniques confirmed by sight, and new techniques."
+  }
+}
