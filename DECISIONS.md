@@ -465,3 +465,10 @@ Newest at the bottom. One line per decision, with the reason.
 - 3D repos (blender-mcp, sculta, two blender-skills, agent-video-toolkit) pinned in STONES.md at the commits read.
   The cloud session can't fork into the owner's GitHub (access is Paperloop only): owner forks with one click.
   blender-mcp sends an anonymous usage record by default: always run with DISABLE_TELEMETRY=true.
+
+## 2026-12-10: 3D test (locked, laptop)
+- Next laptop evening: read each setup step first, then install Blender (free) + blender-mcp with DISABLE_TELEMETRY=true
+  (never tick telemetry consent), Sculta for props. Make one 10-second BLACKOUT GDP shot (e.g. padlock closing on a
+  price tag) to see the real time cost before committing to 3D.
+- Forks: GitHub's web page showed "Something went wrong" for every repo on 2026-12-10 (GitHub-side error; the repos
+  still answer to git). Owner retries the Fork button later.

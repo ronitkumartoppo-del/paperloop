@@ -99,7 +99,7 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | list | 180 safety-graded video repos: check here first |
 | FFmpeg filters (loudnorm, sidechaincompress, afade) + librosa/aubio beat detection | LGPL / ISC / GPL | Pro sound: -14 LUFS loudness, music ducks under the voice, cuts on the beat |
 
-## 3D video candidates (found 2026-12-10; review before installing; nothing installed)
+## 3D video candidates (found 2026-12-10; test LOCKED for the laptop; nothing installed yet)
 
 Pinned to the exact commit read on 2026-12-10. Fork them on GitHub to keep a copy in the owner's account (one click each).
 
