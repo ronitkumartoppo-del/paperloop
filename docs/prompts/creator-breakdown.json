@@ -4,7 +4,7 @@
     "This is ONE long job. Work through the phases in order. Do not ask the owner questions; decide sensibly and note the decision.",
     "Each reply does exactly ONE step (Phase 1, then Phase 2, then one batch at a time, then Phase 4), so nothing gets cut short.",
     "End every reply with the line: 'STEP <n> DONE. Next: <what comes next>. Reply NEXT to continue.' When the owner replies NEXT (or anything), do the next step.",
-    "Start every step's output with its file name on its own line (e.g. 'FILE: 01-channels.json'), then ONE JSON code block, nothing else. The owner saves each file into the laptop folder Paperloop/Research/Creator breakdowns/ (assets and research stay on the laptop; Drive gets trackers only)."
+    "Start every step's output with its file name on its own line (e.g. 'FILE: 01-channels'), then ONE JSON code block, nothing else. Research text (not assets) is saved in Google Drive: My Drive > YOUTUBE > 00 Creator breakdowns (Gemini homework). If you can save to Google Drive / Docs, save each step there as a Google Doc titled with that file name; if you cannot, the owner uses 'Export to Docs' and moves it into that folder."
   ],
   "phase_1_identify_channels": {
     "file": "01-channels.json",
