@@ -35,3 +35,11 @@ test("rules fed only when they fit the job", () => {
   assert.equal(isChannel("x"), false);
   assert.equal(channelById("x").id, "none");
 });
+
+test("motion and sound craft reach the writer", () => {
+  const r = writerRules("none");
+  assert.match(r, /eased moves/);
+  assert.match(r, /-14 LUFS/);
+  assert.match(r, /J\/L cuts/);
+  assert.match(r, /never copy their edits/);
+});

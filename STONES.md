@@ -99,6 +99,18 @@ Pinterest, TikTok. Paid: X. Write-only (you paste): WhatsApp, Snapchat.
 | [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | list | 180 safety-graded video repos: check here first |
 | FFmpeg filters (loudnorm, sidechaincompress, afade) + librosa/aubio beat detection | LGPL / ISC / GPL | Pro sound: -14 LUFS loudness, music ducks under the voice, cuts on the beat |
 
+## 3D video candidates (found 2026-12-10; review before installing; nothing installed)
+
+Pinned to the exact commit read on 2026-12-10. Fork them on GitHub to keep a copy in the owner's account (one click each).
+
+| Repo | Licence | Use | Commit read | Notes |
+| --- | --- | --- | --- | --- |
+| [ahujasid/blender-mcp](https://github.com/ahujasid/blender-mcp) | GPL-3.0 (MIT up to v2.3.4) | Claude drives real Blender: scenes, lights, cameras, simple animation | `7bb4106` | Sends an anonymous usage record by default: run with `DISABLE_TELEMETRY=true`, never tick "telemetry consent" (it would send prompts, screenshots and scene data) |
+| [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | GPL-3.0 | Clean 3D props (coin, padlock, server rack) as PNG / glb for Blender | `00e8244` | CAD only: no characters, animation or lights. Its setup tells agents to download and run a doc: read every step first |
+| [arjun988/blender-skills](https://github.com/arjun988/blender-skills) | MIT | Blender workflows written for Claude Code | `904f095` | Skills guide Claude; read before adding |
+| [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) | MIT | More Blender skills + a small CLI | `6a3a46f` | Has an installer: read it first |
+| [digitalsamba/agent-video-toolkit](https://github.com/digitalsamba/agent-video-toolkit) | MIT | Script → voice, music, clips → video | `ced15c0` | 143 MB; compare with HyperFrames before choosing |
+
 ## Decided against
 
 | Idea | Why not |

@@ -123,6 +123,14 @@ that is a system, not a person). Never fake urgency, fake facts or "they don't w
 5. Don't confuse visual activity with storytelling. Simple visuals + a great story beats busy visuals.
 6. Label every asset SAFE / VERIFY / RISKY with its source and licence. No dependence on news footage. No mass-produced
    AI videos.
+7. Motion is smooth and clean (the "expensive" short-form look): every move eases in and out (no straight-line
+   moves), text pops on the exact spoken word, 3–5 words on screen at most, one font family + one accent colour.
+8. Real interfaces as clean UI cards: price pages, apps, statements rebuilt or captured, rounded corners, soft shadow,
+   animated in like an Apple-style demo. Lower thirds name every person and source.
+9. Stills come alive: slow push-in on evidence, 2.5D parallax on photos, a highlight sweeping over the key line.
+10. Cuts are motivated: on the beat, on an action, or a match cut. No preset transition spam; speed ramps rarely.
+11. Shorts: keep text inside the safe area (away from the bottom captions and the right-side buttons); a pattern change
+    every 1–3 seconds; the loop at the end flows back into the first frame.
 
 ## Part 6. Sound
 
@@ -134,6 +142,16 @@ that is a system, not a person). Never fake urgency, fake facts or "they don't w
 5. Comedy sounds only at planned tone breaks, never during a build-up.
 6. Every track and effect is logged with its licence. NCS songs get the NCS credit in the description (Paperloop adds
    it automatically).
+7. Build sound in layers: voice → music → ambience (room tone, city, wind) → effects → silence. Ambience makes a
+   documentary feel real; effects are few and smart, never a cluttered timeline.
+8. Effects follow motion: whoosh on a move, riser into a reveal, hit on the reveal, soft click or pop on text and UI.
+   Risers and pads in the same musical key as the track.
+9. J-cuts and L-cuts: the next scene's sound starts before its picture (or the last scene's sound carries over).
+10. Clean voice: noise reduction, low cut around 80 Hz, gentle compression, de-ess. Music ducks under the voice
+    automatically (sidechain).
+11. Loudness: about -14 LUFS for YouTube, peaks no higher than -1 dB. Check on a phone speaker and on headphones.
+12. Signature sounds beat stock packs: make or tweak our own hits, drones and transitions so the channel sounds like
+    itself.
 
 ## Part 7. Quality control (before every upload)
 
@@ -162,7 +180,43 @@ Visual Production Map: Script line | Visual | Audio (music / SFX / silence) | As
 
 Topics are never shared between channels. A new channel gets a new column here.
 
+## Part 10. Creators to study (style references)
+
+Learn the technique, never copy: no copying their edits, templates, presets, footage or sounds. Names come from the
+owner's list (2026-12-10); handles not checked yet: open each on the laptop and drop any that don't exist. Their
+tutorials use CapCut; the same moves work in our editor (Shotcut / HyperFrames).
+
+**Clean motion graphics, UI animation, kinetic text** (with BeTheCut, Anmol_type, InsiderForce): Zeven 7
+(@The_Zeven7, Apple-style UI, keyframe graphs), Matt Loui (@MattLoui, expensive-looking text, documentary edits),
+Davinci (After Effects-style moves without presets), Cortex CapCut (3D reels), Limale Studio (motion graphics systems),
+Rene Mlekuz (lower thirds), Dina and Agnes (Netflix-style UI overlays), Mirr Edits (fast kinetic effects).
+
+**Short-form reels and talking-head pacing:** Patrik Key, Alvin Rocky, Okafor Chizoba, Tita edits, Edit with Rumi,
+TVBOX Academy (still images → cinematic motion, good for faceless and documentary Shorts), Syd.
+
+**Keyframes, velocity, polish:** Trevor Jones (@TrevorJonesCreator), FILM CRUX, Exal.Visuals (smooth speed ramps).
+
+**AI-assisted editing pipelines:** Joseph | Video Editing, Dan the creator.
+
+**Sound: short-form retention:** Joseph | Video Editing, Salim Edits (@salim.edits01), Herman Huang (micro-effects,
+rhythm, silence), Tim Runia (fewer, smarter effects), Gavin Herman (fast repeatable workflow).
+
+**Sound: cinematic and documentary:** Jacob Nord (@JacobNord, layering, J/L cuts, filters), Christopher Balladarez
+(@ChristopherBalladarez, effects in the music's key, phone-speaker checks), Film Editing Pro, Reinis Kaspars, Artlist.
+
+**Sound: Hollywood breakdowns and custom effects:** Indepth Sound Design (real film stems), Robert Dudzic (trailer
+risers, drones, horror tension), Marshall McGee, Akash Thakkar (tension ambience, UI and impact effects), SynthHacker
+(sub-drops, risers, drones from scratch).
+
+**Sound: voice and mixing:** Curtis Judd (voice recording and cleanup), Jason Yadlovski (mixing in Resolve), Joshua Kirk
+(@JoshuaKirkNZ, documentary mixing), Thomas Boykin (voice into ambience and score), Dan Worrall (EQ, compression,
+loudness).
+
+**Start with:** Zeven 7, Matt Loui, Cortex CapCut, Limale Studio, Rene Mlekuz (look); Salim Edits, Jacob Nord,
+Christopher Balladarez, Indepth Sound Design, Joshua Kirk (sound).
+
 ---
 
 Change log
+- 2026-12-10: added clean motion + sound-design craft (Parts 5, 6) and creators to study (Part 10).
 - 2026-12-10: first universal rule book (merged Production Bible v2, Script Skill v2, asset rules, persona, craft).

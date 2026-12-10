@@ -456,3 +456,12 @@ Newest at the bottom. One line per decision, with the reason.
 - Paperloop feeds it: `rulebook.ts`, channel pick in Ask and YouTube → Tools → Rule book, video-package planner.
 - Repos read for inspiration (not installed): robin3317/hessa-script (MIT), mrvsubstack/youtube-skills (MIT): hook map
   (restate by 0:10, loop by 0:18), no greeting, no staged rhythm, re-hook each section.
+
+## 2026-12-10: Clean motion + sound craft, creators to study, 3D repos pinned
+- Rule book Parts 5/6 gain the "expensive" short-form look (eased keyframes, kinetic text on the spoken word, UI cards,
+  parallax on stills, motivated cuts, Shorts safe area) and pro sound (layers, whoosh/riser/hit, key-matched risers,
+  J/L cuts, clean voice, ducking, -14 LUFS). Part 10 lists the owner's 40 creators to study: technique only, never copy.
+  Fed to writers via `rulebook.ts`. Handles not verified from the cloud; check on the laptop.
+- 3D repos (blender-mcp, sculta, two blender-skills, agent-video-toolkit) pinned in STONES.md at the commits read.
+  The cloud session can't fork into the owner's GitHub (access is Paperloop only): owner forks with one click.
+  blender-mcp sends an anonymous usage record by default: always run with DISABLE_TELEMETRY=true.

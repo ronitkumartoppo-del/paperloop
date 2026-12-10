@@ -93,7 +93,10 @@ const PERSONA = [
 
 const SENSES = [
   "VISUALS: evidence, not filler. Show proof (announcements, price pages, court papers, official charts, real video of the actual person or company). No random stock clips to fill a line. A screenshot, highlight, chart, prop or text card is enough.",
+  "MOTION: smooth eased moves (never straight-line), text pops on the spoken word (3-5 words max, one font + one accent), real interfaces as clean UI cards, lower thirds for every person and source, slow push-ins and parallax on stills, cuts on the beat or an action, no preset transition spam.",
   "SOUND: must match the mood of each beat (never cartoon sounds in a tense moment). Voice on top; music changes per chapter, never mid-sentence; few sound effects, synced to visuals; 0.5-1 s of silence before a big reveal.",
+  "SOUND LAYERS: voice, music, ambience, effects, silence. Whoosh on moves, riser into a reveal, hit on it, soft clicks on text; risers in the music's key; J/L cuts between scenes; music ducks under the voice; about -14 LUFS, peaks under -1 dB.",
+  "Learn from the creators in the rule book's study list; never copy their edits, templates, presets, footage or sounds.",
 ];
 
 /** Rules for anyone writing scripts or posts for a channel. */
