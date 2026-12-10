@@ -1,5 +1,5 @@
 {
-  "task": "Creator technique breakdown for the owner's YouTube channels (BLACKOUT GDP: finance investigations, dark deadpan; CRAZYLEGAL4FUN: playful legal Shorts). Study the creators in THIS BATCH, watch their real videos, and extract every editing, motion-graphics and sound-design technique they actually use, so we can learn the technique (never copy the edit).",
+  "task": "Creator technique breakdown for the owner's YouTube channels (BLACKOUT GDP: finance investigations, dark deadpan; CRAZYLEGAL4FUN: playful legal Shorts). Study the creators in THIS BATCH, watch their real videos, and extract every editing, motion-graphics and sound-design technique they actually use, to learn the techniques only: no judging which channel a technique fits, no 'where not to use it', no top picks. Never copy the edit.",
   "how_this_runs": [
     "This is ONE long job. Work through the phases in order. Do not ask the owner questions; decide sensibly and note the decision.",
     "Each reply does exactly ONE step (Phase 1, then Phase 2, then one batch at a time, then Phase 4), so nothing gets cut short.",
@@ -301,7 +301,7 @@
   },
   "phase_4_master": {
     "file": "04-master.json",
-    "do": "After the last batch: one merged technique_library (every technique once, all seen_in merged), the full sound_cue_sheet, creator_signature for every creator, top_10_for_us across everyone, and a short 'rules_for_rulebook' list: 15-25 one-line rules in plain words the owner's script writer and editor must follow, each pointing to its technique ids."
+    "do": "After the last batch: one merged technique_library (every technique once, all seen_in merged), the full sound_cue_sheet, creator_signature for every creator, and 'rules_for_rulebook': 15-25 one-line technique rules in plain words, each pointing to its technique ids. No channel judging."
   },
   "breakdown_per_video": {
     "hook_0_to_5s": "What happens in the first 5 seconds: first frame, first words, first motion, first sound. Why it stops the scroll.",
@@ -325,7 +325,8 @@
     "Only report what you actually saw or heard in the video. If you could not watch a video, say 'not watched' and skip it. Never invent timestamps, numbers, view counts or tools.",
     "Mark every number you estimated (shot length, BPM, frames) as approximate.",
     "Learn the technique, never copy: no instructions to recreate a creator's exact edit, template, preset, footage, music or sound files.",
-    "If the chat gets too long to remember earlier ids, say so and ask the owner to paste the last batch's technique ids, instead of guessing."
+    "If the chat gets too long to remember earlier ids, say so and ask the owner to paste the last batch's technique ids, instead of guessing.",
+    "Mark every sound setting 'spoken' (the creator said it) or 'inferred' (you guessed it)."
   ],
   "output_format": {
     "return": "ONLY valid JSON, no text before or after.",
@@ -344,7 +345,7 @@
           "length": "",
           "format": "",
           "why_picked": "most viewed / most liked / newest strong",
-          "watched": true,
+          "watched": "true only if seen/heard; 'transcript' if only the transcript was read",
           "hook_0_to_5s": "",
           "avg_shot_length_s": "approx",
           "cuts_per_minute": "approx",
@@ -367,8 +368,6 @@
           ],
           "free_way": "how to do it with free tools (CapCut free, Shotcut, Blender, FFmpeg, Audacity) or 'needs paid tool'",
           "difficulty": "easy | medium | hard",
-          "fits_channel": "BLACKOUT GDP | CRAZYLEGAL4FUN | both | neither (and why)",
-          "mood_warning": "where NOT to use it (e.g. cartoon pop SFX never in a tense evidence moment)",
           "seen_in": [
             {
               "creator": "",
@@ -386,12 +385,6 @@
           "seen_in": [
             "T00x"
           ]
-        }
-      ],
-      "top_10_for_us": [
-        {
-          "technique_id": "T00x",
-          "reason": "biggest gain for BLACKOUT GDP / CRAZYLEGAL4FUN with the least effort"
         }
       ],
       "creator_signature": [
